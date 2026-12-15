@@ -504,9 +504,14 @@ function showCombo(c){
 function comboVal(id){const c=document.querySelector('.combo[data-combo="'+id+'"]');return c?c.querySelector("input").value.trim():"";}
 // ===== 多选用户筛选器：下单/支付/取消用户 =====
 function mcomboOpts(kind){
-  if(kind==="buyer") return [...new Set(ORDERS.map(o=>o.user))];
-  if(kind==="payer") return [...new Set(ORDERS.flatMap(o=>o.ops.filter(x=>x.a==="完成支付").map(x=>x.w)))];
-  if(kind==="canceller") return [...new Set(ORDERS.flatMap(o=>o.ops.filter(x=>x.a==="取消订单").map(x=>x.w)))];
+  if(["buyer","payer","canceller"].includes(kind)){
+    if(state.role==="guest")return [];
+    if(canViewAllOrders())return activeNames();
+    const own=ORDERS.filter(o=>o.user==="陈艳");
+    if(kind==="buyer")return [...new Set(own.map(o=>o.user))];
+    const action=kind==="payer"?"完成支付":"取消订单";
+    return [...new Set(own.flatMap(o=>o.ops.filter(x=>x.a===action).map(x=>x.w)))];
+  }
   if(kind==="cartbuyer") return [...new Set(CART.flatMap(s=>s.items.map(i=>i.who)))];
   return [];
 }
@@ -545,8 +550,6 @@ function renderOrders(){
   const area=document.getElementById("orderArea");
   const viewAll=canViewAllOrders();
   document.getElementById("orderFilters").style.display=state.role==="guest"?"none":"";
-  // 店员视图隐藏三类用户筛选器
-  document.querySelectorAll("#orderFilters .mcombo").forEach(c=>{const fi=c.closest(".filter-item");if(fi)fi.style.display=viewAll?"":"none";});
   const kw=comboVal("kw").toLowerCase(), store=comboVal("store"), type=document.getElementById("oType").value;
   const scope=document.getElementById("oScope").value, tm=document.getElementById("oTime").value;
   const from=document.getElementById("oFrom").value, to=document.getElementById("oTo").value;
