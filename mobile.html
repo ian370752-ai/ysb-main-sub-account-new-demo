@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>药师帮 · 手机版 Demo</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font-family:inherit}
+html,body{margin:0;padding:0}
+body{font:14px/1.5 "Microsoft YaHei","微软雅黑","PingFang SC",-apple-system,Arial,sans-serif;color:#333;background:#e9edf2;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:24px 12px 60px}
+.stage{display:flex;gap:26px;align-items:flex-start;flex-wrap:wrap;justify-content:center}
+.phone{width:390px;height:844px;background:#f5f5f5;border-radius:36px;border:9px solid #222;box-shadow:0 18px 50px rgba(0,0,0,.28);position:relative;overflow:hidden;flex:0 0 auto}
+.phone:before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:150px;height:24px;background:#222;border-radius:0 0 14px 14px;z-index:90}
+.statusbar{height:30px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:12px;color:#333;position:relative;z-index:5}
+.statusbar .icons{letter-spacing:2px}
+.screen{height:calc(100% - 30px);overflow-y:auto;overflow-x:hidden;padding-bottom:76px;position:relative}
+.screen::-webkit-scrollbar{width:0}
+.mpage{display:none;min-height:100%}
+.mpage.show{display:block}
+.hd{background:#fff;display:flex;align-items:center;gap:10px;padding:10px 14px;position:sticky;top:0;z-index:20;border-bottom:1px solid #f0f0f0}
+.hd .back{font-size:22px;color:#333;width:24px;line-height:1}
+.hd .tt{font-size:17px;font-weight:600;color:#222;line-height:1.2}
+.hd .tt small{display:block;font-size:11px;color:#999;font-weight:400;margin-top:2px}
+.hd .right{margin-left:auto;display:flex;gap:14px;color:#333;font-size:14px}
+.hd .right a{color:#333;cursor:pointer}
+.hd .search{flex:1;height:32px;background:#f4f4f4;border-radius:16px;display:flex;align-items:center;gap:5px;padding:0 12px;color:#999;font-size:13px}
+.hd .sic{font-size:15px}
+.store-card{background:#fff;border-radius:10px;margin:10px 10px 12px;padding:12px 12px 10px}
+.store-top{display:flex;align-items:center;gap:8px}
+.chk{width:20px;height:20px;border-radius:50%;background:#ff6a00;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex:0 0 auto;cursor:pointer}
+.chk.off{background:#fff;border:1px solid #ccc;color:transparent}
+.store-name{font-size:15px;font-weight:600;color:#222;display:flex;align-items:center;gap:4px}
+.store-name .badge{background:#ff8c2b;color:#fff;border-radius:9px;padding:0 5px;font-size:10px;font-weight:400}
+.store-name .arrow{color:#bbb;font-size:12px}
+.lq{margin-left:auto;background:#fff4e8;color:#ff6a00;border-radius:12px;padding:3px 10px;font-size:12px;cursor:pointer}
+.store-sub{color:#999;font-size:12px;margin:3px 0 8px 28px}
+.coupon-bar{background:#fff4e8;border-radius:4px;display:flex;align-items:center;gap:4px;padding:5px 7px;font-size:11px;color:#e07b1a;margin-left:28px;white-space:nowrap}
+.coupon-bar b{background:#ff6a00;color:#fff;border-radius:2px;padding:1px 4px;font-size:11px;font-weight:400}
+.coupon-bar .go{margin-left:auto;color:#ff6a00;cursor:pointer}
+.addinfo{font-size:11px;color:#8a8a8a;margin:6px 0 0 28px;line-height:1.6}
+.addinfo .who{color:#2f7de1}
+.addinfo a{color:#3377bb;margin-left:6px;cursor:pointer}
+.divider{height:1px;background:#f0f0f0;margin:10px 0 8px 28px}
+.sum-line{display:flex;align-items:center;font-size:13px;color:#666;margin:0 0 4px 28px}
+.sum-line b{color:#ff4400;font-size:16px;margin-left:3px}
+.sum-line .up{margin-left:auto;color:#999;font-size:12px;cursor:pointer}
+.item{display:flex;gap:10px;padding:10px 0 4px 28px;align-items:flex-start}
+.item .chk{margin-top:16px}
+.pimg{width:72px;height:72px;flex:0 0 72px;border:1px solid #eee;border-radius:4px;background:#f7faf5;display:flex;align-items:center;justify-content:center;font-size:30px;position:relative;overflow:hidden}
+.pimg .tag{position:absolute;left:0;bottom:0;background:#ff6a00;color:#fff;font-size:9px;padding:1px 3px}
+.pinfo{flex:1;min-width:0}
+.pname{font-size:14px;color:#222;line-height:1.4}
+.pmaker{color:#999;font-size:11px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdate{color:#999;font-size:11px;margin-top:2px}
+.padd{color:#999;font-size:11px;margin-top:4px;line-height:1.5}
+.padd .who{color:#2f7de1}
+.padd .at{color:#bbb}
+.pbottom{display:flex;align-items:center;margin-top:6px}
+.price{color:#ff3300;font-size:17px;font-weight:600}
+.price small{font-size:11px;font-weight:400}
+.stepper{margin-left:auto;display:flex;align-items:center;gap:6px}
+.stepper button{width:26px;height:26px;border-radius:50%;border:1px solid #ff8c2b;background:#fff;color:#ff6a00;font-size:17px;line-height:1;padding:0;cursor:pointer}
+.stepper input{width:22px;text-align:center;border:0;background:transparent;font-size:14px;color:#333;outline:0;padding:0}
+.single{color:#999;font-size:11px;margin-top:5px}
+.promo{background:linear-gradient(90deg,#ff7a1a,#ff5000);color:#fff;display:flex;align-items:center;gap:6px;padding:9px 12px;font-size:12px;margin:2px 0 0}
+.promo .go{margin-left:auto;background:rgba(255,255,255,.22);border-radius:12px;padding:2px 8px;cursor:pointer}
+.cartfoot{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #eee;display:flex;align-items:center;gap:8px;padding:10px 12px;z-index:30;box-shadow:0 -3px 12px rgba(0,0,0,.05)}
+.cartfoot .all{display:flex;align-items:center;gap:5px;font-size:13px;color:#555}
+.total{text-align:right;line-height:1.2}
+.total .big{color:#ff4400;font-size:17px;font-weight:600}
+.total .det{color:#999;font-size:10px;cursor:pointer}
+.checkout{margin-left:auto;background:#ff6a00;color:#fff;border:0;border-radius:20px;padding:9px 20px;font-size:15px;font-weight:600;cursor:pointer}
+/* 订单页 */
+.banner{background:#fff;margin:10px;padding:12px;border-radius:10px}
+.banner-top{display:flex;align-items:center;gap:6px}
+.banner-top .shop{font-size:15px;font-weight:600;color:#222;cursor:pointer}
+.banner-top .shop:before{content:'▣';color:#ff6a00;margin-right:4px}
+.banner-top .arrow{color:#bbb}
+.mini-btn{margin-left:6px;border:1px solid #7ab8f5;color:#4a90e2;border-radius:3px;padding:1px 6px;font-size:11px;cursor:pointer}
+.mini-btn.two{margin-left:auto}
+.purchase{background:#fff6e8;border-radius:5px;padding:7px 9px;margin-top:9px;font-size:12px;color:#e07b1a;display:flex;align-items:center;gap:4px}
+.purchase .q{width:14px;height:14px;border-radius:50%;background:#ff6a00;color:#fff;font-size:10px;text-align:center;line-height:14px}
+.stats{display:flex;background:#fff;border-radius:10px;margin:0 10px 10px;padding:12px 4px}
+.stats div{flex:1;text-align:center}
+.stats .n{font-size:18px;color:#222;font-weight:600}
+.stats .l{font-size:11px;color:#888;margin-top:2px}
+.tabs{display:flex;background:#fff;border-bottom:1px solid #eee;overflow-x:auto;padding:0 6px;gap:14px}
+.tabs a{white-space:nowrap;font-size:13px;color:#666;padding:10px 4px;position:relative;cursor:pointer}
+.tabs a.cur{color:#ff6a00;font-weight:600}
+.tabs a.cur:after{content:'';position:absolute;left:4px;right:4px;bottom:0;height:2px;background:#ff6a00}
+.tabs a .dot{position:absolute;top:4px;right:-4px;background:#ff4400;color:#fff;border-radius:8px;font-size:9px;padding:0 4px}
+.order{background:#fff;border-radius:10px;margin:10px;padding:12px}
+.order-top{display:flex;align-items:center;font-size:12px;color:#888}
+.order-top .st{margin-left:auto;color:#ff6a00;font-size:13px}
+.order-no{color:#999;font-size:11px;margin-top:2px}
+.order-body{display:flex;gap:10px;margin-top:10px;align-items:flex-start}
+.order-body .pimg{width:66px;height:66px;flex-basis:66px;font-size:11px;color:#666}
+.order-body .pinfo{min-width:0}
+.order-body .pname{font-size:13px;color:#222;line-height:1.4}
+.order-body .price{font-size:15px}
+.refund-tag{background:#eaf7ee;color:#39a05a;border-radius:2px;padding:1px 5px;font-size:10px;display:inline-block;margin-top:3px}
+.order-tot{text-align:right;font-size:11px;color:#999;margin-top:8px;line-height:1.6}
+.order-tot b{color:#ff4400;font-size:13px}
+.deliver{font-size:11px;color:#888;text-align:right;margin-top:2px}
+.order-btns{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+.order-btns button{border:1px solid #ddd;background:#fff;color:#555;border-radius:14px;padding:5px 12px;font-size:12px;cursor:pointer}
+.order-btns button.main{border-color:#ff6a00;color:#ff6a00}
+.op-log-m{background:#fafafa;border:1px solid #eee;border-radius:6px;margin-top:10px;padding:8px 10px;font-size:11px;color:#555;line-height:1.7}
+.op-log-m .op-h{font-size:12px;color:#333;font-weight:700;margin-bottom:3px}
+.op-log-m .op-item{display:flex;gap:6px;align-items:flex-start}
+.op-log-m .op-t{color:#999;flex:0 0 auto}
+.op-log-m .op-w{color:#2f7de1}
+.op-more-m{color:#3377bb;font-size:11px;display:inline-block;margin-top:3px;cursor:pointer}
+/* 搜索订单页 */
+.os-wrap{background:#f5f6f8;min-height:calc(100vh - 52px)}
+.os-top{background:#fff;padding:10px 14px 12px;border-bottom:1px solid #eee}
+.os-searchbar{display:flex;align-items:center;gap:8px}
+.os-searchbar input{flex:1;height:34px;border:1px solid #e5e5e5;background:#fff;border-radius:17px;padding:0 12px;font-size:13px;outline:0}
+.os-searchbar button{border:0;background:transparent;color:#ff6a00;font-size:14px;font-weight:700;cursor:pointer}
+.os-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.os-chip{background:#fff;border:1px solid #eee;border-radius:4px;text-align:center;padding:9px 4px;font-size:13px;color:#444;cursor:pointer}
+.os-chip.on{background:#fff3e8;border-color:#ffb37a;color:#ff6a00}
+.os-filterbar{display:flex;gap:8px;overflow-x:auto;margin-top:10px;padding-bottom:2px}
+.os-filterbar button{flex:0 0 auto;border:1px solid #ddd;background:#fff;color:#666;border-radius:14px;padding:5px 10px;font-size:12px;cursor:pointer}
+.os-filterbar button b{color:#ff6a00;font-weight:400}
+.os-sec{background:#fff;margin-top:10px;padding:12px 14px}
+.os-sec h4{font-size:14px;color:#333;margin:0 0 4px;font-weight:700}
+.os-row{padding:12px 0;border-bottom:1px solid #f2f2f2;font-size:14px;color:#444;display:flex;align-items:center;gap:8px}
+.os-row:last-child{border-bottom:0}
+.os-row .tag{background:#fff3e8;color:#ff6a00;border:1px solid #ffd0a8;border-radius:9px;padding:1px 7px;font-size:11px;margin-left:auto}
+.os-more{display:block;margin:10px auto 2px;border:1px solid #e5e5e5;background:#fafafa;color:#777;border-radius:14px;padding:5px 18px;font-size:12px;cursor:pointer}
+.os-mask{position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:200;display:none;align-items:flex-end}
+.os-mask.open{display:flex}
+.os-sheet{width:100%;background:#fff;border-radius:12px 12px 0 0;padding:14px;max-height:75vh;overflow:auto}
+.os-sheet h3{font-size:15px;margin:0 0 10px;text-align:center}
+.os-group{margin-bottom:12px}
+.os-group .os-gt{font-size:13px;color:#333;font-weight:700;margin-bottom:6px}
+.os-users{display:flex;flex-wrap:wrap;gap:8px}
+.os-user{border:1px solid #e5e5e5;background:#fff;border-radius:14px;padding:5px 11px;font-size:12px;color:#666;cursor:pointer}
+.os-user.on{background:#fff0e5;border-color:#ff9a55;color:#ff6a00}
+.os-foot{display:flex;gap:10px;margin-top:14px}
+.os-foot button{flex:1;border:1px solid #ddd;background:#fff;border-radius:18px;padding:8px;font-size:13px;cursor:pointer}
+.os-foot .primary{background:#ff6a00;border-color:#ff6a00;color:#fff}
+.os-sh{position:relative;font-size:15px;font-weight:700;text-align:center;margin-bottom:12px}
+.os-sh a{position:absolute;right:0;top:-3px;font-size:22px;color:#999;cursor:pointer}
+.os-sg{margin:10px 0}
+.os-sgt{font-size:13px;color:#333;font-weight:700;margin-bottom:6px}
+.os-sf{display:flex;gap:10px;margin-top:14px}
+.os-sf button{flex:1;border:1px solid #ddd;background:#fff;border-radius:18px;padding:8px;font-size:13px;cursor:pointer}
+.os-sf button.on{background:#ff6a00;border-color:#ff6a00;color:#fff}
+.os-combo-wrap{margin:10px 0}
+.os-combo-sel{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.os-combo-sel:empty{display:none}
+.os-seltag{display:inline-flex;align-items:center;gap:4px;background:#fff0e5;border:1px solid #ffd0a8;color:#ff6a00;border-radius:12px;padding:3px 8px;font-size:12px}
+.os-seltag b{cursor:pointer;font-weight:400;font-size:15px;line-height:1}
+.os-combo-box{position:relative}
+.os-combo-input{width:100%;box-sizing:border-box;border:1px solid #e5e5e5;border-radius:8px;padding:8px 10px;font-size:13px;outline:none;background:#fafafa}
+.os-combo-input:focus{border-color:#ff9a55;background:#fff}
+.os-combo-list{display:none;position:absolute;left:0;right:0;top:calc(100% + 2px);z-index:30;background:#fff;border:1px solid #eee;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.14);max-height:168px;overflow:auto}
+.os-combo-list.open{display:block}
+.os-opt{padding:8px 10px;font-size:13px;color:#444;cursor:pointer;display:flex;align-items:center;justify-content:space-between}
+.os-opt.hi{background:#fff3e8}
+.os-opt.on .os-opt-n{color:#ff6a00;font-weight:600}
+.os-opt .os-opt-a{color:#aaa;font-size:11px}
+.os-opt-empty{padding:14px 10px;text-align:center;color:#aaa;font-size:12px}
+.os-ctip{color:#999;font-size:11px;line-height:1.5;margin-top:2px}
+.os-picksec .os-pick-input{width:100%;box-sizing:border-box;border:1px solid #e5e5e5;border-radius:8px;padding:8px 10px;font-size:13px;outline:none;background:#fafafa;margin:2px 0 6px}
+.os-picksec .os-pick-input:focus{border-color:#ff9a55;background:#fff}
+.os-pick-box{position:relative}
+.os-pick-list{display:none;position:absolute;left:0;right:0;top:calc(100% + 2px);z-index:40;background:#fff;border:1px solid #eee;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.14);max-height:168px;overflow:auto}
+.os-pick-list.open{display:block}
+.os-pick-opt{padding:8px 10px;font-size:13px;color:#444;cursor:pointer;display:flex;align-items:center;justify-content:space-between}
+.os-pick-opt.hi{background:#fff3e8}
+.os-pick-opt.on{color:#ff6a00;font-weight:600}
+.os-pick-opt .a{color:#aaa;font-size:11px}
+.os-pick-empty{padding:14px 10px;text-align:center;color:#aaa;font-size:12px}
+.os-pick-opts{display:flex;flex-wrap:wrap;gap:8px}
+.os-pick-opt-chip{border:1px solid #e5e5e5;background:#fff;border-radius:14px;padding:5px 11px;font-size:12px;color:#666;cursor:pointer}
+.os-pick-opt-chip.on{background:#fff0e5;border-color:#ff9a55;color:#ff6a00}
+.pc-apply{margin-left:auto;color:#ff6a00;border:1px solid #ff6a00;border-radius:10px;padding:1px 8px;font-size:11px;cursor:pointer}
+/* 我的药师帮·个人中心 */
+.me-head{background:linear-gradient(135deg,#ff8a1f,#ff5b00);color:#fff;padding:8px 14px 0}
+.me-top{display:flex;align-items:center;justify-content:space-between;font-size:18px;padding:4px 2px 10px}
+.me-top .back{font-size:24px;cursor:pointer}
+.me-top .icons{letter-spacing:6px;font-size:15px}
+.me-user{display:flex;align-items:center;gap:11px;padding:6px 2px 18px}
+.me-avatar{width:58px;height:58px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;flex:0 0 58px}
+.me-uinfo{flex:1;min-width:0}
+.me-name{font-size:18px;font-weight:700;display:flex;align-items:center;gap:7px}
+.me-real{background:rgba(255,255,255,.28);border-radius:3px;padding:1px 5px;font-size:10px;font-weight:400}
+.me-store{font-size:12px;color:rgba(255,255,255,.92);margin-top:5px}
+.me-edit{font-size:18px;cursor:pointer}
+.me-quick{display:flex;background:#fff;margin:0 0 10px;border-radius:12px;padding:14px 0;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.me-quick>div{flex:1;text-align:center;font-size:11px;color:#666}
+.me-quick .ic{width:40px;height:40px;border-radius:50%;margin:0 auto 5px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff}
+.me-quick .ic.q1{background:#ffb02e}.me-quick .ic.q2{background:#ff7a45}
+.me-block{background:#fff;margin:0 10px 10px;border-radius:10px;padding:14px 12px}
+.me-bhd{display:flex;align-items:center;font-size:15px;font-weight:600;color:#222;margin-bottom:14px}
+.me-bhd .all{margin-left:auto;font-size:12px;color:#999;font-weight:400;cursor:pointer}
+.me-grid{display:flex;flex-wrap:wrap}
+.me-grid>div{width:20%;text-align:center;margin-bottom:16px;font-size:11px;color:#555;cursor:pointer;position:relative}
+.me-grid>div.new{color:#ff6a00;font-weight:600}
+.me-grid .ic{width:44px;height:44px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;position:relative}
+.me-grid .dot{position:absolute;top:-3px;right:-3px;background:#ff4400;color:#fff;border-radius:9px;font-size:9px;padding:0 4px;font-style:normal}
+.notice-row{padding:10px 12px;background:#fff7f0;border:1px solid #ffe0c2;border-radius:8px;font-size:12px;color:#666;line-height:1.7;cursor:pointer}
+.notice-row b{color:#ff6a00}
+.notice-row .ns{float:right;background:#ff6a00;color:#fff;border-radius:8px;padding:0 6px;font-size:10px}
+.leader-tag{font-size:11px;color:#ff6a00;margin-left:6px}
+.ic.c1{background:#5ac8e8}.ic.c2{background:#7fd1c0}.ic.c3{background:#8bc34a}.ic.c4{background:#ffb74d}.ic.c5{background:#ff8a65}.ic.c6{background:#ba9be8}.ic.c7{background:#4fc3f7}.ic.c8{background:#ff7a9c}.ic.c9{background:#ff6a00}
+.me-help{display:flex;background:#fff;margin:0 10px 10px;border-radius:10px;padding:14px 4px}
+.me-help>div{flex:1;text-align:center;color:#555;font-size:11px}
+.me-help .ic{margin:0 auto 6px;width:40px;height:40px;font-size:19px}
+/* 资料页 */
+.profile-hd{background:#fff;height:44px;display:flex;align-items:center;justify-content:center;position:relative;font-size:17px;font-weight:600;border-bottom:1px solid #f0f0f0;position:sticky;top:0;z-index:20}
+.profile-hd .back{position:absolute;left:14px;font-size:22px;font-weight:400;color:#333}
+.group{background:#fff;margin-top:10px}
+.row{display:flex;align-items:center;min-height:52px;padding:10px 14px;border-bottom:1px solid #f2f2f2;font-size:14px;color:#777}
+.row:last-child{border-bottom:0}
+.row .v{margin-left:auto;color:#222;display:flex;align-items:center;gap:6px;max-width:70%;text-align:right}
+.row .v .arr{color:#bbb}
+.row .avatar{width:46px;height:46px;border-radius:50%;background:#eef1f5;display:flex;align-items:center;justify-content:center;font-size:24px}
+.gtitle{background:#f5f5f5;padding:9px 14px;font-size:13px;color:#666;font-weight:600}
+/* 成员管理 */
+.mem-meta{background:#fff;margin-top:10px;padding:12px 14px;color:#888;font-size:12px;line-height:1.9}
+.mem-meta b{color:#333}
+.mem-meta .shop{font-size:15px;color:#222;font-weight:600}
+.mem-meta .meta-line{display:flex;align-items:center;gap:12px;margin:4px 0 6px}
+.mem-meta .perm-tip{color:#b8712a;font-size:11px;line-height:1.6;background:#fff8f0;border-radius:4px;padding:5px 8px}
+.mem-tabs{display:flex;background:#fff;border-bottom:1px solid #eee;padding:0 6px;gap:16px;position:sticky;top:44px;z-index:19}
+.mem-tabs a{font-size:13px;color:#666;padding:10px 4px;position:relative;cursor:pointer;white-space:nowrap}
+.mem-tabs a.cur{color:#ff6a00;font-weight:600}
+.mem-tabs a.cur:after{content:'';position:absolute;left:4px;right:4px;bottom:0;height:2px;background:#ff6a00}
+.mem-tabs a .dot{position:absolute;top:3px;right:-6px;background:#ff4400;color:#fff;border-radius:8px;font-size:9px;padding:0 4px}
+.mem-list{padding-bottom:12px}
+.mem-list .mem-card .tag{font-size:10px;border-radius:6px;padding:1px 7px;margin-left:8px;font-weight:400}
+.mem-list .mem-card .tag.wait{background:#fff0e5;color:#ff6a00}
+.mem-list .mem-card .tag.ok{background:#eaf7ee;color:#39a05a}
+.mem-list .mem-card .tag.no{background:#f0f0f0;color:#999}
+.mem-actions{padding:10px;display:flex;gap:10px}
+.mem-primary{border:0;background:#ff6a00;color:#fff;border-radius:18px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer}
+.mem-actions .mem-primary{flex:1}
+button.ghost{border:1px solid #ddd;background:#fff;color:#666;border-radius:18px;padding:9px 14px;font-size:13px;cursor:pointer}
+.mem-empty{text-align:center;padding:46px 16px;color:#666;font-size:14px;line-height:2}
+.mem-empty .ic{font-size:42px;color:#bbb}
+.role-pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;margin-left:6px}
+.role-pill.admin{background:#fff0e5;color:#ff6a00}
+.role-pill.member{background:#eaf3ff;color:#2f7de1}
+.role-pill.guest{background:#eee;color:#999}
+.mem-actions{display:flex;gap:10px;padding:12px 14px;background:#fff;margin-top:10px}
+.mem-actions button{flex:1;border:1px solid #ff6a00;color:#ff6a00;background:#fff;border-radius:18px;padding:8px;font-size:13px;cursor:pointer}
+.mem-actions button.ghost{border-color:#ddd;color:#666}
+.mem-audit{margin-left:auto;color:#ff6a00;font-size:12px;cursor:pointer;align-self:center}
+.mem-card{background:#fff;margin:10px 10px 0;border-radius:10px;padding:12px 14px}
+.mem-card .l1{display:flex;align-items:center;gap:8px;font-size:15px;color:#222;font-weight:600}
+.mem-card .l1 .st{margin-left:auto;font-size:11px;color:#39a05a;background:#eaf7ee;border-radius:8px;padding:1px 7px;font-weight:400}
+.mem-card .l1 .st.off{color:#999;background:#f0f0f0}
+.mem-card .l2{color:#888;font-size:12px;margin-top:5px}
+.mem-card .ops{display:flex;gap:14px;margin-top:10px;padding-top:10px;border-top:1px solid #f2f2f2}
+.mem-card .ops a{color:#2f7de1;font-size:12px;cursor:pointer}
+.mem-card .ops a.warn{color:#ff6a00}
+.perm-tip-m{background:#fff8f0;color:#b8712a;font-size:11px;line-height:1.7;padding:9px 14px;margin:10px 10px 0;border-radius:6px}
+.perm-row{padding:9px 0;border-bottom:1px solid #f2f2f2;font-size:12px;color:#333;line-height:1.6}
+.perm-row:last-child{border-bottom:0}
+.perm-row .b{color:#ff6a00;font-size:11px;margin-right:6px}
+.perm-row .d{color:#999;font-size:11px;margin-top:2px}
+/* 成员管理：门店条 / 筛选器 / 权限卡 */
+.mem-shop{display:flex;align-items:center;gap:10px}
+.mem-shop .switch{margin-left:auto;color:#ff6a00;font-size:12px;cursor:pointer;white-space:nowrap}
+.mem-shop .shop,.me-store{cursor:pointer}
+.shop-opt{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid #eee;border-radius:8px;margin-top:8px;font-size:13px;color:#444;cursor:pointer}
+.shop-opt.cur{border-color:#ff6a00;background:#fff7f0;color:#ff6a00}
+.shop-opt .ok{margin-left:auto;color:#ff6a00;font-size:12px}
+.mem-meta .role-line{display:flex;align-items:center;gap:12px;margin-top:8px}
+.mem-meta .role-line .cert{margin-left:auto;color:#2f7de1;font-size:12px;cursor:pointer;white-space:nowrap}
+.mem-filter{background:#fff;margin:10px 10px 0;border-radius:10px;padding:12px}
+.mf-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.mf-row label{width:64px;flex:0 0 64px;color:#666;font-size:12px}
+.mf-row input,.mf-row select{flex:1;min-width:0;height:32px;border:1px solid #e5e5e5;border-radius:4px;padding:0 8px;font-size:12px;color:#333;background:#fff;outline:0}
+.mf-btns{display:flex;gap:10px;margin-top:10px}
+.mf-btns button{flex:1;border:1px solid #ddd;background:#fff;color:#666;border-radius:16px;padding:7px;font-size:13px;cursor:pointer}
+.mf-btns button.ok{border:0;background:#ff6a00;color:#fff}
+.mem-card .l1 .nick{font-size:12px;color:#888;font-weight:400;margin-left:4px}
+.perm-card .pc-l1{font-size:14px;color:#222;font-weight:600}
+.perm-card .pc-l1 .b{color:#ff6a00;font-weight:700;margin-right:6px}
+.perm-card .pc-l2{color:#666;font-size:12px;line-height:1.6;margin-top:6px}
+.perm-card .pc-l3,.perm-card .pc-l4{color:#888;font-size:12px;margin-top:4px}
+.audit-row{padding:9px 0;border-bottom:1px solid #f2f2f2;font-size:12px;color:#444;line-height:1.6}
+.audit-row:last-child{border-bottom:0}
+.audit-row .tag{font-size:10px;border-radius:6px;padding:1px 6px;margin-left:6px}
+.audit-row .tag.wait{background:#fff0e5;color:#ff6a00}
+.audit-row .tag.ok{background:#eaf7ee;color:#39a05a}
+.audit-row .tag.no{background:#f0f0f0;color:#999}
+.audit-row .note{color:#999;font-size:11px}
+/* 编辑态底栏 */
+.hd .right a.done{color:#ff6a00}
+.editbar{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #eee;display:none;align-items:center;gap:8px;padding:10px 12px;z-index:40;box-shadow:0 -3px 12px rgba(0,0,0,.05)}
+.editbar .all{display:flex;align-items:center;gap:5px;font-size:13px;color:#555;margin-right:auto;white-space:nowrap}
+.editbar button{border:1px solid #ddd;background:#fff;color:#555;border-radius:6px;padding:8px 10px;font-size:13px;cursor:pointer;white-space:nowrap}
+.editbar button.del{border-color:#ff6a00;color:#ff6a00}
+.editMode .cartfoot{display:none}
+.editMode .editbar{display:flex}
+/* 商家筛选底部弹层 */
+.shade{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:65;display:none}
+.shade.open{display:block}
+.bsheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;z-index:66;padding:18px 16px 22px;max-height:76%;overflow-y:auto;display:none}
+.bsheet.open{display:block}
+.bsheet .bhd{display:flex;align-items:flex-start;font-size:14px;color:#333;line-height:1.5;padding-right:28px;position:relative}
+.bsheet .bhd .x{position:absolute;right:-4px;top:-6px;border:0;background:none;font-size:22px;color:#999;cursor:pointer;line-height:1}
+.bsearch{display:flex;align-items:center;gap:7px;height:38px;border:1px solid #e5e5e5;border-radius:19px;padding:0 14px;color:#999;font-size:13px;margin:14px 0 10px}
+.bsearch input{border:0;outline:0;flex:1;min-width:0;font-size:13px;color:#333;background:transparent}
+.mrow{display:flex;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid #f2f2f2;font-size:13px}
+.mrow.head{color:#999;font-size:12px;border-bottom:1px solid #eee;padding-top:4px}
+.mrow .c1{flex:1;min-width:0}
+.mrow .c2{width:120px;flex:0 0 120px}
+.mrow .c3{width:62px;flex:0 0 62px;text-align:right;color:#555}
+.mrow .nm{color:#222;font-weight:500;cursor:pointer}
+.mrow .nm:hover{color:#ff6a00}
+.mrow .sub{color:#ff4400}
+.mtag{display:inline-block;background:#ff6a00;color:#fff;border-radius:3px;font-size:10px;padding:1px 4px;margin-left:5px;vertical-align:middle}
+.adv{margin-top:14px;border-top:1px solid #eee;padding-top:12px}
+.adv .tog{font-size:12px;color:#ff6a00;cursor:pointer}
+.adv .body{display:none;margin-top:8px}
+.adv.open .body{display:block}
+.fopt{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid #f5f5f5;font-size:13px;color:#444;cursor:pointer}
+.fopt .box{width:18px;height:18px;border:1px solid #ccc;border-radius:3px;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:12px}
+.fopt.on .box{background:#ff6a00;border-color:#ff6a00}
+.ffoot{margin-top:10px;display:flex;gap:10px}
+.ffoot button{flex:1;border:1px solid #ddd;background:#fff;border-radius:20px;padding:8px;font-size:13px;cursor:pointer}
+.ffoot button.ok{border:0;background:#ff6a00;color:#fff}
+/* 空态 */
+.empty{text-align:center;color:#aaa;padding:70px 20px;font-size:13px}
+.empty .ic{font-size:46px;margin-bottom:10px}
+/* Demo 控制 */
+.demofab{position:fixed;left:18px;bottom:18px;touch-action:none;cursor:grab;z-index:200;border:0;background:#ff6a00;color:#fff;border-radius:22px;padding:10px 16px;font-size:14px;font-weight:600;box-shadow:0 6px 18px rgba(255,106,0,.4);cursor:pointer}
+.demopanel{position:fixed;left:18px;bottom:66px;width:268px;background:#fff;border:1px solid #ddd;border-radius:10px;box-shadow:0 10px 36px rgba(0,0,0,.2);z-index:201;padding:14px;display:none}
+.demopanel.open{display:block}
+.demopanel h4{margin:0 0 10px;font-size:15px}
+.demopanel .lab{font-size:12px;color:#999;margin:8px 0 5px}
+.seg{display:flex;gap:5px;flex-wrap:wrap}
+.seg button,.seg a{border:1px solid #ddd;background:#fff;color:#555;border-radius:4px;padding:5px 8px;font-size:12px;cursor:pointer;text-decoration:none;display:inline-block}
+.seg button.on,.seg a.on{background:#fff0e5;border-color:#ff6a00;color:#ff6a00;font-weight:600}
+.note{background:#f7f7f7;border-radius:5px;padding:8px;color:#777;font-size:11px;line-height:1.5;margin-top:10px}
+.mask{position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:300;display:none;align-items:center;justify-content:center}
+.mask.open{display:flex}
+.modal{background:#fff;width:300px;border-radius:10px;padding:18px;position:relative;font-size:13px;color:#555;line-height:1.8}
+.modal .x{position:absolute;right:10px;top:8px;border:0;background:none;font-size:20px;color:#999;cursor:pointer}
+.modal h3{margin:0 0 10px;font-size:16px;color:#222;padding-right:20px}
+.modal .foot{text-align:right;margin-top:12px}
+.modal .foot button{border:0;background:#ff6a00;color:#fff;border-radius:16px;padding:6px 16px;cursor:pointer}
+.toast{position:absolute;left:50%;top:22px;transform:translateX(-50%);background:rgba(0,0,0,.8);color:#fff;padding:9px 16px;border-radius:5px;z-index:400;font-size:13px;display:none}
+.caption{width:390px;color:#667;font-size:12px;line-height:1.7;padding:0 6px}
+.caption b{color:#ff6a00}
+@media(max-width:860px){body{padding:0}.stage{gap:0}.phone{border:0;border-radius:0;width:100vw;height:100vh;box-shadow:none}.caption{display:none}.demofab,.demopanel{position:fixed}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span class="icons">▮▮▮ ▰ ◔</span></div>
+      <div class="screen">
+
+        <!-- 购物车 -->
+        <div class="mpage show" id="page-cart">
+          <div class="hd">
+            <span class="back" data-act="back">‹</span>
+            <div class="tt">购物车<small>苍城联和村委会卫生站</small></div>
+            <div class="right" id="cartHdRight"><a data-act="filter">筛选</a><a data-act="edit">编辑</a></div>
+          </div>
+          <div id="cartArea"></div>
+          <div class="promo">🎁 凑单优惠　平台券再买941.00元，可减20.00元　<span class="go" data-act="tip">去凑单 ›</span></div>
+          <div class="cartfoot">
+            <label class="all"><span class="chk" id="cartAll" data-act="cartAll">✓</span>全选</label>
+            <div class="total"><div class="big" id="cartTotal">合计: ¥1059.00</div><div class="det" data-act="tip">明细∨</div></div>
+            <button class="checkout" data-act="checkoutApp" id="checkoutBtn">结算(2)</button>
+          </div>
+          <div class="editbar" id="editBar">
+            <label class="all"><span class="chk" id="editAll" data-act="cartAll">✓</span>全选</label>
+            <button data-act="clearCart">清理</button>
+            <button data-act="favCart">移入收藏</button>
+            <button class="del" data-act="delCart">删除</button>
+          </div>
+        </div>
+
+        <!-- 我的订单 -->
+        <div class="mpage" id="page-orders">
+          <div class="hd">
+            <span class="back" data-act="back">‹</span>
+            <div class="search" data-act="openOrderSearch">🔍 搜索订单</div>
+            <div class="right"><a data-act="tip">账单</a><a data-act="tip">召回</a></div>
+          </div>
+          <div class="banner">
+            <div class="banner-top"><span class="shop" data-shop-name data-act="switchShop">苍城镇联和村委会卫生站</span><span class="arrow">›</span>
+              <span class="mini-btn two">发票</span><span class="mini-btn">资质</span></div>
+            <div class="purchase"><span class="q">?</span>本月已采购1种药品 <span style="margin-left:auto;color:#ff6a00;cursor:pointer" data-act="tip">①</span></div>
+          </div>
+          <div class="stats">
+            <div><div class="n">12</div><div class="l">优惠券</div></div>
+            <div><div class="n">0</div><div class="l">挑选好货</div></div>
+            <div><div class="n">0</div><div class="l">常购商品</div></div>
+            <div><div class="n">50</div><div class="l">浏览历史</div></div>
+            <div><div class="n">138</div><div class="l">收藏商品</div></div>
+          </div>
+          <div class="tabs" id="orderTabs">
+            <a class="cur" data-st="全部">全部</a><a data-st="待付款">待付款</a><a data-st="待发货">待发货<span class="dot">1</span></a><a data-st="待收货">待收货</a><a data-st="待评价">待评价</a><a data-st="交易取消">交易取消</a><a data-st="退款/售后">退款/售后</a>
+          </div>
+          <div id="orderArea"></div>
+        </div>
+
+        <!-- 搜索订单 -->
+        <div class="mpage" id="page-orderSearch">
+          <div class="hd">
+            <span class="back" data-act="back">‹</span>
+            <div class="os-searchbar"><input id="osQuery" placeholder="商品名称/商家名称/订单编号" autocomplete="off"><button data-act="osSearch">搜索</button></div>
+          </div>
+          <div class="os-wrap">
+            <div class="os-top">
+              <div class="os-chips">
+                <div class="os-chip" data-act="osChip">有电子发票</div><div class="os-chip" data-act="osChip">需补传证件</div><div class="os-chip" data-act="osChip">含特殊药品</div>
+                <div class="os-chip" data-act="osChip">无电子发票</div><div class="os-chip" data-act="osChip">部分退款</div><div class="os-chip" data-act="osChip">整单退款</div>
+              </div>
+            </div>
+            <div class="os-sec">
+              <h4>选择药店查看订单</h4>
+              <div id="osShopList"></div>
+              <button class="op-more-m" data-act="tip">更多 ⌄</button>
+            </div>
+            <div class="os-sec">
+              <h4>选择最近采购商家</h4>
+              <div class="os-row">帝豪药业旗舰店</div>
+              <div class="os-row">待指定</div>
+              <div class="os-row">采药易旗舰店</div>
+              <div class="os-row">一心药房旗舰店</div>
+              <div class="os-row">药中缘旗舰店</div>
+              <div class="os-row">药小豆旗舰店</div>
+            </div>
+            <div class="os-sec os-picksec" data-kind="buyer">
+              <h4>选择下单用户查看订单</h4>
+              <div class="os-pick-box"><input class="os-pick-input" data-kind="buyer" placeholder="输入姓名 / 拼音 / 账号搜索" autocomplete="off"><div class="os-pick-list" id="ugBuyerList"></div></div>
+              <div class="os-pick-opts" id="ugBuyerOpts"></div>
+              <button class="op-more-m" data-act="ugMore" data-kind="buyer">更多 ⌄</button>
+            </div>
+            <div class="os-sec os-picksec" data-kind="payer">
+              <h4>选择支付用户查看订单</h4>
+              <div class="os-pick-box"><input class="os-pick-input" data-kind="payer" placeholder="输入姓名 / 拼音 / 账号搜索" autocomplete="off"><div class="os-pick-list" id="ugPayerList"></div></div>
+              <div class="os-pick-opts" id="ugPayerOpts"></div>
+              <button class="op-more-m" data-act="ugMore" data-kind="payer">更多 ⌄</button>
+            </div>
+            <div class="os-sec os-picksec" data-kind="canceller">
+              <h4>选择取消用户查看订单</h4>
+              <div class="os-pick-box"><input class="os-pick-input" data-kind="canceller" placeholder="输入姓名 / 拼音 / 账号搜索" autocomplete="off"><div class="os-pick-list" id="ugCancelList"></div></div>
+              <div class="os-pick-opts" id="ugCancelOpts"></div>
+              <button class="op-more-m" data-act="ugMore" data-kind="canceller">更多 ⌄</button>
+            </div>
+          </div>
+          <div class="os-mask" id="osMask">
+            <div class="os-sheet">
+              <div class="os-sh">订单筛选 <a data-act="closeOrderFilter">×</a></div>
+              <div class="os-combo-wrap" data-kind="buyer">
+                <div class="os-sgt">下单用户</div>
+                <div class="os-combo-sel" id="osBuyerSel"></div>
+                <div class="os-combo-box">
+                  <input class="os-combo-input" id="osBuyerInput" data-kind="buyer" placeholder="输入姓名 / 拼音 / 账号搜索" autocomplete="off">
+                  <div class="os-combo-list" id="osBuyerList"></div>
+                </div>
+              </div>
+              <div class="os-combo-wrap" data-kind="payer">
+                <div class="os-sgt">支付用户</div>
+                <div class="os-combo-sel" id="osPayerSel"></div>
+                <div class="os-combo-box">
+                  <input class="os-combo-input" id="osPayerInput" data-kind="payer" placeholder="输入姓名 / 拼音 / 账号搜索" autocomplete="off">
+                  <div class="os-combo-list" id="osPayerList"></div>
+                </div>
+              </div>
+              <div class="os-combo-wrap" data-kind="canceller">
+                <div class="os-sgt">取消用户</div>
+                <div class="os-combo-sel" id="osCancelSel"></div>
+                <div class="os-combo-box">
+                  <input class="os-combo-input" id="osCancelInput" data-kind="canceller" placeholder="输入姓名 / 拼音 / 账号搜索" autocomplete="off">
+                  <div class="os-combo-list" id="osCancelList"></div>
+                </div>
+              </div>
+              <div class="os-ctip">输入关键词实时联想，↑↓ 移动、回车选中；最多展示 8 条，继续输入可缩小范围。</div>
+              <div class="os-sf"><button data-act="osReset">重置</button><button class="on" data-act="osApply">确定</button></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 我的药师帮（个人中心，对齐药师帮 App 我的页） -->
+        <div class="mpage" id="page-home">
+          <div class="me-head">
+            <div class="me-top"><span class="back" data-act="back">‹</span><span class="icons">🎧 ⚙ <span data-act="appInbox">🔔<i id="appNoticeDot" style="display:none;font-style:normal;color:#fff;background:#ff4400;border-radius:8px;padding:0 4px;font-size:9px">1</i></span></span></div>
+            <div class="me-user"><span class="me-avatar">🧑‍⚕️</span><div class="me-uinfo"><div class="me-name">药师60221 <span class="me-real">实名</span></div><div class="me-store" data-act="switchShop"><span data-shop-name>苍城镇联和村委会卫生站</span> ⇄</div></div><span class="me-edit" data-act="openProfile">✎</span></div>
+            <div class="me-quick">
+              <div><span class="ic q1">🎫</span>优惠券</div><div><span class="ic q2">💰</span>我的财富</div>
+              <div><span class="ic c1">📜</span>我的资质</div><div><span class="ic c2">📍</span>收货地址</div><div><span class="ic c3">🧾</span>开票信息</div>
+            </div>
+          </div>
+          <div class="me-block" id="noticeBlock">
+            <div class="me-bhd">通知提醒 <span class="all" data-act="appInbox">查看全部 ›</span></div>
+            <div id="noticeList"></div>
+          </div>
+          <div class="me-block">
+            <div class="me-bhd">我的采购单 <span class="all" data-act="goOrders">全部订单 ›</span></div>
+            <div class="me-grid">
+              <div data-act="goOrders"><span class="ic c1">💳</span>待付款</div>
+              <div data-act="goOrders"><span class="ic c4">📦<i class="dot">1</i></span>待发货</div>
+              <div data-act="goOrders"><span class="ic c3">🚚</span>待收货</div>
+              <div data-act="goOrders"><span class="ic c5">↩</span>退款/售后</div>
+              <div data-act="goOrders"><span class="ic c6">🧾</span>发票中心</div>
+            </div>
+          </div>
+          <div class="me-block">
+            <div class="me-bhd">常用工具</div>
+            <div class="me-grid">
+              <div data-act="tip"><span class="ic c1">🔬</span>检验报告</div>
+              <div data-act="tip"><span class="ic c2">📚</span>我的学习</div>
+              <div data-act="tip"><span class="ic c3">🏪</span>我的商家</div>
+              <div data-act="tip"><span class="ic c4">👁</span>浏览历史</div>
+              <div data-act="tip"><span class="ic c5">⭐</span>收藏商品</div>
+              <div data-act="tip"><span class="ic c6">🔍</span>批量搜索比价</div>
+              <div data-act="tip"><span class="ic c7">💵</span>药赚钱</div>
+              <div data-act="tip"><span class="ic c8">🌍</span>全球购</div>
+              <div data-act="tip"><span class="ic c9">📅</span>我的预定</div>
+              <div class="new" data-act="openMember"><span class="ic c9">👥</span>成员管理</div>
+            </div>
+          </div>
+          <div class="me-help">
+            <div><span class="ic c1">🧑‍💼</span>我的采购顾问</div><div><span class="ic c2">📮</span>帮助与反馈</div><div><span class="ic c3">🧭</span>新手指引</div>
+          </div>
+        </div>
+
+        <!-- 个人资料修改（我的药师帮 > 编辑） -->
+        <div class="mpage" id="page-profile">
+          <div class="profile-hd"><span class="back" data-act="back">‹</span>个人资料修改</div>
+          <div class="group">
+            <div class="row">头像<span class="v"><span class="avatar">🍨</span><span class="arr">›</span></span></div>
+            <div class="row">姓名<span class="v" id="pfName">梁颖愉</span></div>
+            <div class="row" data-act="tip">实名认证<span class="v"><span class="arr">›</span></span></div>
+            <div class="row" data-act="tip">药师认证<span class="v"><span class="arr">›</span></span></div>
+            <div class="row">昵称<span class="v">药师60221<span class="arr">›</span></span></div>
+            <div class="row">称谓<span class="v">先生<span class="arr">›</span></span></div>
+          </div>
+          <div class="gtitle">药店信息</div>
+          <div class="group">
+            <div class="row" data-act="switchShop">所属药店<span class="v" style="max-width:66%"><span data-shop-name>苍城镇联和村委会卫生站</span> <span class="arr">›</span></span></div>
+            <div class="row">职务<span class="v" id="pfRole">店员 <span class="arr">›</span></span></div>
+          </div>
+          <div class="gtitle">账号与安全</div>
+          <div class="group">
+            <div class="row">绑定手机<span class="v">135****0221 <span class="arr">›</span></span></div>
+            <div class="row" data-act="tip">账号绑定<span class="v">绑定第三方账号 <span class="arr">›</span></span></div>
+            <div class="row" data-act="tip">修改密码<span class="v"><span class="arr">›</span></span></div>
+          </div>
+        </div>
+
+        <!-- 成员管理（我的药师帮 > 账号与安全 > 成员管理） -->
+        <div class="mpage" id="page-member">
+          <div class="profile-hd"><span class="back" data-act="back">‹</span>成员管理</div>
+          <div id="memberArea"></div>
+        </div>
+
+        <!-- 商家筛选底部弹层（含原店长加购用户筛选） -->
+        <div class="shade" id="shade" data-act="closeSheet"></div>
+        <div class="bsheet" id="bsheet">
+          <div class="bhd"><span id="sheetTitle">共 2个商家，点击可跳转到购物车中指定商家 ▾</span><span class="x" data-act="closeSheet">×</span></div>
+          <div class="bsearch">🔍<input id="merchantQuery" placeholder="搜索商家店铺名" autocomplete="off"></div>
+          <div class="mrow head"><span class="c1">店铺</span><span class="c2">小计</span><span class="c3">已选中/总活动</span></div>
+          <div id="merchantRows"></div>
+          <div class="adv" id="advBox">
+            <div class="tog" data-act="toggleAdv">▸ 加购用户筛选（店长可见）</div>
+            <div class="body">
+              <div style="padding:8px 0;color:#999;font-size:12px">可筛选是谁加购的，确定后生效</div>
+              <div id="fopts"></div>
+              <div class="ffoot"><button data-act="clearFilter">清空</button><button class="ok" data-act="applyFilter">确定</button></div>
+            </div>
+          </div>
+        </div>
+        <div class="mask" id="mask"><div class="modal" id="modal"></div></div>
+        <div class="toast" id="toast"></div>
+
+      </div>
+    </div>
+    <div class="caption">药师帮手机版 Demo · <b>左下角「切换 Demo」</b>可切页面与角色视图；截图三页已 1:1 还原，并加入店长加购用户筛选。</div>
+  </div>
+</div>
+
+<button class="demofab" id="demoFab">⚙ 切换 Demo</button>
+<div class="demopanel" id="demoPanel">
+  <h4>手机版 Demo 切换</h4>
+  <div class="lab">设备版本</div>
+  <div class="seg" id="deviceSeg">
+    <a href="index.html">💻 PC 版</a><a href="mobile.html" class="on">📱 App 手机版</a>
+  </div>
+  <div class="lab">页面</div>
+  <div class="seg" id="pageSeg">
+    <button data-page="home">我的药师帮</button><button data-page="cart" class="on">购物车</button><button data-page="orders">我的订单</button>
+  </div>
+  <div class="lab">角色视图</div>
+  <div class="seg" id="roleSeg">
+    <button data-role="admin" class="on">店长</button><button data-role="member">店员</button><button data-role="guest">未认证用户</button>
+  </div>
+  <div class="lab">门店店长状态</div>
+  <div class="seg" id="leaderSeg">
+    <button data-leader="1" class="on">已有店长</button><button data-leader="0">暂无店长</button>
+  </div>
+  <div class="note" id="note">店长视图：可见全店成员购物车与订单，店铺行显示加购人，可用加购用户筛选。</div>
+</div>
+
+<script>
+const CART=[
+  {id:'s1',name:'康正中药',badge:'10元起配 199元包邮',coupon:'店铺券 再买121.00元，可享9折',
+   adds:[{w:'梁颖愉',t:'12-08 14:32'}],
+   items:[{name:'竹节参250g/袋',maker:'湖南康正中药饮片有限公司',price:379,qty:1,who:'梁颖愉',at:'12-08 14:32',img:'🌿',tag:'中药',
+     adds:[{w:'梁颖愉',t:'12-08 14:32'},{w:'张明',t:'12-09 10:15'}]}]},
+  {id:'s2',name:'河北汉枫药业',badge:'0元起配 0元包邮',coupon:'',
+   adds:[{w:'张明',t:'12-09 10:15'}],
+   items:[{name:'竹节参0.5kg/袋',maker:'河北汉枫药业有限公司',date:'生产日期:2026-01-16',price:680,qty:1,who:'张明',at:'12-09 10:15',img:'🫘',tag:'中药',
+     adds:[{w:'张明',t:'12-09 10:15'}]}]}
+];
+const ORDERS=[
+  {id:'YS2126120863707821',time:'12-08 14:48',st:'整单退款完成',status:'退款/售后',who:'梁颖愉',
+   name:'20盒包邮 太极 阿莫西林胶囊0.25g*50粒',maker:'西南药业股份有限公司',price:'4.44',qty:40,refund:'退款成功',tot:'¥0.00',real:'¥177.60',deliver:'天泰医药旗舰店',img:'💊',
+   ops:[{w:'梁颖愉',a:'提交订单',t:'12-08 14:48'},{w:'梁颖愉',a:'完成支付',t:'12-08 14:52'},{w:'张明',a:'确认发货',t:'12-08 16:10'},{w:'梁颖愉',a:'发起售后',t:'12-08 17:20'},{w:'张明',a:'退款完成',t:'12-09 09:30'}]},
+  {id:'YS2126120814420822',time:'12-08 14:48',st:'待发货',status:'待发货',who:'张明',
+   name:'太极 阿莫西林胶囊0.25g*50粒',maker:'西南药业股份有限公司',price:'4.75',qty:40,refund:'',tot:'¥190.00',real:'¥190.00',deliver:'药宝康旗舰店',img:'💊',
+   ops:[{w:'张明',a:'提交订单',t:'12-08 14:48'},{w:'张明',a:'完成支付',t:'12-08 14:52'}]},
+  {id:'YS2126120810339087',time:'12-08 10:33',st:'待付款',status:'待付款',who:'陈艳',
+   name:'云南白药 云南白药胶囊0.25g*32粒',maker:'云南白药集团股份有限公司',price:'12.80',qty:20,refund:'',tot:'¥256.00',real:'¥256.00',deliver:'康美医药旗舰店',img:'💊',
+   ops:[{w:'陈艳',a:'提交订单',t:'12-08 10:33'}]},
+  {id:'YS2126120717251044',time:'12-07 17:25',st:'交易取消',status:'交易取消',who:'李红',
+   name:'同仁堂 感冒清热颗粒12g*10袋',maker:'北京同仁堂股份有限公司',price:'9.60',qty:30,refund:'',tot:'¥288.00',real:'¥0.00',deliver:'九州通医药旗舰店',img:'💊',
+   ops:[{w:'李红',a:'提交订单',t:'12-07 17:25'},{w:'李红',a:'完成支付',t:'12-07 17:31'},{w:'李红',a:'取消订单',t:'12-07 18:02'},{w:'张明',a:'退款完成',t:'12-08 09:15'}]},
+  {id:'YS2126120709182231',time:'12-07 09:18',st:'待收货',status:'待收货',who:'刘芳',
+   name:'修正药业 肺宁颗粒10g*10袋',maker:'修正药业集团股份有限公司',price:'7.20',qty:50,refund:'',tot:'¥360.00',real:'¥360.00',deliver:'天泰医药旗舰店',img:'💊',
+   ops:[{w:'刘芳',a:'提交订单',t:'12-07 09:18'},{w:'刘芳',a:'完成支付',t:'12-07 09:24'},{w:'张明',a:'确认发货',t:'12-07 15:40'}]},
+  {id:'YS2126120614156789',time:'12-06 14:15',st:'待评价',status:'待评价',who:'陈静',
+   name:'999 感冒灵颗粒10g*9袋',maker:'华润三九医药股份有限公司',price:'8.50',qty:40,refund:'',tot:'¥340.00',real:'¥340.00',deliver:'药宝康旗舰店',img:'💊',
+   ops:[{w:'陈静',a:'提交订单',t:'12-06 14:15'},{w:'陈静',a:'完成支付',t:'12-06 14:20'},{w:'张明',a:'确认发货',t:'12-06 16:00'},{w:'陈静',a:'确认收货',t:'12-08 11:30'}]},
+  {id:'YS2126120508551234',time:'12-05 08:55',st:'已完成',status:'已完成',who:'赵敏',
+   name:'钙尔奇 碳酸钙D3片600mg*60片',maker:'惠氏制药有限公司',price:'28.00',qty:10,refund:'',tot:'¥280.00',real:'¥280.00',deliver:'康美医药旗舰店',img:'💊',
+   ops:[{w:'赵敏',a:'提交订单',t:'12-05 08:55'},{w:'赵敏',a:'完成支付',t:'12-05 09:02'},{w:'张明',a:'确认发货',t:'12-05 14:10'},{w:'赵敏',a:'确认收货',t:'12-07 10:00'},{w:'赵敏',a:'交易完成',t:'12-07 10:05'}]}
+];
+const MEMBERS=[
+  {nick:'药师20637',name:'陈艳',phone:'19837220637',status:'生效中',time:'2024-03-12'},
+  {nick:'ys_zhang',name:'张明',phone:'13902221111',status:'生效中',time:'2024-05-08'},
+  {nick:'药师30912',name:'李红',phone:'13600001234',status:'生效中',time:'2025-01-19'},
+  {nick:'ys_wangqiang',name:'王强',phone:'18812345678',status:'已移除',time:'2023-11-02'},
+  {nick:'药师55218',name:'刘芳',phone:'13502228899',status:'生效中',time:'2025-06-21'},
+  {nick:'ys_chenjing',name:'陈静',phone:'13711002233',status:'生效中',time:'2025-09-07'}
+];
+/* 2.3.3 成员管理与权限清单（5 项） */
+const PERMS=[
+  ['订单权限','查看门店所有订单','仅本人订单','全门店','可委派','勾选后，该用户可以查看该门店下全部订单，包含已下单未支付、已取消订单'],
+  ['订单权限','查看门店全部用户购物车','仅本人购物车','全门店','可委派','勾选后，该用户可以查看该门店下所有用户的购物车信息，允许修改商品数量、删除商品，或替其他成员结算购物车'],
+  ['售后权限','申请售后','仅本人订单','全门店','可委派','勾选后，该用户可以查看该门店下全部订单，并且可以对该门店下所有订单发起退款、投诉'],
+  ['售后权限','下载发票','仅本人订单','全门店','可委派','勾选后，该用户可以查看该门店下全部订单，并且可以对该门店下所有订单下载发票'],
+  ['授权管理权限','修改用户权限','否','是','可委派','勾选后，该用户可以对该门店下全部用户修改权限']
+];
+const OS_USERS=[
+  {n:'梁颖愉',a:'liangyingyu'},{n:'张明',a:'zhangming'},{n:'陈艳',a:'chenyan'},
+  {n:'李红',a:'lihong'},{n:'刘芳',a:'liufang'},{n:'赵敏',a:'zhaomin'},
+  {n:'孙丽',a:'sunli'},{n:'周涛',a:'zhoutao'},{n:'王强',a:'wangqiang'},
+  {n:'吴静',a:'wujing'},{n:'徐强',a:'xuqiang'},{n:'郑娟',a:'zhengjuan'},
+  {n:'何军',a:'hejun'},{n:'黄敏',a:'huangmin'},{n:'林峰',a:'linfeng'},
+  {n:'赵磊',a:'zhaolei'},{n:'刘洋',a:'liuyang'},{n:'陈静',a:'chenjing'}
+];
+const OS_CFG={
+  buyer:{sel:'osBuyerSel',list:'osBuyerList',txt:'osBuyerTxt',input:'osBuyerInput'},
+  payer:{sel:'osPayerSel',list:'osPayerList',txt:'osPayerTxt',input:'osPayerInput'},
+  canceller:{sel:'osCancelSel',list:'osCancelList',txt:'osCancelTxt',input:'osCancelInput'}
+};
+const SHOPS=[
+  {name:'苍城镇联和村委会卫生站',members:MEMBERS},
+  {name:'好了诊所',members:[
+    {nick:'ys_sun',name:'孙丽',phone:'13802223344',status:'生效中',time:'2024-08-16'},
+    {nick:'药师77821',name:'周敏',phone:'13602228877',status:'生效中',time:'2025-02-10'},
+    {nick:'ys_he',name:'何军',phone:'13903334455',status:'已移除',time:'2023-12-01'}]},
+  {name:'速道大药房岭南路店',members:[
+    {nick:'药师66012',name:'吴静',phone:'13702229911',status:'生效中',time:'2024-11-05'},
+    {nick:'ys_xu',name:'徐强',phone:'13502224466',status:'生效中',time:'2025-03-18'},
+    {nick:'药师11209',name:'郑娟',phone:'18802227733',status:'生效中',time:'2025-07-22'}]},
+  {name:'陈亮诊所',members:[
+    {nick:'ys_chenliang',name:'陈亮',phone:'13902228866',status:'生效中',time:'2024-06-28'},
+    {nick:'药师44120',name:'林婷',phone:'13602221199',status:'生效中',time:'2025-04-09'}]},
+  {name:'广州分店',members:[
+    {nick:'ys_guangzhou',name:'黄志',phone:'13802219955',status:'生效中',time:'2024-01-15'},
+    {nick:'药师90331',name:'罗雪',phone:'13702213388',status:'生效中',time:'2025-05-06'}]},
+  {name:'深圳分店',members:[
+    {nick:'ys_shenzhen',name:'谢鹏',phone:'13502217722',status:'生效中',time:'2024-09-30'},
+    {nick:'药师22018',name:'唐玲',phone:'18802216644',status:'已移除',time:'2023-10-12'}]}
+];
+function curShop(){return SHOPS[state.shop]||SHOPS[0];}
+const state={shop:0,page:'cart',role:'admin',grants:{},cartApplied:[],cartDraft:[],orderStatus:'全部',editMode:false,checked:{},merchantQuery:'',memberTab:'members',memFilter:{nick:'',name:'',phone:'',status:'生效中'},osApplied:{buyer:[],payer:[],canceller:[]},osDraft:{buyer:[],payer:[],canceller:[]},osCombo:{buyer:{q:'',hi:-1,open:false},payer:{q:'',hi:-1,open:false},canceller:{q:'',hi:-1,open:false}},ug:{buyer:{more:false,q:'',hi:-1,open:false,sel:''},payer:{more:false,q:'',hi:-1,open:false,sel:''},canceller:{more:false,q:'',hi:-1,open:false,sel:''}},shopHasLeader:true,leaders:{},leaderNames:{},transfer:null,leadRequest:null};
+function curLeaderIdx(){return state.leaders[state.shop]!==undefined?state.leaders[state.shop]:1;}
+function curLeaderName(){if(state.leaderNames[state.shop])return state.leaderNames[state.shop];const ms=curShop().members;return (ms[curLeaderIdx()]||ms[1]||{name:'张明'}).name;}
+function applicantName(){return '梁颖愉';}
+function isChecked(k){return state.checked[k]!==false;}
+function canViewAllOrders(){return state.role==='admin'||(state.role==='member'&&!!state.grants.allOrders);}
+function canViewAllCarts(){return state.role==='admin'||(state.role==='member'&&!!state.grants.allCarts);}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',1600);}
+function modal(h){document.getElementById('modal').innerHTML='<button class="x" onclick="closeModal()">×</button>'+h;document.getElementById('mask').classList.add('open');}
+function closeModal(){document.getElementById('mask').classList.remove('open');}
+function allBuyers(){return [...new Set(CART.flatMap(s=>s.items.map(i=>i.who)))];}
+function visibleCart(){
+  return CART.map(s=>({s:s,items:s.items.filter(i=>{
+    if(state.role==='guest') return false;
+    if(state.role==='member'&&!state.grants.allCarts&&i.who!=='梁颖愉') return false;
+    if(state.cartApplied.length&&!state.cartApplied.includes(i.who)) return false;
+    return true;
+  })})).filter(x=>x.items.length);
+}
+function renderCart(){
+  const list=visibleCart(), area=document.getElementById('cartArea');
+  if(state.role==='guest'||!list.length){
+    area.innerHTML='<div class="empty"><div class="ic">🛒</div>'+(state.role==='guest'?'您尚未加入药店，暂无购物车':'没有符合筛选条件的商品')+'</div>';
+    document.getElementById('cartTotal').textContent='合计: ¥0.00';
+    document.getElementById('checkoutBtn').textContent='结算(0)';
+    return;
+  }
+  let h='';
+  list.forEach(({s,items})=>{
+    const sub=items.reduce((a,i)=>a+i.price*i.qty,0);
+    h+='<div class="store-card" id="shop-'+s.id+'"><div class="store-top"><span class="chk'+(isChecked(s.id)?'':' off')+'" data-act="chkShop" data-k="'+s.id+'">✓</span>'+
+       '<span class="store-name">'+s.name+' <span class="badge">✔</span><span class="arrow">›</span></span>'+
+       '<span class="lq" data-act="tip">领券</span></div>'+
+       '<div class="store-sub">'+s.badge+'</div>';
+    if(s.coupon) h+='<div class="coupon-bar"><b>店铺券</b>'+s.coupon+'<span class="go" data-act="tip">凑单 ›</span></div>';
+    h+='<div class="addinfo"><span class="who">'+s.adds.map(a=>a.w).join('、')+'</span> 于 '+s.adds.map(a=>a.t).join('、')+' 将商品加入了购物车</div>'+
+       '<div class="divider"></div><div class="sum-line">小计: <b>¥'+sub.toFixed(2)+'</b><span class="up" data-act="tip">收起 ⌃</span></div>';
+    items.forEach(i=>{
+      const ik=s.id+'|'+i.name;
+      const adds=(i.adds||[{w:i.who,t:i.at}]).map(a=>'<div><span class="who">'+a.w+'</span> 于 <span class="at">'+a.t+'</span> 加购</div>').join('');
+      h+='<div class="item"><span class="chk'+(isChecked(ik)?'':' off')+'" data-act="chkItem" data-k="'+ik+'">✓</span><div class="pimg">'+i.img+'<span class="tag">'+i.tag+'</span></div><div class="pinfo">'+
+         '<div class="pname">'+i.name+'</div><div class="pmaker">'+i.maker+'</div>'+(i.date?'<div class="pdate">'+i.date+'</div>':'')+
+         '<div class="pbottom"><span class="price">¥'+i.price.toFixed(2)+'</span><span class="stepper">'+
+         '<button data-act="qty" data-d="-1" data-s="'+s.id+'" data-n="'+i.name+'">−</button><input value="'+i.qty+'" readonly>'+
+         '<button data-act="qty" data-d="1" data-s="'+s.id+'" data-n="'+i.name+'">＋</button></span></div>'+
+         '<div class="single">单品小计: ¥'+(i.price*i.qty).toFixed(2)+'</div>'+
+         '<div class="padd">'+adds+'</div></div></div>';
+    });
+    h+='</div>';
+  });
+  area.innerHTML=h;
+  const kinds=list.reduce((a,x)=>a+x.items.length,0), total=list.reduce((a,x)=>a+x.items.reduce((b,i)=>b+i.price*i.qty,0),0);
+  document.getElementById('cartTotal').textContent='合计: ¥'+total.toFixed(2);
+  document.getElementById('checkoutBtn').textContent='结算('+kinds+')';
+}
+function renderOrders(){
+  const area=document.getElementById('orderArea');
+  const rows=ORDERS.filter(o=>{
+    if(state.role==='guest') return false;
+    if(state.role==='member'&&!state.grants.allOrders&&o.who!=='梁颖愉') return false;
+    if(state.orderStatus!=='全部'&&o.status!==state.orderStatus) return false;
+    return true;
+  });
+  if(!rows.length){area.innerHTML='<div class="empty"><div class="ic">📋</div>'+(state.role==='guest'?'您尚未加入药店，暂无订单':'该状态下暂无订单')+'</div>';return;}
+  let h='';
+  rows.forEach(o=>{
+    h+='<div class="order"><div class="order-top"><span>'+o.time+'</span><span class="st">'+o.st+'</span></div>'+
+       '<div class="order-no">订单号:'+o.id+'</div><div class="order-body">'+
+       '<div class="pimg">'+o.img+'<span class="tag">x'+o.qty+'</span></div><div class="pinfo">'+
+       '<div class="pname">'+o.name+'</div><div class="pmaker">'+o.maker+'</div>'+
+       (o.refund?'<span class="refund-tag">'+o.refund+'</span>':'')+
+       '<div style="margin-top:4px"><span class="price">¥'+o.price+'</span><small style="color:#999">/盒</small></div>'+
+       '</div></div><div class="order-tot">1种'+o.qty+'件 总计: '+o.tot+'　实付款: <b>'+o.real+'</b></div>'+
+       '<div class="deliver">配送商: '+o.deliver+'</div>'+
+       '<div class="order-btns">'+
+       (canViewAllOrders()?'<button data-act=\'opLog\' data-id=\''+o.id+'\'>操作记录</button>':'')+'<button data-act="tip">删除订单</button><button data-act="tip">查看配送</button><button class="main" data-act="tip">再次购买</button></div></div>';
+  });
+  area.innerHTML=h;
+}
+function renderMember(){
+  const area=document.getElementById('memberArea');if(!area)return;
+  const role=state.role;
+  const roleName=role==='admin'?'店长':role==='member'?'店员':'未认证';
+  const roleCls=role==='admin'?'admin':role==='member'?'member':'guest';
+  // 顶部：当前门店 + 切换门店 + 自己的角色 + 店长认证入口
+  let h='<div class="mem-meta">'+
+    '<div class="mem-shop"><div class="shop" data-shop-name data-act="switchShop">'+curShop().name+'</div><a class="switch" data-act="switchShop">切换门店 ›</a></div>'+
+    '<div class="role-line"><span class="role-pill '+roleCls+'">'+roleName+'</span>'+
+    '<span>门店成员 '+curShop().members.filter(m=>m.status==='生效中').length+' 人</span>'+
+    (role==='admin'?'':'<a class="cert" data-act="certShop">店长认证 ›</a>')+'</div></div>';
+  if(role==='guest'){
+    h+='<div class="mem-empty"><div class="ic">🔒</div>您尚未加入药店，暂无成员管理权限。<br><span style="font-size:12px;color:#999">获得药店的采购权限后，即自动加入药店并拥有对应权限。</span></div>';
+    area.innerHTML=h;return;
+  }
+  // 店长视图：两个 tab；店员视图：仅展示自己的权限
+  if(role==='admin'){
+    h+='<div class="mem-tabs">'+
+      '<a data-mt="members" class="'+(state.memberTab==='members'?'cur':'')+'">成员列表</a>'+
+      '<a data-mt="perms" class="'+(state.memberTab==='perms'?'cur':'')+'">我的权限</a></div>';
+  }
+  if(state.memberTab==='perms'||role==='member'){
+    const list=role==='admin'?PERMS:PERMS.filter(p=>p[2]!=='否');
+    const shortName={'查看门店所有订单':'查看订单','查看门店全部用户购物车':'查看购物车'};
+    const scope=s=>s.replace(/仅本人订单/g,'仅个人订单').replace(/仅本人购物车/g,'仅个人购物车');
+    h+='<div class="perm-tip-m">权限说明：可分配的权限及店员、店长默认权限如下。</div>'+
+      '<div class="mem-list">'+list.map(p=>{
+        if(role==='member'){
+          const apply='可以向店长申请该权限，通过申请后'+p[5].replace(/^勾选后，该用户/,'');
+          let got='';
+          if(p[1]==='查看门店所有订单'&&state.grants.allOrders) got='<span style="color:#2a9d4b">（已获得）</span>';
+          else if(p[1]==='查看门店全部用户购物车'&&state.grants.allCarts) got='<span style="color:#2a9d4b">（已获得）</span>';
+          return '<div class="mem-card perm-card">'+
+            '<div class="pc-l1" style="font-weight:400;color:#333">板块：<span class="b">'+p[0]+'</span>；权限名称：'+(shortName[p[1]]||p[1])+'</div>'+
+            '<div class="pc-l2">我的权限范围：'+scope(p[2])+'</div>'+
+            '<div class="pc-l3">'+apply+got+'</div></div>';
+        }
+        return '<div class="mem-card perm-card">'+
+        '<div class="pc-l1"><span class="b">'+p[0]+'</span>'+p[1]+'</div>'+
+        '<div class="pc-l2">'+p[5]+'</div>'+
+        '<div class="pc-l3">店员：'+p[2]+'</div>'+
+        '<div class="pc-l4">店长默认：'+p[3]+'</div></div>';
+      }).join('')+'</div>';
+    area.innerHTML=h;return;
+  }
+  // 成员列表（店长视图）：筛选器，默认状态=生效中
+  const f=state.memFilter;
+  h+='<div class="mem-filter">'+
+    '<div class="mf-row"><label>账号昵称</label><input id="mfNick" placeholder="请输入账号昵称" value="'+f.nick+'"></div>'+
+    '<div class="mf-row"><label>姓名</label><input id="mfName" placeholder="请输入姓名" value="'+f.name+'"></div>'+
+    '<div class="mf-row"><label>手机号</label><input id="mfPhone" placeholder="请输入手机号" value="'+f.phone+'"></div>'+
+    '<div class="mf-row"><label>状态</label><select id="mfStatus">'+
+      ['生效中','已移除','全部'].map(x=>'<option'+(f.status===x?' selected':'')+'>'+x+'</option>').join('')+'</select></div>'+
+    '<div class="mf-btns"><button data-act="mfReset">重置</button><button class="ok" data-act="mfSearch">搜索</button></div></div>';
+  const list=curShop().members.filter(m=>
+    (!f.nick||m.nick.includes(f.nick))&&
+    (!f.name||m.name.includes(f.name))&&
+    (!f.phone||m.phone.includes(f.phone))&&
+    (f.status==='全部'||m.status===f.status));
+  h+='<div class="mem-list">'+(list.length?list.map((m,mi)=>{
+    const idx=curShop().members.indexOf(m),off=m.status!=='生效中';
+    const pending=state.transfer&&state.transfer.shop===state.shop&&state.transfer.toIndex===idx&&state.transfer.status==='pending';
+    const isLeader=curLeaderIdx()===idx;
+    let ops='<a data-act="tip">权限管理</a>';
+    if(pending) ops+='<span style="color:#ff6a00">正在转移店长</span>　<a data-act="transferCancel">撤回</a>';
+    else if(isLeader) ops+='<span class="leader-tag">现任店长</span>';
+    else if(state.role!=='memberAdmin') ops+='<a data-act="transfer" data-i="'+idx+'">转移店长身份</a>';
+    return '<div class="mem-card"><div class="l1">'+m.name+(isLeader?'<span class="leader-tag">现任店长</span>':'')+'<span class="nick">'+m.nick+'</span><span class="st'+(off?' off':'')+'">'+m.status+'</span></div>'+
+      '<div class="l2">手机号：'+m.phone+'　创建时间：'+m.time+'</div>'+
+      (off?'':'<div class="ops">'+ops+'</div>')+
+      '</div>';
+  }).join(''):'<div class="mem-empty">没有符合条件的成员</div>')+'</div>';
+  area.innerHTML=h;
+}
+function renderOrderSearch(){
+  document.querySelectorAll('.os-picksec').forEach(el=>el.style.display=canViewAllOrders()?'':'none');
+  const shopList=document.getElementById('osShopList');
+  if(shopList)shopList.innerHTML=SHOPS.map((sp,i)=>'<div class="os-row'+(i===state.shop?' cur':'')+'" data-act="pickShop" data-i="'+i+'">'+sp.name+(i===state.shop?'<span class="tag">当前药店</span>':'')+'</div>').join('');
+  Object.keys(OS_CFG).forEach(kind=>{renderUg(kind);});
+}
+function osMatchUsers(kind){
+  const c=state.osCombo[kind];if(!c)return [];
+  const q=(c.q||'').trim().toLowerCase();
+  if(!q)return [];
+  const picked=state.osDraft[kind]||[];
+  return OS_USERS.filter(u=>!picked.includes(u.n)&&(
+    u.n.toLowerCase().includes(q)||u.a.toLowerCase().includes(q)||pinyinOf(u.n).includes(q)
+  )).slice(0,8);
+}
+function pinyinOf(name){
+  const map={'梁':'liang','颖':'ying','愉':'yu','张':'zhang','明':'ming','陈':'chen','艳':'yan','李':'li','红':'hong','刘':'liu','芳':'fang','赵':'zhao','敏':'min','孙':'sun','丽':'li','周':'zhou','涛':'tao','王':'wang','强':'qiang','吴':'wu','静':'jing','徐':'xu','郑':'zheng','娟':'juan','何':'he','军':'jun','黄':'huang','林':'lin','峰':'feng','磊':'lei','洋':'yang'};
+  return name.split('').map(ch=>map[ch]||'').join('').toLowerCase();
+}
+function renderOsCombo(kind){
+  const cfg=OS_CFG[kind],c=state.osCombo[kind];if(!cfg||!c)return;
+  const sel=document.getElementById(cfg.sel);
+  if(sel)sel.innerHTML=(state.osDraft[kind]||[]).map(u=>'<span class="os-seltag">'+u+' <b data-act="osRemove" data-kind="'+kind+'" data-n="'+u+'">×</b></span>').join('');
+  const input=document.getElementById(cfg.input);
+  if(input&&document.activeElement!==input)input.value=c.q||'';
+  const list=document.getElementById(cfg.list);
+  if(!list)return;
+  list.classList.toggle('open',!!c.open);
+  if(!c.open){list.innerHTML='';return;}
+  const matched=osMatchUsers(kind);
+  if(!matched.length){list.innerHTML='<div class="os-opt-empty">未找到匹配的用户</div>';return;}
+  list.innerHTML=matched.map((u,i)=>'<div class="os-opt'+(i===c.hi?' hi':'')+'" data-act="osPickCombo" data-kind="'+kind+'" data-n="'+u.n+'"><span class="os-opt-n">'+u.n+'</span><span class="os-opt-a">'+u.a+'</span></div>').join('');
+}
+function ugMatch(kind){
+  const c=state.ug[kind];if(!c)return [];
+  const q=(c.q||'').trim().toLowerCase();if(!q)return [];
+  return OS_USERS.filter(u=>u.n.toLowerCase().includes(q)||u.a.toLowerCase().includes(q)||pinyinOf(u.n).includes(q)).slice(0,8);
+}
+function renderUg(kind){
+  const c=state.ug[kind];if(!c)return;
+  const listId={buyer:'ugBuyerList',payer:'ugPayerList',canceller:'ugCancelList'}[kind];
+  const optsId={buyer:'ugBuyerOpts',payer:'ugPayerOpts',canceller:'ugCancelOpts'}[kind];
+  const shown=c.more?OS_USERS:OS_USERS.slice(0,5);
+  const opts=document.getElementById(optsId);
+  if(opts)opts.innerHTML=shown.map(u=>'<span class="os-pick-opt-chip'+(c.sel===u.n?' on':'')+'" data-act="ugPick" data-kind="'+kind+'" data-n="'+u.n+'">'+u.n+'</span>').join('');
+  const moreBtn=document.querySelector('.os-picksec[data-kind="'+kind+'"] [data-act="ugMore"]');
+  if(moreBtn)moreBtn.textContent=c.more?'收起 ⌃':'更多 ⌄';
+  const input=document.querySelector('.os-picksec[data-kind="'+kind+'"] .os-pick-input');
+  if(input&&document.activeElement!==input)input.value=c.q||'';
+  const list=document.getElementById(listId);
+  if(!list)return;
+  list.classList.toggle('open',!!c.open);
+  if(!c.open){list.innerHTML='';return;}
+  const matched=ugMatch(kind);
+  if(!matched.length){list.innerHTML='<div class="os-pick-empty">未找到匹配的用户</div>';return;}
+  list.innerHTML=matched.map((u,i)=>'<div class="os-pick-opt'+(i===c.hi?' hi':'')+(c.sel===u.n?' on':'')+'" data-act="ugPick" data-kind="'+kind+'" data-n="'+u.n+'"><span>'+u.n+'</span><span class="a">'+u.a+'</span></div>').join('');
+}
+function renderShopNames(){
+  const name=curShop().name;
+  document.querySelectorAll('[data-shop-name]').forEach(el=>{el.textContent=name;});
+}
+function renderNotice(){
+  const box=document.getElementById('noticeList');if(!box)return;
+  const t=state.transfer,r=state.leadRequest;let h='';
+  if(t){
+    const s=t.status==='pending'?'待确认':t.status==='accepted'?'已接受':'已拒绝';
+    h+='<div class="notice-row" data-act="appInbox"><span class="ns">'+s+'</span><b>店长转移邀请</b><br>来自 '+t.from+'　门店：'+(t.shopName||curShop().name)+'<br>目标成员：'+t.toName+(t.status==='pending'?'　点击确认':t.status==='accepted'?'　已成为现任店长':'　已拒绝，原店长继续有效')+'</div>';
+  }
+  if(r){
+    const s=r.status==='pending'?'待处理':r.status==='agreed'?'已同意':'已取消';
+    h+='<div class="notice-row" data-act="appInbox" style="margin-top:8px"><span class="ns">'+s+'</span><b>'+r.applicant+'向您申请店长身份</b><br>门店：'+(r.shopName||curShop().name)+(r.status==='pending'?'　点击处理':r.status==='agreed'?'　已成为现任店长':'　已取消申请')+'</div>';
+  }
+  box.innerHTML=h||'<div style="font-size:12px;color:#999">暂无通知</div>';
+  const hasNotice=(t&&t.status==='pending')||(r&&r.status==='pending');
+  const dot=document.getElementById('appNoticeDot');if(dot)dot.style.display=hasNotice?'inline':'none';
+}
+function render(){
+  document.querySelectorAll('.mpage').forEach(p=>p.classList.remove('show'));
+  document.getElementById('page-'+state.page).classList.add('show');
+  document.querySelectorAll('#pageSeg button').forEach(b=>b.classList.toggle('on',b.dataset.page===state.page));
+  document.querySelectorAll('#roleSeg button').forEach(b=>b.classList.toggle('on',b.dataset.role===state.role));
+  document.getElementById('note').innerHTML=state.role==='admin'
+    ?'店长视图：可见全店成员购物车与订单，店铺行显示加购人，可用加购用户筛选。'
+    :state.role==='member'?'店员视图：仅可见本人（梁颖愉）购物车与订单，无加购用户筛选。'
+    :'未认证用户视图：尚未加入药店，购物车与订单均为空。';
+  document.getElementById('pfRole').innerHTML=(state.role==='admin'?'店长':state.role==='member'?'店员':'未认证')+' <span class="arr">›</span>';
+  // 购物车头部：编辑态显示 分享/完成，常态显示 筛选/编辑
+  const cartPage=document.getElementById('page-cart');
+  cartPage.classList.toggle('editMode',state.editMode);
+  document.getElementById('cartHdRight').innerHTML=state.editMode
+    ?'<a data-act="share">分享</a><a class="done" data-act="doneEdit">完成</a>'
+    :(canViewAllCarts()?'<a data-act="filter">筛选</a>':'')+'<a data-act="edit">编辑</a>';
+  renderCart();renderOrders();renderMember();renderOrderSearch();renderFilter();renderSheet();
+  renderShopNames();renderNotice();
+}
+function renderFilter(){
+  document.getElementById('fopts').innerHTML=allBuyers().map(w=>
+    '<div class="fopt'+(state.cartDraft.includes(w)?' on':'')+'" data-buyer="'+w+'"><span class="box">'+(state.cartDraft.includes(w)?'✓':'')+'</span>'+w+'</div>').join('');
+}
+function renderSheet(){
+  const list=visibleCart();
+  document.getElementById('sheetTitle').textContent='共 '+list.length+'个商家，点击可跳转到购物车中指定商家 ▾';
+  const q=state.merchantQuery.trim();
+  const rows=list.filter(({s})=>!q||s.name.includes(q));
+  document.getElementById('merchantRows').innerHTML=rows.length?rows.map(({s,items})=>{
+    const sub=items.reduce((a,i)=>a+i.price*i.qty,0);
+    const sel=items.filter(i=>isChecked(s.id+'|'+i.name)).length;
+    return '<div class="mrow" data-act="gotoShop" data-s="'+s.id+'">'+
+      '<span class="c1 nm">'+s.name+'</span>'+
+      '<span class="c2"><span class="sub">¥'+sub.toFixed(2)+'</span><span class="mtag">包邮</span></span>'+
+      '<span class="c3">'+sel+'/'+items.length+'</span></div>';
+  }).join(''):'<div style="color:#999;text-align:center;padding:24px 0;font-size:13px">没有匹配的商家</div>';
+}
+(function(){
+  const fab=document.getElementById('demoFab'),panel=document.getElementById('demoPanel');
+  if(!fab||!panel)return;
+  let dragging=false,moved=false,sx=0,sy=0,ox=0,oy=0;
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  function place(){
+    const r=fab.getBoundingClientRect(),w=panel.offsetWidth||280,h=panel.offsetHeight||300;
+    let left=clamp(r.left,8,window.innerWidth-w-8);
+    let top=r.top-h-10;
+    if(top<8)top=r.bottom+10;
+    top=clamp(top,8,window.innerHeight-h-8);
+    panel.style.left=left+'px';panel.style.top=top+'px';
+    panel.style.right='auto';panel.style.bottom='auto';
+  }
+  function start(x,y){
+    dragging=true;moved=false;sx=x;sy=y;
+    const r=fab.getBoundingClientRect();ox=r.left;oy=r.top;
+    fab.style.left=r.left+'px';fab.style.top=r.top+'px';
+    fab.style.right='auto';fab.style.bottom='auto';
+    fab.style.cursor='grabbing';
+  }
+  function move(x,y){
+    if(!dragging)return;
+    const dx=x-sx,dy=y-sy,r=fab.getBoundingClientRect();
+    if(Math.abs(dx)>3||Math.abs(dy)>3)moved=true;
+    fab.style.left=clamp(ox+dx,4,window.innerWidth-r.width-4)+'px';
+    fab.style.top=clamp(oy+dy,4,window.innerHeight-r.height-4)+'px';
+    if(panel.classList.contains('open'))place();
+  }
+  function end(){if(!dragging)return;dragging=false;fab.style.cursor='grab';}
+  fab.addEventListener('mousedown',e=>{start(e.clientX,e.clientY);});
+  window.addEventListener('mousemove',e=>move(e.clientX,e.clientY));
+  window.addEventListener('mouseup',end);
+  fab.addEventListener('touchstart',e=>{const t=e.touches[0];start(t.clientX,t.clientY);},{passive:true});
+  window.addEventListener('touchmove',e=>{if(!dragging)return;const t=e.touches[0];move(t.clientX,t.clientY);e.preventDefault();},{passive:false});
+  window.addEventListener('touchend',end);
+  fab.addEventListener('click',()=>{
+    if(moved){moved=false;return;}
+    panel.classList.toggle('open');
+    if(panel.classList.contains('open'))place();
+  });
+  window.addEventListener('resize',()=>{if(panel.classList.contains('open'))place();});
+})();
+document.getElementById('pageSeg').onclick=e=>{const b=e.target.closest('button[data-page]');if(!b)return;state.page=b.dataset.page;render();};
+document.getElementById('leaderSeg').onclick=e=>{const b=e.target.closest('button[data-leader]');if(!b)return;state.shopHasLeader=b.dataset.leader==='1';document.querySelectorAll('#leaderSeg button').forEach(x=>x.classList.toggle('on',x===b));render();};
+document.getElementById('roleSeg').onclick=e=>{const b=e.target.closest('button[data-role]');if(!b)return;state.role=b.dataset.role;state.grants={};state.cartApplied=[];state.cartDraft=[];render();};
+document.getElementById('orderTabs').onclick=e=>{const a=e.target.closest('a[data-st]');if(!a)return;state.orderStatus=a.dataset.st;document.querySelectorAll('#orderTabs a').forEach(x=>x.classList.toggle('cur',x===a));renderOrders();};
+document.addEventListener('input',e=>{
+  const inp=e.target.closest('.os-combo-input');
+  if(inp){const k=inp.dataset.kind,c=state.osCombo[k];if(!c)return;c.q=inp.value;c.hi=-1;c.open=!!c.q.trim();renderOsCombo(k);return;}
+  const ugInp=e.target.closest('.os-pick-input');
+  if(ugInp){const k=ugInp.dataset.kind,c=state.ug[k];if(!c)return;c.q=ugInp.value;c.hi=-1;c.open=!!c.q.trim();renderUg(k);return;}
+});
+document.addEventListener('keydown',e=>{
+  const inp=e.target.closest('.os-combo-input');
+  if(inp){
+    const k=inp.dataset.kind,c=state.osCombo[k];if(!c||!c.open)return;
+    const matched=osMatchUsers(k);
+    if(e.key==='ArrowDown'){e.preventDefault();if(matched.length)c.hi=(c.hi+1)%matched.length;renderOsCombo(k);}
+    else if(e.key==='ArrowUp'){e.preventDefault();if(matched.length)c.hi=(c.hi-1+matched.length)%matched.length;renderOsCombo(k);}
+    else if(e.key==='Enter'){
+      e.preventDefault();
+      if(matched.length){
+        const u=matched[c.hi>=0?c.hi:0].n;
+        if(!state.osDraft[k].includes(u))state.osDraft[k].push(u);
+        c.q='';c.hi=-1;c.open=false;inp.value='';renderOsCombo(k);
+      }
+    }
+    else if(e.key==='Escape'){c.open=false;renderOsCombo(k);}
+    return;
+  }
+  const ugInp=e.target.closest('.os-pick-input');
+  if(ugInp){
+    const k=ugInp.dataset.kind,c=state.ug[k];if(!c||!c.open)return;
+    const matched=ugMatch(k);
+    if(e.key==='ArrowDown'){e.preventDefault();if(matched.length)c.hi=(c.hi+1)%matched.length;renderUg(k);}
+    else if(e.key==='ArrowUp'){e.preventDefault();if(matched.length)c.hi=(c.hi-1+matched.length)%matched.length;renderUg(k);}
+    else if(e.key==='Enter'){
+      e.preventDefault();
+      if(matched.length){
+        c.sel=matched[c.hi>=0?c.hi:0].n;c.q='';c.hi=-1;c.open=false;ugInp.value='';renderUg(k);
+      }
+    }
+    else if(e.key==='Escape'){c.open=false;renderUg(k);}
+  }
+});
+function openAppInbox(){
+  const t=state.transfer,r=state.leadRequest;
+  let body='<h3>通知提醒</h3>',any=false;
+  if(t){
+    any=true;
+    if(t.status==='pending') body+='<div style="border:1px solid #eee;border-radius:8px;padding:12px;font-size:12px;color:#555;line-height:1.9;margin-bottom:10px">'+
+      '<div style="font-weight:600;color:#333">店长转移邀请</div>'+
+      '<div>来自：<b>'+t.from+'</b>　门店：'+(t.shopName||curShop().name)+'</div>'+
+      '<div>目标成员：<b style="color:#ff6a00">'+t.toName+'</b>　时间：'+t.at+'</div>'+
+      '<div>对方邀请您成为该门店店长，请确认是否接受。在确认完成前原店长继续有效。</div>'+
+      '<div class="foot"><button data-act="transferReject">拒绝</button><button class="ok" data-act="transferAccept">接受</button></div></div>';
+    else body+='<div style="border:1px solid #eee;border-radius:8px;padding:12px;font-size:12px;color:#555;line-height:1.9;margin-bottom:10px">'+
+      '<div style="font-weight:600;color:#333">店长转移邀请（'+(t.status==='accepted'?'已接受':'已拒绝')+'）</div>'+
+      '<div>来自：'+t.from+'　门店：'+(t.shopName||curShop().name)+'　目标成员：'+t.toName+'</div>'+
+      '<div>'+(t.status==='accepted'?'已接受，'+t.toName+'已成为现任店长。':'已拒绝，转移流程结束，原店长继续有效。')+'</div></div>';
+  }
+  if(r){
+    any=true;
+    if(r.status==='pending') body+='<div style="border:1px solid #eee;border-radius:8px;padding:12px;font-size:12px;color:#555;line-height:1.9">'+
+      '<div style="font-weight:600;color:#333">店长身份申请</div>'+
+      '<div><b style="color:#ff6a00">'+r.applicant+'向您申请店长身份</b></div>'+
+      '<div>门店：'+(r.shopName||curShop().name)+'　时间：'+r.at+'</div>'+
+      '<div>原店长继续有效，直至您同意并交接完成。</div>'+
+      '<div class="foot"><button data-act="leadReqCancel">取消</button><button class="ok" data-act="leadReqAgree">同意</button></div></div>';
+    else body+='<div style="border:1px solid #eee;border-radius:8px;padding:12px;font-size:12px;color:#555;line-height:1.9">'+
+      '<div style="font-weight:600;color:#333">店长身份申请（'+(r.status==='agreed'?'已同意':'已取消')+'）</div>'+
+      '<div>'+r.applicant+'向您申请店长身份　门店：'+(r.shopName||curShop().name)+'</div>'+
+      '<div>'+(r.status==='agreed'?'已同意，'+r.applicant+'成为现任店长。':'已取消申请，原店长继续有效。')+'</div></div>';
+  }
+  if(!any) body+='<div style="font-size:12px;color:#999;line-height:2">暂无通知</div>';
+  modal(body+'<div class="foot"><button onclick="closeModal()">关闭</button></div>');
+}
+document.getElementById('mask').onclick=e=>{if(e.target.id==='mask')closeModal();};
+document.addEventListener('click',e=>{
+  const mt=e.target.closest('[data-mt]');
+  if(mt){state.memberTab=mt.dataset.mt;renderMember();return;}
+  const b=e.target.closest('[data-buyer]');
+  if(b){const w=b.dataset.buyer;state.cartDraft=state.cartDraft.includes(w)?state.cartDraft.filter(x=>x!==w):state.cartDraft.concat(w);renderFilter();return;}
+  const el=e.target.closest('[data-act]');if(!el)return;
+  const act=el.dataset.act;
+  if(act==='applyPerm'){
+    const k=el.dataset.k;state.grants[k]=true;
+    toast(k==='allOrders'?'已通过申请：可查看全店订单':'已通过申请：可查看全店购物车');
+    render();return;
+  }
+  if(act==='tip'){toast('Demo 交互占位');return;}
+  if(act==='appInbox'){openAppInbox();return;}
+  if(act==='sendLeadRequest'){
+    if(state.leadRequest&&state.leadRequest.status==='pending'){closeModal();toast('申请已发送，请等待店长确认（Demo）');return;}
+    state.leadRequest={applicant:applicantName(),to:curLeaderName(),shop:state.shop,shopName:curShop().name,status:'pending',at:new Date().toLocaleString('zh-CN',{hour12:false})};
+    closeModal();render();toast('已向店长发送店长身份申请（Demo）');return;
+  }
+  if(act==='leadReqAgree'){
+    const r=state.leadRequest;if(!r)return;
+    r.status='agreed';
+    const ms=curShop().members,idx=ms.findIndex(m=>m.name===r.applicant);
+    if(idx>=0)state.leaders[r.shop]=idx;else state.leaders[r.shop]=-1;
+    state.leaderNames[r.shop]=r.applicant;state.shopHasLeader=true;state.role='admin';
+    closeModal();render();toast(r.applicant+'已同意成为现任店长（Demo）');return;
+  }
+  if(act==='leadReqCancel'){
+    const r=state.leadRequest;if(!r)return;
+    r.status='cancelled';closeModal();render();toast('已取消店长身份申请，原店长继续有效（Demo）');return;
+  }
+  if(act==='transferAccept'){
+    const t=state.transfer;if(!t)return;
+    t.status='accepted';state.leaders[t.shop]=t.toIndex;state.shopHasLeader=true;state.role='admin';
+    closeModal();render();toast(t.toName+'已接受，自动成为现任店长（Demo）');return;
+  }
+  if(act==='transferReject'){
+    const t=state.transfer;if(!t)return;
+    t.status='rejected';closeModal();render();toast(t.toName+'已拒绝，原店长继续有效（Demo）');return;
+  }
+  if(act==='transferCancel'){
+    state.transfer=null;render();toast('已撤回店长转移邀请（Demo）');return;
+  }
+  if(act==='transfer'){
+    const idx=Number(el.dataset.i),m=curShop().members[idx];
+    modal('<h3>转移店长身份</h3><div style="font-size:12px;color:#555;line-height:1.9">目标成员：'+m.name+'（'+m.phone+'）<br>发送后该成员将在「通知提醒」收到邀请，需其确认接受后身份才会变更；在确认完成前原店长继续有效。您可随时撤回。</div>'+
+      '<div class="foot"><button onclick="closeModal()">取消</button><button class="ok" onclick="closeModal();state.transfer={shop:'+state.shop+',toIndex:'+idx+',toName:\''+m.name+'\',from:curLeaderName(),shopName:\''+curShop().name+'\',status:\'pending\',at:new Date().toLocaleString(\'zh-CN\',{hour12:false})};render();toast(\'转移邀请已发送，请在通知提醒中确认（Demo）\')">发送转移</button></div>');return;
+  }
+  if(act==='switchShop'){
+    modal('<h3>切换门店</h3><div style="font-size:12px;color:#999;margin-bottom:4px">当前门店：'+curShop().name+'</div>'+
+      SHOPS.map((sp,i)=>'<div class="shop-opt'+(i===state.shop?' cur':'')+'" data-act="pickShop" data-i="'+i+'">'+sp.name+(i===state.shop?'<span class="ok">当前</span>':'')+'</div>').join('')+
+      '<div class="foot"><button onclick="closeModal()">关闭</button></div>');return;
+  }
+  if(act==='pickShop'){
+    const i=Number(el.dataset.i);
+    if(!isNaN(i)&&SHOPS[i]){state.shop=i;closeModal();render();toast('已切换至'+SHOPS[i].name);}
+    return;
+  }
+  if(act==='certShop'){
+    const has=state.shopHasLeader;
+    const body=has
+      ? '<div style="line-height:2;color:#555">当前门店「'+curShop().name+'」已有店长：<b style="color:#ff6a00">'+curLeaderName()+'</b>。一个门店仅能设置一名店长，您可联系现任店长'+curLeaderName()+'转移店长身份；转移完成前原店长继续有效。</div>'
+      : '<div style="line-height:2;color:#555">当前门店暂无店长。完成个人实名认证与药店认证后，申请者将<b style="color:#ff6a00">自动成为本店店长</b>，并直接获得店长默认权限。</div>';
+    const foot=has
+      ? '<button data-act="sendLeadRequest">联系店长转移</button>'
+      : '<button onclick="closeModal();state.shopHasLeader=true;state.role=\'admin\';render();toast(\'认证通过，您已成为本店店长（Demo）\')">提交认证</button>';
+    modal('<h3>店长认证</h3>'+body+'<div class="foot"><button onclick="closeModal()">关闭</button>'+foot+'</div>');return;
+  }
+  if(act==='mfSearch'){
+    state.memFilter={
+      nick:(document.getElementById('mfNick')?.value||'').trim(),
+      name:(document.getElementById('mfName')?.value||'').trim(),
+      phone:(document.getElementById('mfPhone')?.value||'').trim(),
+      status:document.getElementById('mfStatus')?.value||'生效中'};
+    renderMember();return;
+  }
+  if(act==='mfReset'){state.memFilter={nick:'',name:'',phone:'',status:'生效中'};renderMember();return;}
+  if(act==='opLog'){
+    const o=ORDERS.find(x=>x.id===el.dataset.id);if(!o)return;
+    modal('<h3>操作记录</h3><div class="perm-sub" style="font-size:12px;color:#999;line-height:1.6">展示提交订单、支付、取消、发货、确认收货、售后申请、退款结果等关键事件；显示实际操作人、时间与结果，不因操作人隐藏；浏览订单、下载发票等普通查看行为不进入操作记录。</div><div style="font-size:13px;color:#555;line-height:1.9">订单号：'+o.id+'<br>'+
+      o.ops.map(x=>'<div><span style="color:#999">'+x.t+'</span>　<span style="color:#2f7de1">'+x.w+'</span>　'+x.a+'</div>').join('')+
+      '</div><div class="mfoot"><button class="btn-g" onclick="closeModal()">关闭</button></div>');return;
+  }
+  if(act==='back'){state.page=state.page==='orderSearch'?'orders':'home';render();return;}
+  // 我的药师帮个人中心 → 子页
+  if(act==='openProfile'){state.page='profile';render();return;}
+  if(act==='goOrders'){state.page='orders';render();return;}
+  // 我的订单 → 搜索订单页
+  if(act==='openOrderSearch'){state.page='orderSearch';render();return;}
+  if(act==='osSearch'){toast('已按“'+(document.getElementById('osQuery')?.value||'全部')+'”搜索订单（Demo）');return;}
+  if(act==='osChip'){el.classList.toggle('on');return;}
+  if(act==='openOrderFilter'){
+    state.osDraft=Object.fromEntries(Object.entries(state.osApplied).map(([k,v])=>[k,v.slice()]));
+    state.osCombo={buyer:{q:'',hi:-1,open:false},payer:{q:'',hi:-1,open:false},canceller:{q:'',hi:-1,open:false}};
+    renderOrderSearch();document.getElementById('osMask').classList.add('open');return;
+  }
+  if(act==='closeOrderFilter'){Object.keys(state.osCombo).forEach(k=>state.osCombo[k].open=false);document.getElementById('osMask').classList.remove('open');return;}
+  if(act==='osPickCombo'||act==='osRemove'){
+    const k=el.dataset.kind,u=el.dataset.n;
+    if(act==='osRemove'){state.osDraft[k]=state.osDraft[k].filter(x=>x!==u);}
+    else if(!state.osDraft[k].includes(u)){state.osDraft[k].push(u);}
+    state.osCombo[k].q='';state.osCombo[k].hi=-1;state.osCombo[k].open=false;
+    const cfg=OS_CFG[k],inp=document.getElementById(cfg.input);if(inp)inp.value='';
+    renderOsCombo(k);return;
+  }
+  if(act==='osReset'){
+    state.osDraft={buyer:[],payer:[],canceller:[]};state.osApplied={buyer:[],payer:[],canceller:[]};
+    state.osCombo={buyer:{q:'',hi:-1,open:false},payer:{q:'',hi:-1,open:false},canceller:{q:'',hi:-1,open:false}};
+    renderOrderSearch();return;
+  }
+  if(act==='ugMore'){
+    const k=el.dataset.kind,c=state.ug[k];c.more=!c.more;renderUg(k);return;
+  }
+  if(act==='ugPick'){
+    const k=el.dataset.kind,u=el.dataset.n,c=state.ug[k];
+    c.sel=(c.sel===u?'':u);c.q='';c.hi=-1;c.open=false;
+    const input=document.querySelector('.os-picksec[data-kind="'+k+'"] .os-pick-input');if(input)input.value='';
+    renderUg(k);return;
+  }
+  if(act==='osApply'){
+    state.osApplied=Object.fromEntries(Object.entries(state.osDraft).map(([k,v])=>[k,v.slice()]));
+    document.getElementById('osMask').classList.remove('open');renderOrderSearch();
+    toast('订单筛选已应用（Demo）');return;
+  }
+  // 进入成员管理（我的药师帮 > 常用工具）
+  if(act==='openMember'){state.page='member';state.memberTab='members';render();return;}
+  // 编辑态切换
+  if(act==='edit'){state.editMode=true;render();return;}
+  if(act==='doneEdit'){state.editMode=false;render();toast('已完成编辑（Demo）');return;}
+  if(act==='share'){toast('分享购物车（Demo）');return;}
+  if(act==='chkShop'){
+    const s=CART.find(x=>x.id===el.dataset.k);if(!s)return;
+    const on=!isChecked(s.id);
+    state.checked[s.id]=on;s.items.forEach(i=>state.checked[s.id+'|'+i.name]=on);
+    renderCart();renderSheet();return;
+  }
+  if(act==='chkItem'){
+    const k=el.dataset.k;state.checked[k]=!isChecked(k);
+    const shop=CART.find(x=>x.id===k.split('|')[0]);
+    if(shop)state.checked[shop.id]=shop.items.every(i=>isChecked(shop.id+'|'+i.name));
+    renderCart();renderSheet();return;
+  }
+  if(act==='clearCart'){
+    CART.forEach(s=>{s.items=[];});state.checked={};render();toast('已清理选中商品（Demo）');return;
+  }
+  if(act==='favCart'){
+    const n=visibleCart().reduce((a,x)=>a+x.items.filter(i=>isChecked(x.s.id+'|'+i.name)).length,0);
+    toast(n?('已将 '+n+' 件商品移入收藏（Demo）'):'请先选中商品');return;
+  }
+  if(act==='delCart'){
+    let n=0;
+    CART.forEach(s=>{const before=s.items.length;s.items=s.items.filter(i=>!isChecked(s.id+'|'+i.name));n+=before-s.items.length;});
+    state.checked={};render();toast(n?('已删除 '+n+' 件商品（Demo）'):'请先选中要删除的商品');return;
+  }
+  if(act==='checkoutApp'){
+    const who=allBuyers();
+    modal('<h3>去结算</h3><div class="perm-sub">可选择以门店成员身份结算购物车（店长可代其他成员结算）。</div>'+
+      '<div class="form-row"><label>结算成员</label><select id="checkoutWho">'+who.map(w=>'<option>'+w+'</option>').join('')+'</select></div>'+
+      '<div class="foot"><button onclick="closeModal()">取消</button><button onclick="closeModal();toast(\'已提交结算（结算成员：\'+document.getElementById(\'checkoutWho\').value+\'）（Demo）\')">提交订单</button></div>');return;
+  }
+  // 商家筛选弹层
+  if(act==='filter'){document.getElementById('shade').classList.add('open');document.getElementById('bsheet').classList.add('open');renderSheet();return;}
+  if(act==='closeSheet'){document.getElementById('shade').classList.remove('open');document.getElementById('bsheet').classList.remove('open');return;}
+  if(act==='toggleAdv'){document.getElementById('advBox').classList.toggle('open');return;}
+  if(act==='gotoShop'){
+    document.getElementById('shade').classList.remove('open');document.getElementById('bsheet').classList.remove('open');
+    const shop=document.getElementById('shop-'+el.dataset.s);
+    if(shop){shop.scrollIntoView({behavior:'smooth',block:'start'});shop.style.boxShadow='0 0 0 2px #ff6a00';setTimeout(()=>shop.style.boxShadow='',1600);}
+    return;
+  }
+  if(act==='clearFilter'){state.cartDraft=[];renderFilter();return;}
+  if(act==='applyFilter'){state.cartApplied=state.cartDraft.slice();document.getElementById('shade').classList.remove('open');document.getElementById('bsheet').classList.remove('open');renderCart();renderSheet();toast('已按加购用户筛选（Demo）');return;}
+  if(act==='qty'){
+    const s=CART.find(x=>x.id===el.dataset.s);if(!s)return;
+    const it=s.items.find(i=>i.name===el.dataset.n);if(!it)return;
+    it.qty=Math.max(1,it.qty+(+el.dataset.d));renderCart();return;
+  }
+  if(act==='cartAll'){
+    const list=visibleCart();
+    const keys=[];list.forEach(({s,items})=>{keys.push(s.id);items.forEach(i=>keys.push(s.id+'|'+i.name));});
+    const allOn=keys.length&&keys.every(k=>isChecked(k));
+    keys.forEach(k=>state.checked[k]=!allOn);
+    renderCart();renderSheet();toast(allOn?'已取消全选（Demo）':'已全选（Demo）');return;
+  }
+  if(act==='cartLog'){
+    const s=CART.find(x=>x.id===el.dataset.s);if(!s)return;
+    modal('<h3>加购记录 - '+s.name+'</h3><div style="line-height:1.9">'+s.items.map(i=>i.at+'　<span style="color:#2f7de1">'+i.who+'</span>　将「'+i.name+'」加入了购物车').join('<br>')+'</div><div class="foot"><button onclick="closeModal()">关闭</button></div>');return;
+  }
+});
+document.getElementById('merchantQuery').addEventListener('input',e=>{state.merchantQuery=e.target.value;renderSheet();});
+render();
+</script>
+</body>
+</html>
