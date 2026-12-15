@@ -475,6 +475,9 @@ body:has(.bsheet.open) #demoFab{visibility:hidden}
 #pickedNames{color:#666;max-width:62%;overflow-wrap:anywhere}
 @media(max-width:380px){.historyRow{grid-template-columns:5em 1fr;gap:0}.historyRow time{grid-column:2}}
 #actorFilters .os-pick-opt-chip.hi{outline:1px solid #ff7900}
+.logProduct{font-size:13px;color:#666;margin-top:16px}
+#infoSheet .event{flex-wrap:wrap;gap:6px}
+#infoSheet .event time{font-size:11px}
 </style>
 </head>
 <body>
@@ -727,7 +730,7 @@ const tablet={name:'舒思 益灵 富马酸喹硫平片 0.1g*30片',maker:'苏�
 const CART=[
   {id:'s1',name:'康正中药',origin:'湖南长沙',min:10,free:199,items:[
     {name:'竹节参250g/袋',maker:'湖南康正中药饮片有限公司',expiry:'2028-11-30',price:379,img:'🌿',tag:'中药',
-     adds:[{w:'梁颖愉',t:'12-08 14:32',qty:1},{w:'张明',t:'12-09 10:15',qty:1}]}]},
+     adds:[{w:'梁颖愉',t:'12-08 14:32',qty:1,initial:2},{w:'张明',t:'12-09 10:15',qty:1}]}]},
   {id:'s3',name:'帝豪旗舰店',origin:'广东广州',min:1,free:199,items:[
     {...tablet,adds:[{w:'梁颖愉',t:'12-09 10:22',qty:1}]}]},
   {id:'s4',name:'采药易',origin:'广东广州',min:1,free:199,items:[
@@ -748,10 +751,30 @@ function removeSelected(){
     if(!lineSelected(s,i))continue;
     const entries=cartEvents(i);
     count+=sumQty(entries);
-    i.adds=i.adds.filter(x=>!entries.includes(x));
+    for(const entry of entries){
+      recordChange(i,entry,'移除 '+entry.qty+' 件');
+      entry.qty=0;
+    }
   }
   state.checked={};render();
   toast(count?`已移除 ${count} 件商品（Demo）`:'请先选中商品');
+}
+// 记录归属与操作人分开。店员仅能查看自己份额发生的变更。
+const cartLog=CART.flatMap(s=>s.items.flatMap(item=>item.adds.map(x=>({
+  item,owner:x.w,w:x.w,t:x.t,a:`加购 ${x.initial||x.qty} 件`
+}))));
+cartLog.push({item:CART[0].items[0],owner:'梁颖愉',w:'张明',t:'12-08 15:06',a:'数量 2 → 1'});
+cartLog.sort((x,y)=>x.t.localeCompare(y.t));
+function recordChange(item,entry,a){
+  const d=new Date(),pad=x=>String(x).padStart(2,'0');
+  const t=`${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  cartLog.push({item,owner:entry.w,w:me(),t,a});
+}
+function cartHistory(item){
+  if(state.role==='guest')return [];
+  const owners=item?cartEvents(item).map(x=>x.w):[];
+  return cartLog.filter(x=>(canViewAllCarts()||x.owner===me())&&
+    (!item||x.item===item&&owners.includes(x.owner)));
 }
 
 const ORDERS=[
@@ -872,12 +895,13 @@ function actorButton(role,label,attrs){
   return `<button class="actor ${role}" ${attrs} aria-haspopup="dialog">${roles[role]}${label}</button>`;
 }
 function cartTags(s,i){
-  if(!canViewAllCarts())return '';
+  if(!canViewAllCarts())return state.role==='member'&&cartEvents(i).length?
+    `<button class="actor" data-act="cartInfo" data-s="${s.id}" data-index="${s.items.indexOf(i)}" aria-haspopup="dialog">查看操作明细</button>`:'';
   return roleOptions().filter(r=>cartEvents(i).some(x=>identity(x.w)===r)).map(r=>
     actorButton(r,'加购',`data-act="cartInfo" data-s="${s.id}" data-index="${s.items.indexOf(i)}" data-role="${r}"`)).join('');
 }
 function orderSummary(o){
-  if(!canViewAllOrders())return '';
+  if(state.role==='guest'||(!canViewAllOrders()&&o.who!==me()))return '';
   const x=orderEvents(o).at(-1);
   if(!x)return '';
 
@@ -886,7 +910,7 @@ function orderSummary(o){
 
 }
 function orderHistory(o){
-  if(!canViewAllOrders())return '';
+  if(state.role==='guest'||(!canViewAllOrders()&&o.who!==me()))return '';
   const rows=orderEvents(o).map(x=>`
     <div class="historyRow">
       <span>${x.a==='完成支付'?'支付订单':x.a}</span>
@@ -908,12 +932,15 @@ function showInfo(trigger,title,subtitle,events){
   sheet.innerHTML=`<div class="between"><h3 id="infoHeading">${title}</h3><button class="linkbtn" data-act="dismissInfo" aria-label="关闭">×</button></div>
     <div class="subtle">${subtitle}</div>`+events.map(x=>{
       const role=identity(x.w);
-      const selected=x.a?trigger.dataset.event===x.a:trigger.dataset.role===role;
-      const name=x.a&&!canViewAllOrders()&&role!=='self'?roles[role]:`${roles[role]} · ${x.w}`;
-      return `<div class="event ${role} ${selected?'focused':''}"><span>${x.a==='完成支付'?'支付订单':x.a||('加购 '+x.qty+' 件')}</span><b>${name}</b><time>${x.t}</time></div>`;
+      const selected=!trigger.dataset.role||trigger.dataset.role===identity(x.owner);
+      const name=`${roles[role]} · ${x.w}`;
+      const itemTitle=trigger.dataset.act==='myCartHistory'?'<div class="logProduct">'+x.item.name+'</div>':'';
+      const target=x.owner!==x.w?(x.owner===me()?'我的':x.owner+'的'):'';
+      return itemTitle+`<div class="event ${role} ${selected?'focused':''}"><span>${target}${x.a}</span><b>${name}</b><time>${x.t}</time></div>`;
     }).join('');
   byId('infoShade').classList.add('open');
   sheet.classList.add('open');
+  sheet.scrollTop=0;
   sheet.querySelector('button').focus({preventScroll:true});
 }
 document.addEventListener('keydown',e=>{
@@ -1073,7 +1100,7 @@ function renderCart(){
          '<button data-act="qty" data-d="-1" data-s="'+s.id+'" data-n="'+i.name+'">−</button><input value="'+qty+'" readonly>'+
          '<button data-act="qty" data-d="1" data-s="'+s.id+'" data-n="'+i.name+'">＋</button></span></div>'+
          '<div class="single">单品小计: ¥'+(i.price*qty).toFixed(2)+'</div>'+
-         (canViewAllCarts()?'<div>'+cartTags(s,i)+'</div>':'')+
+         '<div>'+cartTags(s,i)+'</div>'+
          '</div></div>';
     });
     h+='</div>';
@@ -1272,14 +1299,14 @@ function renderNotice(){
   const dot=document.getElementById('appNoticeDot');if(dot)dot.style.display=hasNotice?'inline':'none';
 }
 function render(){
-  document.querySelector('.caption').textContent=(canViewAllCarts()?'点击加购标签查看明细。':'')+(canViewAllOrders()?'点击订单查看操作明细。':'')+'点击「切换 Demo」切换页面与角色。';
+  document.querySelector('.caption').textContent=(state.role==='guest'?'':'点击单品小计下方的入口或订单卡片查看操作明细。')+'点击「切换 Demo」切换页面与角色。';
   document.querySelectorAll('.mpage').forEach(p=>p.classList.remove('show'));
   document.getElementById('page-'+state.page).classList.add('show');
   document.querySelectorAll('#pageSeg button').forEach(b=>b.classList.toggle('on',b.dataset.page===state.page));
   document.querySelectorAll('#roleSeg button').forEach(b=>b.classList.toggle('on',b.dataset.role===state.role));
   document.getElementById('note').innerHTML=state.role==='admin'
     ?'店长视图：可见全店成员购物车与订单，点击加购标签或订单查看明细。'
-    :state.role==='member'?'店员视图：当前用户为梁颖愉，按授权范围查看购物车与订单。'
+    :state.role==='member'?'店员视图：梁颖愉可查看自己购物车和订单的操作明细。'
     :'未认证用户视图：尚未加入药店，购物车与订单均为空。';
   document.getElementById('pfRole').innerHTML=(state.role==='admin'?'店长':state.role==='member'?'店员':'未认证')+' <span class="arr">›</span>';
   // 购物车头部：编辑态显示 分享/完成，常态显示 筛选/编辑
@@ -1287,7 +1314,7 @@ function render(){
   cartPage.classList.toggle('editMode',state.editMode);
   document.getElementById('cartHdRight').innerHTML=state.editMode
     ?'<a data-act="share">分享</a><a class="done" data-act="doneEdit">完成</a>'
-    :(canViewAllCarts()?'<a data-act="filter">'+(state.cartRole?roles[state.cartRole]+'加购 ▾':'筛选')+'</a>':'')+'<a data-act="edit">编辑</a>';
+    :(canViewAllCarts()?'<a data-act="filter">'+(state.cartRole?roles[state.cartRole]+'加购 ▾':'筛选')+'</a>':state.role==='member'?'<a data-act="myCartHistory">操作明细</a>':'')+'<a data-act="edit">编辑</a>';
   renderCart();renderOrders();renderMember();renderOrderSearch();renderFilter();renderSheet();
   renderShopNames();renderNotice();
 }
@@ -1452,7 +1479,7 @@ document.addEventListener('click',e=>{
   if(b){state.cartPending='staff';const w=b.dataset.buyer;state.cartDraft=state.cartDraft.includes(w)?state.cartDraft.filter(x=>x!==w):state.cartDraft.concat(w);byId('buyerQuery').value='';renderFilter();renderSheet();return;}
   const el=e.target.closest('[data-act]');if(!el)return;
   const act=el.dataset.act;
-  if(!canViewAllCarts()&&['cartInfo','filter','source','toggleAdv','applyFilter'].includes(act))return;
+  if(!canViewAllCarts()&&['filter','source','toggleAdv','applyFilter'].includes(act))return;
   if(!canViewAllOrders()&&['openOrderFilter','ugPick','ugMore'].includes(act))return;
   if(act==='applyPerm'){
     const k=el.dataset.k;state.grants[k]=true;
@@ -1525,9 +1552,13 @@ document.addEventListener('click',e=>{
   }
   if(act==='mfReset'){state.memFilter={nick:'',name:'',phone:'',status:'生效中'};renderMember();return;}
   if(act==='dismissInfo'){closeInfo();return;}
+  if(act==='myCartHistory'&&state.role==='member'){
+    showInfo(el,'我的购物车操作明细','仅展示本人购物车的变更，最近操作在前',cartHistory().reverse());return;
+  }
   if(act==='cartInfo'){
     const s=CART.find(s=>s.id===el.dataset.s),i=s.items[el.dataset.index];
-    showInfo(el,'加购详情',s.name+' · '+i.name+' · 共 '+quantity(i)+' 件',cartEvents(i));return;
+    if(!i||state.role==='guest'||!cartEvents(i).length)return;
+    showInfo(el,'购物车操作明细',s.name+' · '+i.name+' · 当前 '+quantity(i)+' 件',cartHistory(i));return;
   }
   if(act==='detail'){
     const o=ORDERS.find(o=>o.id===el.dataset.id);
@@ -1659,6 +1690,7 @@ document.addEventListener('click',e=>{
     // 合并行优先修改本人的份额；只有一位加购人时直接调整该份额。
     const entry=entries.find(x=>x.w===me())||entries.at(-1);
     if(entry.qty+d>999){toast('单人最多 999 件');return;}
+    recordChange(it,entry,'数量 '+entry.qty+' → '+(entry.qty+d));
     entry.qty+=d;
     if(entries.length>1)toast('已调整'+(entry.w===me()?'本人':entry.w)+'的数量');
     renderCart();renderSheet();return;
