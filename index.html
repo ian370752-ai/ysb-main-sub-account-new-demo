@@ -225,7 +225,7 @@ table.cart .col-op{width:70px;text-align:center}
 .cart-shop .cart-addinfo .who{color:#2f7de1}
 .cart-shop .cart-addinfo .at{color:#999}
 .cart-shop .cart-addinfo{position:relative}
-.cart-addinfo .shop-log-trigger:focus-visible{outline:2px solid #2f7de1;outline-offset:3px}
+.cart-addinfo .shop-log-trigger:focus-visible{outline:2px solid #2f7de1;outline-offset:3px}.cart-addinfo .shop-log-trigger{display:flex;align-items:center;justify-content:flex-end;gap:8px;cursor:pointer}.cart-addinfo .shop-log-count{color:#2f7de1;white-space:nowrap}
 .cart-addinfo .shop-log-all{display:none;position:absolute;z-index:5;right:0;top:100%;width:max-content;max-width:min(540px,70vw);max-height:240px;overflow:auto;text-align:left;background:#fff;color:#444;border:1px solid #ddd;border-radius:6px;box-shadow:0 5px 18px #0002;padding:8px 12px;white-space:normal}
 .cart-addinfo:hover .shop-log-all,.cart-addinfo:focus-within .shop-log-all{display:block}
 .shop-log-all>div+div{border-top:1px solid #eee;margin-top:5px;padding-top:5px}
@@ -434,7 +434,7 @@ const ORDER_OPS={};const ORDER_CODES=[574070514677545,574070514677531,5740705146
 /* 购物车：按截图还原 2 个商家、2 种商品、共 7 件、合计 ¥112.92；加购记录用于店铺行右侧展示与筛选 */
 const CART=[
   {id:"c1",name:"湛江市祥泰药业",badge:"赠",pack:"满6000元起配包邮",note:"满600元包邮，还差520.20元，+运费30.00元",ship:"",countText:"已选商品共6种，小计：¥79.80",
-   adds:[{w:"张明",t:"2026-12-08 14:32"}],
+   adds:[{w:"张明",t:"2026-12-08 14:32"},{w:"陈艳",t:"2026-12-10 09:26",owner:"张明"}],
    items:[{name:"999 感冒灵颗粒",spec:"10g*9袋",maker:"华润三九医药股份有限公司",code:"XJ01MA274AA001002100226",price:"13.30",valid:"2027-10-31",prod:"2025-11-07",qty:6,limit:"限购10盒",amount:"79.80",who:"张明",at:"2026-12-08 14:32",img:"💊",
      adds:[{w:"张明",t:"2026-12-08 14:32"},{w:"陈艳",t:"2026-12-10 09:26"}]}]},
   {id:"c2",name:"乐兴医药连锁药店",badge:"赠",pack:"0元起配 299元包邮",note:"满298元包邮，还差264.88元，+运费8.00元",ship:"辽宁沈阳",countText:"已选商品共1件，小计：¥33.12",
@@ -603,7 +603,7 @@ function shopLog(s){
   const line=a=>'<div><span class="who">'+a.w+'</span> 于 <span class="at">'+a.t+'</span> '+(a.action||'将商品加入了购物车')+'</div>';
   if(logs.length===1)return line(logs[0]);
   const id='shop-logs-'+s.id;
-  return '<div class="shop-log-trigger" tabindex="0" aria-describedby="'+id+'">'+line(logs[0])+
+  return '<div class="shop-log-trigger" tabindex="0" aria-describedby="'+id+'">'+line(logs[0])+'<span class="shop-log-count">全部 '+logs.length+' 条 ▾</span>'+
     '</div><div class="shop-log-all" role="tooltip" id="'+id+'">'+logs.map(line).join('')+'</div>';
 }
 function visiblePcCart(){
