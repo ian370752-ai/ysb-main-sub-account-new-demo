@@ -224,6 +224,11 @@ table.cart .col-op{width:70px;text-align:center}
 .cart-shop .cart-addinfo{margin-left:auto;text-align:right;font-size:12px;line-height:1.7;color:#777;max-width:48%}
 .cart-shop .cart-addinfo .who{color:#2f7de1}
 .cart-shop .cart-addinfo .at{color:#999}
+.cart-shop .cart-addinfo{position:relative}
+.cart-addinfo .shop-log-trigger:focus-visible{outline:2px solid #2f7de1;outline-offset:3px}
+.cart-addinfo .shop-log-all{display:none;position:absolute;z-index:5;right:0;top:100%;width:max-content;max-width:min(540px,70vw);max-height:240px;overflow:auto;text-align:left;background:#fff;color:#444;border:1px solid #ddd;border-radius:6px;box-shadow:0 5px 18px #0002;padding:8px 12px;white-space:normal}
+.cart-addinfo:hover .shop-log-all,.cart-addinfo:focus-within .shop-log-all{display:block}
+.shop-log-all>div+div{border-top:1px solid #eee;margin-top:5px;padding-top:5px}
 .cart-shop .cart-addinfo a{color:#3377bb;font-size:12px}
 .cart-sum{text-align:right;color:#666;font-size:12px;padding:6px 0;border-top:1px dashed #eee;margin-top:4px}
 .cart-sum b{color:#ff6a00;font-size:14px}
@@ -590,6 +595,17 @@ function renderOrders(){
   h+='</tbody></table>';
   area.innerHTML=h;
 }
+function cartLogTime(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());}
+function shopLog(s){
+  const logs=s.adds.filter(a=>canViewAllCarts()||(a.owner||a.w)==='陈艳')
+    .map((a,i)=>({a,i})).sort((x,y)=>y.a.t.localeCompare(x.a.t)||y.i-x.i).map(x=>x.a);
+  if(!logs.length)return '';
+  const line=a=>'<div><span class="who">'+a.w+'</span> 于 <span class="at">'+a.t+'</span> '+(a.action||'将商品加入了购物车')+'</div>';
+  if(logs.length===1)return line(logs[0]);
+  const id='shop-logs-'+s.id;
+  return '<div class="shop-log-trigger" tabindex="0" aria-describedby="'+id+'">'+line(logs[0])+
+    '</div><div class="shop-log-all" role="tooltip" id="'+id+'">'+logs.map(line).join('')+'</div>';
+}
 function visiblePcCart(){
   const kw=state.cartKwApplied.trim().toLowerCase();
   return state.role==="guest"?[]:CART.map(s=>{
@@ -621,7 +637,7 @@ function renderCart(){
   shops.forEach((x,si)=>{
     const s=x.s;
     // 店铺行右侧：只显示"谁在何时加购"，不重复展示加购明细入口
-    const addInfo=s.adds.filter(a=>canViewAllCarts()||a.w==='陈艳').map(a=>'<div><span class="who">'+a.w+'</span> 于 <span class="at">'+a.t+'</span> 将商品加入了购物车</div>').join('');
+    const addInfo=shopLog(s);
     const collapsed=!!state.cartCollapsed[s.id];
     h+='<tr class="cart-shop" id="shop-'+s.id+'"><td colspan="6"><div class="shop-line"><input type="checkbox" checked>'+
        '<span class="shop-badge">'+s.badge+'</span><span class="shop-title">'+s.name+'</span><span class="shop-pack">（'+s.pack+'）</span>'+
@@ -967,7 +983,10 @@ document.addEventListener("click",e=>{
   if(act==="cartQty"){
     const s=CART.find(x=>x.id===el.dataset.s);if(!s)return;
     const it=s.items[+el.dataset.i];if(!it||(!canViewAllCarts()&&it.who!=="陈艳"))return;
-    it.qty=Math.max(1,Math.min(99,it.qty+(+el.dataset.d)));renderCart();return;
+    const previous=it.qty;
+    it.qty=Math.max(1,Math.min(99,previous+(+el.dataset.d)));
+    if(it.qty!==previous)s.adds.push({w:state.role==="admin"?curLeaderName():"陈艳",owner:it.who,t:cartLogTime(),action:"将「"+it.name+"」数量从 "+previous+" 改为 "+it.qty});
+    renderCart();return;
   }
   if(act==="cartDelOne"){
     const s=CART.find(x=>x.id===el.dataset.s);if(!s)return;
