@@ -1314,7 +1314,7 @@ function render(){
   cartPage.classList.toggle('editMode',state.editMode);
   document.getElementById('cartHdRight').innerHTML=state.editMode
     ?'<a data-act="share">分享</a><a class="done" data-act="doneEdit">完成</a>'
-    :(canViewAllCarts()?'<a data-act="filter">'+(state.cartRole?roles[state.cartRole]+'加购 ▾':'筛选')+'</a>':state.role==='member'?'<a data-act="myCartHistory">操作明细</a>':'')+'<a data-act="edit">编辑</a>';
+    :(canViewAllCarts()?'<a data-act="filter">'+(state.cartRole?roles[state.cartRole]+'加购 ▾':'筛选')+'</a>':state.role==='member'?'<a data-act="filter">筛选</a>':'')+'<a data-act="edit">编辑</a>';
   renderCart();renderOrders();renderMember();renderOrderSearch();renderFilter();renderSheet();
   renderShopNames();renderNotice();
 }
@@ -1347,7 +1347,7 @@ function renderSheet(){
       '<span class="c2"><span class="sub">¥'+sub.toFixed(2)+'</span><span class="mtag">'+(sub>=s.free?'包邮':'差¥'+(s.free-sub).toFixed(2))+'</span></span>'+
       '<span class="c3">'+sel+'/'+pieces+'</span></div>';
   }).join(''):'<div style="color:#999;text-align:center;padding:24px 0;font-size:13px">没有匹配的商家</div>';
-  if(!rows.length&&!q)byId('merchantRows').textContent='所选人员暂无加购商品';
+  if(!rows.length&&!q)byId('merchantRows').textContent=canViewAllCarts()?'所选人员暂无加购商品':'你的购物车暂无商家';
 }
 (function(){
   const fab=document.getElementById('demoFab'),panel=document.getElementById('demoPanel');
