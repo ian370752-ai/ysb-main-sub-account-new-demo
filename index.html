@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>药师帮 · 主子账号权限 Demo</title>
+<style>
+*{box-sizing:border-box}
+button,input,select,textarea{font-family:inherit}
+html,body{margin:0;padding:0}
+body{font:15px/1.6 "Microsoft YaHei","微软雅黑","PingFang SC",Arial,sans-serif;color:#333;background:#f5f5f5;min-width:1024px}
+a{color:#3377bb;text-decoration:none;cursor:pointer}
+a:hover{text-decoration:underline}
+button{font-family:inherit;cursor:pointer}
+.topbar{height:28px;background:#f6f6f6;border-bottom:1px solid #e8e8e8;display:flex;align-items:center;justify-content:space-between;padding:0 18px;color:#888;font-size:14px}
+.topbar .tb-left span{margin-right:14px}
+.topbar .tb-right span{margin-left:22px}
+.site-header{height:66px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 18px}
+.logo img{height:52px;display:block}
+.search-wrap{width:330px;margin-left:-30px}
+.search-box{display:flex;height:32px;border:2px solid #ff6a00;border-radius:2px;overflow:hidden}
+.search-box input{flex:1;border:0;outline:0;padding:0 10px;font-size:14px;color:#333}
+.search-box button{width:62px;border:0;background:#ff6a00;color:#fff;font-size:16px;letter-spacing:1px}
+.hotwords{margin-top:4px;font-size:14px;color:#999;white-space:nowrap;overflow:hidden}
+.hotwords span{margin-right:7px}
+.cart-wrap{width:120px;text-align:center;position:relative}
+.cart-btn{display:inline-block;border:1px solid #ddd;background:#fff;color:#555;border-radius:3px;padding:5px 14px;font-size:15px}
+.cart-badge{position:absolute;top:-7px;right:22px;background:#ff5a00;color:#fff;border-radius:9px;min-width:16px;height:16px;line-height:16px;font-size:12px}
+.cart-tip{display:inline-block;margin-top:5px;background:#fff2e6;color:#ff6a00;border-radius:10px;padding:1px 8px;font-size:12px}
+.mainnav{height:42px;background:#fff;border-bottom:2px solid #ff6a00;display:flex;align-items:center;justify-content:center;gap:22px;font-size:17px}
+.mainnav a{color:#333}
+.mainnav a.cur{color:#ff6a00}
+.nav-dot{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.layout{width:100%;padding:12px 18px 40px;margin:0;display:flex;gap:14px;align-items:flex-start}
+.sidebar{width:155px;flex:0 0 155px;background:#fff;border:1px solid #ececec;padding:10px 0 18px}
+.sidebar a{display:block;padding:5px 14px;color:#666;font-size:15px}
+.sidebar a:hover{text-decoration:none;color:#ff6a00}
+.sidebar a.active{color:#ff6a00;background:#fff8f2}
+.sidebar .grp{padding:9px 14px 3px;color:#333;font-weight:700;font-size:15px}
+.content{flex:1;min-width:0}
+.card{background:#fff;border:1px solid #ececec;margin-bottom:14px;padding:16px 18px}
+.page{display:none}
+.page.show{display:block}
+.profile{display:flex;gap:18px;align-items:flex-start}
+.profile-avatar img{width:70px;height:72px;border-radius:50%;display:block}
+.profile-name{font-size:18px;font-weight:700;color:#222;margin-bottom:6px}
+.profile-sub{color:#666;line-height:1.7}
+.profile-info{flex:1;border-left:1px solid #eee;padding-left:18px;color:#555;line-height:1.9;min-width:0}
+.profile-actions{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+.btn-plain{border:1px solid #ddd;background:#fff;color:#555;border-radius:2px;padding:4px 10px;font-size:13px}
+.btn-plain:hover{border-color:#ff6a00;color:#ff6a00}
+.order-links{display:flex;gap:26px;align-items:center;font-size:15px;flex-wrap:wrap}
+.order-links b{color:#ff6a00;font-weight:400}
+.advisor{margin-top:14px;background:#fafafa;border:1px solid #f0f0f0;padding:7px 10px;color:#888;font-size:13px;display:flex;justify-content:space-between}
+.stats{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.stat .num{font-size:24px;font-weight:700;color:#222;line-height:1.4}
+.stat .lbl{color:#888;font-size:13px;margin-top:2px}
+.stat .mini{margin-top:5px;border:0;background:#fff0e5;color:#ff6a00;border-radius:9px;padding:1px 8px;font-size:12px}
+.icon-circle{width:34px;height:34px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;margin:5px auto 6px;font-size:14px}
+.subtabs{display:flex;gap:20px;align-items:center;border-bottom:1px solid #eee;padding-bottom:9px;font-size:16px}
+.subtabs a{color:#555}
+.subtabs a.cur{color:#ff6a00;border-bottom:2px solid #ff6a00;padding-bottom:9px}
+.subtabs .right{margin-left:auto;color:#666;font-size:13px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0}
+.filters input,.filters select{height:28px;border:1px solid #ddd;background:#fff;color:#666;font-size:14px;padding:0 6px;outline:0}
+.filters .date{display:flex;align-items:center;gap:4px;color:#aaa}
+.btn-o{border:0;background:#ff6a00;color:#fff;height:28px;padding:0 13px;border-radius:2px;font-size:14px}
+.btn-b{border:0;background:#2b8cf0;color:#fff;height:28px;padding:0 9px;border-radius:2px;font-size:14px}
+.btn-g{border:1px solid #ddd;background:#fff;color:#555;height:28px;padding:0 11px;border-radius:2px;font-size:14px}
+table.grid{width:100%;border-collapse:collapse;font-size:14px}
+table.grid th{background:#fafafa;color:#666;font-weight:400;text-align:left;padding:10px 10px;border:1px solid #eee;white-space:nowrap}
+table.grid td{padding:12px 10px;border:1px solid #eee;color:#555;vertical-align:middle}
+table.grid td .order-no{color:#3377bb}
+table.grid td.c{text-align:center;color:#2f9e5f;font-weight:700}
+table.grid td .goods{color:#888;font-size:12px;margin-top:4px}
+table.grid td .amt{font-weight:700;color:#333}
+.oi-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.oi-top .code{color:#666}
+.oi-store{color:#555;margin:3px 0}
+.oi-store .sub{color:#999}
+.contact{color:#2f9e5f;border:1px solid #bfe6cf;border-radius:3px;padding:1px 5px;font-size:11px;white-space:nowrap}
+.goods-imgs{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}
+.goods-img{width:46px;height:46px;border:1px solid #eee;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:20px;background:linear-gradient(135deg,#f7fbff,#eef4fa)}
+.pay-detail{font-size:11px;color:#e07b1a;margin-top:3px}
+.pay-detail .pd-box{display:none;background:#fafafa;border:1px solid #eee;padding:4px 6px;margin-top:3px;color:#777;line-height:1.6}
+.pay-detail.open .pd-box{display:block}
+.op-log{font-size:11px;line-height:1.7;color:#555;max-width:210px}
+.op-item{display:flex;align-items:flex-start;gap:4px;white-space:nowrap}
+.op-dot{width:6px;height:6px;border-radius:50%;background:#ff8c42;flex:0 0 auto;margin-top:6px}
+.op-item .op-t{color:#999}
+.op-item .op-w{color:#2f7de1}
+.op-more{color:#3377bb;cursor:pointer;font-size:11px}
+.btn-blue{background:#4a90e2;color:#fff;border:none;border-radius:3px;padding:4px 9px;font-size:11px;cursor:pointer}
+.empty{text-align:center;padding:16px 0 26px;color:#aaa;font-size:15px}
+.empty img{width:220px;height:200px;object-fit:contain;display:block;margin:0 auto}
+.mb-head{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-size:15px}
+.mb-head .store{font-weight:700;color:#333}
+.role-chip{display:inline-block;border-radius:10px;padding:2px 10px;font-size:13px}
+.role-chip.admin{background:#fff0e5;color:#ff6a00}
+.role-chip.member{background:#eaf5ff;color:#2b8cf0}
+.mb-block{background:#fff;border:1px solid #ececec;padding:14px 16px;margin-bottom:14px}
+.mb-block h3{margin:0 0 12px;font-size:16px;font-weight:700;color:#333}
+.perm-tip{background:#fff9f2;border:1px solid #ffe3c7;color:#a06a20;padding:7px 10px;font-size:14px;margin-bottom:10px}
+.sidefloat{position:fixed;right:0;top:43%;z-index:50;display:flex;flex-direction:column;align-items:center;gap:8px}
+.sidefloat .svc{width:46px;background:#fff;border:1px solid #eee;border-right:0;border-radius:8px 0 0 8px;padding:8px 0;text-align:center;color:#666;font-size:12px;line-height:1.3}
+.sidefloat .svc .ico{font-size:20px;display:block;margin-bottom:2px}
+.sidefloat img{width:38px;height:38px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.15)}
+.demo-fab{position:fixed;left:18px;bottom:18px;touch-action:none;cursor:grab;z-index:9000;border:0;background:#ff6a00;color:#fff;border-radius:22px;padding:10px 18px;font-size:15px;font-weight:700;box-shadow:0 4px 16px rgba(255,106,0,.45)}
+.demo-panel{position:fixed;left:18px;bottom:64px;width:310px;background:#fff;border:1px solid #ddd;border-radius:8px;box-shadow:0 10px 36px rgba(0,0,0,.2);z-index:9001;padding:14px;display:none}
+.demo-panel.open{display:block}
+.demo-panel h4{margin:0 0 10px;font-size:16px;color:#222}
+.pgroup{margin-bottom:10px}
+.pgroup .plab{font-size:13px;color:#999;margin-bottom:5px}
+.seg{display:flex;gap:5px;flex-wrap:wrap}
+.seg button,.seg a{border:1px solid #ddd;background:#fff;color:#555;border-radius:4px;padding:6px 9px;font-size:13px;text-decoration:none;display:inline-block}
+.seg button.on,.seg a.on{background:#fff0e5;border-color:#ff6a00;color:#ff6a00;font-weight:700}
+.ntag{background:#ff6a00;color:#fff;border-radius:3px;font-size:11px;padding:0 3px;margin-left:2px}
+.demo-note{background:#f7f7f7;border-radius:4px;padding:8px 10px;color:#777;font-size:14px;line-height:1.6}
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.38);z-index:9500;display:none;align-items:center;justify-content:center}
+.mask.open{display:flex}
+.modal{background:#fff;width:740px;max-height:82vh;overflow:auto;border-radius:6px;padding:20px 22px;position:relative}
+.modal-close{position:absolute;right:14px;top:12px;width:26px;height:26px;border:0;background:#f2f2f2;color:#888;border-radius:4px;font-size:20px;line-height:26px;cursor:pointer;text-align:center;padding:0}
+.modal-close:hover{background:#e4e4e4;color:#333}
+.modal h3{padding-right:36px}
+.modal h3{margin:0 0 14px;font-size:18px}
+.modal .mfoot{margin-top:16px;text-align:right}
+.modal .mfoot button{margin-left:8px}
+.modal input[type=text]{height:28px;border:1px solid #ddd;padding:0 8px;width:180px;font-size:14px}
+.form-row{display:flex;align-items:center;gap:10px;margin:9px 0;color:#555}
+.form-row label{width:80px;text-align:right;color:#888}
+table.perm{width:100%;border-collapse:collapse;font-size:13px}
+table.perm th,table.perm td{border:1px solid #e8e8e8;padding:6px 7px;text-align:left}
+table.perm th{background:#fafafa;color:#666;font-weight:400}
+table.perm td.c{text-align:center;color:#888}
+.toast{position:fixed;left:50%;top:20px;transform:translateX(-50%);background:#333;color:#fff;padding:9px 18px;border-radius:4px;z-index:9999;font-size:14px;display:none}
+/* 子账号功能权限：分组筛选框 + 点击选中 + hover 说明 */
+.perm-title{font-size:20px;font-weight:700;color:#333;margin:0 0 4px}
+.perm-sub{color:#999;font-size:14px;margin-bottom:16px}
+.perm-group{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-top:1px solid #f0f0f0}
+.perm-group:first-of-type{border-top:0}
+.perm-gname{width:132px;flex:0 0 132px;color:#444;font-size:15px;font-weight:700;padding-top:6px}
+.perm-chips{display:flex;flex-wrap:wrap;gap:8px;flex:1}
+.chip{position:relative;display:inline-flex;align-items:center;gap:5px;background:#f5f5f5;border:1px solid #e8e8e8;color:#555;border-radius:3px;padding:5px 10px;font-size:14px;user-select:none;cursor:pointer}
+.chip:hover{background:#fff3e8;border-color:#ffb37a;color:#ff6a00}
+.chip .box{width:13px;height:13px;border:1px solid #bbb;background:#fff;border-radius:2px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:#fff;line-height:1}
+.chip.on{background:#fff0e5;border-color:#ff9a55;color:#ff6a00}
+.chip.on .box{background:#ff6a00;border-color:#ff6a00}
+.chip.half{background:#fff0e5;border-color:#ff9a55;color:#ff6a00}
+.chip.half .box{background:#ff6a00;border-color:#ff6a00;font-size:11px}
+.chip-all{background:#fff7f0;border-color:#ffd0a8;color:#ff6a00;font-weight:700}
+.chip .tip{display:none;position:absolute;left:0;top:calc(100% + 6px);width:320px;background:#333;color:#fff;border-radius:4px;padding:9px 11px;font-size:13px;line-height:1.6;z-index:20;box-shadow:0 4px 14px rgba(0,0,0,.25);white-space:normal}
+.chip:hover .tip{display:block}
+.modal.wide{width:980px}
+/* 订单页：下单用户多选筛选框 */
+.multi{position:relative;display:inline-block}
+.multi-btn{height:26px;border:1px solid #ddd;background:#fff;color:#666;font-size:13px;padding:0 8px;min-width:130px;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.multi-btn:after{content:'▾';color:#999}
+.multi-pop{display:none;position:absolute;left:0;top:28px;background:#fff;border:1px solid #ddd;box-shadow:0 4px 14px rgba(0,0,0,.12);z-index:60;min-width:180px;padding:6px}
+.multi.open .multi-pop{display:block}
+.multi-pop label{display:flex;align-items:center;gap:6px;padding:4px 6px;color:#555;font-size:13px;cursor:pointer}
+.multi-pop label:hover{background:#fff5ec}
+.multi-pop hr{border:0;border-top:1px solid #eee;margin:4px 0}
+.crumb{color:#999;font-size:13px;margin-bottom:10px}
+.crumb b{color:#ff6a00;font-weight:400}
+.sidebar a.sub{padding-left:26px}
+.sidebar a.sub:before{content:'└ ';color:#ccc}
+.ntag-sm{background:#ff6a00;color:#fff;border-radius:3px;font-size:11px;padding:0 3px;margin-left:4px}
+/* 可输入模糊匹配 + 下拉候选的筛选框 */
+.filter-item{display:inline-flex;align-items:center;gap:5px}
+.filter-item .lab{color:#666;font-size:13px;white-space:nowrap}
+.combo{position:relative;display:inline-block;width:152px}
+.combo input{width:100%;height:26px;border:1px solid #ddd;background:#fff;color:#555;font-size:13px;padding:0 20px 0 7px;outline:0}
+.combo input:focus{border-color:#ff9a55}
+.combo .caret{position:absolute;right:7px;top:6px;color:#999;font-size:12px;pointer-events:none}
+.combo-pop{display:none;position:absolute;left:0;top:27px;width:100%;max-height:210px;overflow:auto;background:#fff;border:1px solid #ddd;box-shadow:0 4px 14px rgba(0,0,0,.14);z-index:70}
+.combo.open .combo-pop{display:block}
+.combo-opt{padding:5px 8px;font-size:13px;color:#555;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.combo-opt:hover,.combo-opt.hi{background:#fff3e8;color:#ff6a00}
+.combo-opt.none{color:#aaa;cursor:default;background:#fff}
+/* 多选用户筛选器（下单/支付/取消用户）：固定宽度，超长省略 */
+.combo.mcombo .mval{cursor:pointer;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;padding-right:20px}
+.mcombo-pop{display:none;position:absolute;left:0;top:27px;width:196px;background:#fff;border:1px solid #ddd;box-shadow:0 4px 14px rgba(0,0,0,.14);z-index:72;padding:6px}
+.combo.mcombo.open .mcombo-pop{display:block}
+.mcombo-pop .msearch,.mcombo-pop .msearch{width:100%;height:26px;border:1px solid #ddd;padding:0 6px;font-size:12px;box-sizing:border-box;outline:0}
+.mcombo-pop .msearch:focus{border-color:#ff9a55}
+.mlist{max-height:180px;overflow:auto;margin-top:4px}
+.mopt{padding:5px 6px;font-size:12px;color:#555;cursor:pointer;display:flex;align-items:center;gap:7px}
+.mopt:hover{background:#fff3e8}
+.mopt .mk{width:13px;height:13px;border:1px solid #ccc;display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:#fff;flex:0 0 auto;line-height:1}
+.mopt.on .mk{background:#ff6a00;border-color:#ff6a00}
+.mopt.none{color:#aaa;cursor:default}
+.mfoot2{text-align:right;border-top:1px solid #eee;padding-top:4px;margin-top:4px}
+.mfoot2 a{color:#3377bb;cursor:pointer;font-size:12px}
+.audit-link{margin-left:auto;color:#ff6a00;cursor:pointer;white-space:nowrap}
+.audit-link:hover{text-decoration:underline}
+/* 购物车页 */
+.cart-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.cart-head h3{margin:0;font-size:20px;color:#222;font-weight:700}
+.cart-coupon{border:1px solid #ffb37a;background:#fff7f0;color:#ff6a00;border-radius:3px;padding:3px 9px;font-size:13px;white-space:nowrap}
+.cart-tools{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin-bottom:12px}
+.cart-search{display:flex;height:30px;border:1px solid #ddd}
+.cart-search input{width:150px;border:0;outline:0;padding:0 9px;font-size:13px;color:#555}
+.cart-search button{border:0;background:#f5f5f5;color:#666;padding:0 12px;font-size:13px;cursor:pointer}
+.cart-merchant{color:#666;font-size:13px;margin:0;border:1px solid #ddd;height:30px;line-height:28px;padding:0 10px;background:#fff;white-space:nowrap;cursor:pointer}
+.cart-merchant:hover{border-color:#ff6a00}
+.cart-merchant b{color:#333}
+.cart-tools .filter-item{flex:0 0 auto}
+.cart-tools .filter-item .lab{font-size:12px}
+table.cart{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+table.cart th{background:#fafafa;color:#666;font-weight:400;text-align:left;padding:9px 10px;border:1px solid #eee;white-space:nowrap}
+table.cart td{padding:12px 10px;border:1px solid #eee;color:#555;vertical-align:middle}
+table.cart .col-chk{width:38px;text-align:center}
+table.cart .col-goods{width:44%}
+table.cart .col-price{width:15%}
+table.cart .col-qty{width:16%}
+table.cart .col-amt{width:13%}
+table.cart .col-op{width:70px;text-align:center}
+.cart-shop td{background:#fafafa;padding:9px 10px}
+.cart-shop .shop-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cart-shop .shop-title{font-weight:700;color:#333;font-size:14px}
+.cart-shop .shop-pack{font-weight:400;color:#666;font-size:12px}
+.cart-shop .shop-badge{background:#ff6a00;color:#fff;border-radius:2px;font-size:11px;padding:1px 5px}
+.cart-shop .shop-note{color:#666;font-size:12px;margin-top:4px}
+.cart-shop .cart-addinfo{margin-left:auto;text-align:right;font-size:12px;line-height:1.7;color:#777;max-width:48%}
+.cart-shop .cart-addinfo .who{color:#2f7de1}
+.cart-shop .cart-addinfo .at{color:#999}
+.cart-shop .cart-addinfo a{color:#3377bb;font-size:12px}
+.cart-sum{text-align:right;color:#666;font-size:12px;padding:6px 0;border-top:1px dashed #eee;margin-top:4px}
+.cart-sum b{color:#ff6a00;font-size:14px}
+.cg{display:flex;gap:10px;align-items:flex-start}
+.cg-img{width:58px;height:58px;flex:0 0 58px;border:1px solid #eee;border-radius:3px;background:#f7fbff;display:flex;align-items:center;justify-content:center;font-size:26px}
+.cg-name{color:#333;font-size:13px;line-height:1.5}
+.cg-spec{color:#888;font-size:12px;margin-top:2px}
+.cg-maker{color:#999;font-size:12px;margin-top:2px}
+.cg-code{color:#999;font-size:11px;margin-top:2px}
+.cg-date{color:#999;font-size:12px;margin-top:2px}
+.cg-addinfo{color:#888;font-size:12px;margin-top:3px;line-height:1.6}
+.cg-addinfo .who{color:#2f7de1}
+.cg-addinfo .at{color:#aaa}
+.cart-price{color:#333;font-weight:700}
+.cart-step{display:inline-flex;align-items:center;border:1px solid #ddd;height:26px}
+.cart-step button{width:24px;height:24px;border:0;background:#f7f7f7;color:#666;font-size:15px;line-height:1}
+.cart-step input{width:34px;height:24px;border:0;border-left:1px solid #eee;border-right:1px solid #eee;text-align:center;font-size:13px;color:#333;outline:0}
+.cart-limit{color:#999;font-size:11px;margin-top:3px}
+.cart-amt{color:#ff6a00;font-weight:700;font-size:14px}
+.cart-del{color:#888;font-size:12px;cursor:pointer}
+.cart-foot{position:sticky;bottom:0;background:#fff;border:1px solid #eee;border-top:2px solid #ff6a00;margin-top:12px;padding:10px 14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.cart-promo{background:#fff2e6;color:#e07b1a;border-radius:3px;padding:5px 10px;font-size:13px;flex:1;min-width:280px}
+.cart-foot .chk-all{color:#555;font-size:13px;display:flex;align-items:center;gap:5px}
+.cart-foot .foot-ops{color:#888;font-size:13px}
+.cart-foot .foot-total{margin-left:auto;color:#555;font-size:14px}
+.cart-foot .foot-total b{color:#ff6a00;font-size:19px}
+.cart-foot .btn-checkout{border:0;background:#ff6a00;color:#fff;border-radius:3px;padding:9px 26px;font-size:15px;font-weight:700}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="tb-left"><span>🏠 药师帮首页</span><span>演示账号 ▾</span><span>退出</span></div>
+  <div class="tb-right"><span>我的药师帮</span><span>领券中心</span><span>我的订单</span><span>我的账单</span><span data-act="pcInbox" style="cursor:pointer;color:#ff6a00">客服消息<i id="pcMsgDot" style="display:none;font-style:normal;color:#fff;background:#ff4400;border-radius:8px;padding:0 5px;margin-left:3px;font-size:11px">1</i></span><span>检验报告</span><span>帮助中心</span></div>
+</div>
+
+<header class="site-header">
+  <div class="logo"><img src="data:image/png;base64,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" alt="药师帮"></div>
+  <div class="search-wrap">
+    <div class="search-box"><input id="searchInput" value="999 感冒灵颗粒" aria-label="搜索"><button>搜索</button></div>
+    <div class="hotwords" id="hotwords"><span>测试</span><span>诊所常备</span><span>云闪付专享</span><span>买满即送</span><span>套餐组合</span><span>乐药网</span><span>阿莫西林胶囊</span><span>葡萄糖酸钙锌片</span></div>
+  </div>
+  <div class="cart-wrap"><span class="cart-badge">4</span><span class="cart-btn" data-page-go="cart" style="cursor:pointer">🛒 购物车</span><span class="cart-tip">本月已采购114种商品</span></div>
+</header>
+
+<nav class="mainnav">
+  <a>商城首页</a><a>在线下单</a><a>旗舰店</a>
+  <a><i class="nav-dot" style="background:#f44336"></i><span style="color:#e53935">首推单品包邮</span></a>
+  <a><i class="nav-dot" style="background:#ff9800"></i><span style="color:#f57c00">药惠拼</span></a>
+  <a><i class="nav-dot" style="background:#009688"></i><span style="color:#00897b">诊所优选</span></a>
+  <a><i class="nav-dot" style="background:#8bc34a"></i><span style="color:#7cb342">中药馆</span></a>
+  <a><i class="nav-dot" style="background:#2196f3"></i><span style="color:#1976d2">非药馆</span></a>
+  <a><i class="nav-dot" style="background:#ff6a00"></i><span style="color:#ff6a00">智能采购</span></a>
+</nav>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <section class="content">
+
+    <!-- 我的药师帮 -->
+    <div class="page show" id="page-home">
+      <!-- 成员管理（并入我的药师帮） -->
+      <div class="card">
+        <div class="crumb">我的药师帮 &gt; 个人信息 &gt; <b>成员管理</b></div>
+        <div class="mb-head">
+          <span class="store">当前门店：测试演示专用</span>
+          <button class="btn-plain" data-act="switchStore">切换门店</button>
+          <span id="roleChip"></span>
+          <button class="btn-plain" id="certBtn" data-act="cert">店长认证</button>
+        </div>
+      </div>
+      <div id="memberArea"></div>
+      <div class="mb-block" id="myPermBlock"></div>
+    </div>
+
+    <!-- 我的订单 -->
+    <div class="page" id="page-orders">
+      <div class="card">
+        <div class="subtabs" id="orderTabs">
+          <a class="cur" data-status="全部订单">全部订单</a><a data-status="待付款">待付款</a><a data-status="待发货">待发货</a>
+          <a data-status="待收货">待收货</a><a data-status="待评价">待评价</a><a data-status="发票中心">发票中心</a>
+          <a data-status="退换/售后">退换/售后</a><a data-status="已取消">已取消</a>
+          <span class="right">🗑 订单回收站 (?) </span>
+        </div>
+        <div class="filters" id="orderFilters">
+          <span class="combo" data-combo="kw" style="width:190px"><input type="text" placeholder="商品名称/订单编号" autocomplete="off"><span class="caret">▾</span><div class="combo-pop"></div></span>
+          <select id="oType"><option value="">全部订单类型</option><option>拼团订单</option><option>连锁优选订单</option></select>
+          <span class="combo" data-combo="store" style="width:140px"><input type="text" placeholder="选择药店" autocomplete="off"><span class="caret">▾</span><div class="combo-pop"></div></span>
+          <select id="oScope"><option value="">全部药店</option><option>仅本店</option><option>下属门店</option></select>
+          <select id="oTime"><option value="">下单时间</option><option value="today">今天</option><option value="7d">近 7 天</option><option value="30d">近 30 天</option><option value="custom">自定义</option></select>
+          <span class="date">📅 <input type="date" id="oFrom" style="width:110px"> - <input type="date" id="oTo" style="width:110px"></span>
+          <select id="oMore"><option value="">更多 ▾</option><option value="aftersale">仅有售后订单</option><option value="paid">仅已支付</option></select>
+          <span class="filter-item"><span class="lab">下单用户：</span><span class="combo mcombo" data-mcombo="buyer" style="width:150px"><input type="text" class="mval" readonly placeholder="全部成员" title=""><span class="caret">▾</span><div class="mcombo-pop"><input class="msearch" type="text" placeholder="输入姓名搜索"><div class="mlist"></div><div class="mfoot2"><a data-act="mclear">清空</a></div></div></span></span>
+          <span class="filter-item"><span class="lab">支付用户：</span><span class="combo mcombo" data-mcombo="payer" style="width:150px"><input type="text" class="mval" readonly placeholder="全部成员" title=""><span class="caret">▾</span><div class="mcombo-pop"><input class="msearch" type="text" placeholder="输入姓名搜索"><div class="mlist"></div><div class="mfoot2"><a data-act="mclear">清空</a></div></div></span></span>
+          <span class="filter-item"><span class="lab">取消用户：</span><span class="combo mcombo" data-mcombo="canceller" style="width:150px"><input type="text" class="mval" readonly placeholder="全部成员" title=""><span class="caret">▾</span><div class="mcombo-pop"><input class="msearch" type="text" placeholder="输入姓名搜索"><div class="mlist"></div><div class="mfoot2"><a data-act="mclear">清空</a></div></div></span></span>
+          <button class="btn-o" data-act="searchOrders">搜索</button>
+          <button class="btn-g" data-act="resetOrders">重置</button>
+          <button class="btn-b" data-act="tip">按筛选结果批量下载 ▾</button>
+        </div>
+        <div id="orderArea"></div>
+      </div>
+    </div>
+
+    <!-- 购物车 -->
+    <div class="page" id="page-cart">
+      <div class="card">
+        <div class="cart-head">
+          <h3>购物车</h3>
+          <button class="cart-coupon" data-act="tip">🎁 点击领取全场优惠劵</button>
+          <button class="cart-coupon" data-act="tip">去智选对比价格</button>
+        </div>
+        <div class="cart-tools" id="cartFilters">
+          <span class="cart-search"><input id="cartKw" placeholder="输入商品名称搜索" autocomplete="off"><button data-act="searchCart">搜索</button></span>
+          <span class="cart-merchant" data-act="merchantJump"><b>共 <span id="cartMerchantCount">2</span> 个商家</b>，点击可跳转到购物车中指定商家 ▾</span>
+          <span class="filter-item" id="cartBuyerFilter"><span class="lab">加购用户：</span><span class="combo mcombo" data-mcombo="cartbuyer" style="width:110px"><input type="text" class="mval" readonly placeholder="全部成员" title=""><span class="caret">▾</span><div class="mcombo-pop"><input class="msearch" type="text" placeholder="输入姓名搜索"><div class="mlist"></div><div class="mfoot2"><a data-act="mclear">清空</a></div></div></span></span>
+          <button class="btn-o" data-act="searchCart">搜索</button>
+          <button class="btn-g" data-act="resetCart">重置</button>
+        </div>
+        <div id="cartArea"></div>
+      </div>
+    </div>
+
+
+  </section>
+</div>
+
+<div class="sidefloat">
+  <div class="svc"><span class="ico">🎧</span>官方客服</div>
+</div>
+
+<button class="demo-fab" id="demoFab">⚙ 切换 Demo</button>
+<div class="demo-panel" id="demoPanel">
+  <h4>Demo 视图切换</h4>
+  <div class="pgroup"><div class="plab">设备版本</div><div class="seg" id="deviceSeg">
+    <a href="index.html" class="on">💻 PC 版</a>
+    <a href="mobile.html">📱 App 手机版</a>
+  </div></div>
+  <div class="pgroup"><div class="plab">页面</div><div class="seg" id="pageSeg">
+    <button data-page="home" class="on">我的药师帮</button>
+    <button data-page="cart">购物车</button>
+    <button data-page="orders">我的订单</button>
+  </div></div>
+  <div class="pgroup"><div class="plab">角色视图</div><div class="seg" id="roleSeg">
+    <button data-role="admin" class="on">店长视图</button>
+    <button data-role="member">店员视图</button>
+    <button data-role="memberAdmin">店员（有修改用户权限）</button>
+    <button data-role="guest">未认证用户视图</button>
+  </div></div>
+  <div class="pgroup"><div class="plab">门店店长状态</div><div class="seg" id="leaderSeg">
+    <button data-leader="1" class="on">已有店长</button>
+    <button data-leader="0">暂无店长</button>
+  </div></div>
+  <div class="demo-note" id="demoNote"></div>
+</div>
+
+<div class="mask" id="mask"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* 2.3.3 成员管理与权限清单（5 项） */
+const PERMS = [
+  ["订单权限","查看门店所有订单","仅本人订单","全门店","可委派","勾选后，该用户可以查看该门店下全部订单，包含已下单未支付、已取消订单"],
+  ["订单权限","查看门店全部用户购物车","仅本人购物车","全门店","可委派","勾选后，该用户可以查看该门店下所有用户的购物车信息，允许修改商品数量、删除商品，或替其他成员结算购物车"],
+  ["售后权限","申请售后","仅本人订单","全门店","可委派","勾选后，该用户可以查看该门店下全部订单，并且可以对该门店下所有订单发起退款、投诉"],
+  ["售后权限","下载发票","仅本人订单","全门店","可委派","勾选后，该用户可以查看该门店下全部订单，并且可以对该门店下所有订单下载发票"],
+  ["授权管理权限","修改用户权限","否","是","可委派","勾选后，该用户可以对该门店下全部用户修改权限"]
+];
+const MEMBERS = [
+  {nick:"药师20637",name:"陈艳",phone:"19837220637",status:"生效中",time:"2024-03-12"},
+  {nick:"ys_zhang",name:"张明",phone:"13902221111",status:"生效中",time:"2024-05-08"},
+  {nick:"药师30912",name:"李红",phone:"13600001234",status:"生效中",time:"2025-01-19"},
+  {nick:"ys_wangqiang",name:"王强",phone:"18812345678",status:"已移除",time:"2023-11-02"},
+  {nick:"药师55218",name:"刘芳",phone:"13502228899",status:"生效中",time:"2025-06-21"},
+  {nick:"ys_chenjing",name:"陈静",phone:"13711002233",status:"生效中",time:"2025-09-07"},
+  {nick:"药师78120",name:"赵敏",phone:"18602003344",status:"生效中",time:"2026-01-15"},
+  {nick:"ys_liwei",name:"李伟",phone:"15013385566",status:"生效中",time:"2026-03-28"},
+  {nick:"药师90031",name:"周涛",phone:"18922334455",status:"已移除",time:"2024-08-11"},
+  {nick:"ys_sunli",name:"孙丽",phone:"13302256677",status:"生效中",time:"2026-07-02"}
+];
+const AUDITS = [
+  {type:"加入药店申请",who:"张明",phone:"13902221111",time:"2026-12-08 14:30",status:"待审批",by:"—",at:"—",note:"申请加入「测试演示专用」，已提交实名认证"},
+  {type:"加入药店申请",who:"孙丽",phone:"13302256677",time:"2026-12-07 09:15",status:"待审批",by:"—",at:"—",note:"申请加入「广州分店」"},
+  {type:"店长认证",who:"赵敏",phone:"18602003344",time:"2026-12-05 16:42",status:"待审批",by:"—",at:"—",note:"提交实名认证+药店经营授权材料"},
+  {type:"加入药店申请",who:"刘芳",phone:"13502228899",time:"2026-11-20 10:08",status:"已通过",by:"陈艳",at:"2026-11-20 11:26",note:"店长审核通过，已配置一期功能与数据权限"},
+  {type:"加入药店申请",who:"王强",phone:"18812345678",time:"2026-10-12 15:33",status:"已驳回",by:"陈艳",at:"2026-10-12 17:02",note:"资料与门店信息不一致，驳回补充材料"},
+  {type:"加入药店申请",who:"陈艳",phone:"19837220637",time:"2024-03-12 09:30",status:"已通过",by:"店长",at:"2024-03-12 14:10",note:"店长审核同意其加入申请，配置为店员并授予一期考虑权限"},
+  {type:"身份转移",who:"李红",phone:"13600001234",time:"2026-09-18 11:20",status:"已通过",by:"陈艳",at:"2026-09-18 11:45",note:"从广州分店店长转移至店员"}
+];
+const ORDERS = [
+  {no:"YS20261209000121",time:"2026-12-09 09:12",user:"陈艳",store:"测试演示专用",goods:"999感冒灵颗粒 × 20",pay:"326.00",off:"12.00",real:"314.00",status:"待付款",code:"574070514677000",ops:[{w:"陈艳",a:"提交订单",t:"2026-12-09 09:12",n:"下单成员：陈艳"}]},
+  {no:"YS20261208001386",time:"2026-12-08 10:24",user:"张明",store:"测试演示专用",goods:"999感冒灵颗粒 × 20  /  阿莫西林胶囊 × 10",pay:"526.00",off:"20.00",real:"506.00",status:"待付款",code:"574070514677137",ops:[{w:"张明",a:"提交订单",t:"2026-12-08 10:24",n:"下单成员：张明"}]},
+  {no:"YS20261208001102",time:"2026-12-08 16:03",user:"陈艳",store:"测试演示专用",goods:"维生素C片 × 50  /  医用口罩 × 10",pay:"218.00",off:"0.00",real:"218.00",status:"待发货",code:"574070514677274",ops:[{w:"陈艳",a:"提交订单",t:"2026-12-08 16:03",n:"下单成员：陈艳"},{w:"陈艳",a:"完成支付",t:"2026-12-08 16:10",n:"微信支付 ¥218.00"},{w:"张明",a:"确认发货",t:"2026-12-08 19:03",n:"店长确认发货"}]},
+  {no:"YS20261207001925",time:"2026-12-07 15:41",user:"李红",store:"广州分店",goods:"葡萄糖酸钙锌片 × 30",pay:"188.00",off:"0.00",real:"188.00",status:"待收货",code:"574070514677411",ops:[{w:"李红",a:"提交订单",t:"2026-12-07 15:41",n:"下单成员：李红"},{w:"李红",a:"完成支付",t:"2026-12-07 15:48",n:"微信支付 ¥188.00"},{w:"张明",a:"确认发货",t:"2026-12-07 18:41",n:"店长确认发货"}]},
+  {no:"YS20261207001544",time:"2026-12-07 11:27",user:"刘芳",store:"测试演示专用",goods:"连花清瘟胶囊 × 40",pay:"420.00",off:"18.00",real:"402.00",status:"待收货",code:"574070514677548",ops:[{w:"刘芳",a:"提交订单",t:"2026-12-07 11:27",n:"下单成员：刘芳"},{w:"刘芳",a:"完成支付",t:"2026-12-07 11:34",n:"微信支付 ¥402.00"},{w:"张明",a:"确认发货",t:"2026-12-07 14:27",n:"店长确认发货"}]},
+  {no:"YS20261206002218",time:"2026-12-06 09:12",user:"陈艳",store:"测试演示专用",goods:"头孢克肟颗粒 × 15  /  诊所常备包 × 1",pay:"512.50",off:"25.00",real:"487.50",status:"待评价",code:"574070514677685",ops:[{w:"陈艳",a:"提交订单",t:"2026-12-06 09:12",n:"下单成员：陈艳"},{w:"张明",a:"完成支付",t:"2026-12-06 09:19",n:"微信支付 ¥487.50"},{w:"张明",a:"确认发货",t:"2026-12-06 12:12",n:"店长确认发货"},{w:"陈艳",a:"确认收货",t:"2026-12-08 09:12",n:"买家确认收货"}]},
+  {no:"YS20261205002871",time:"2026-12-05 14:55",user:"张明",store:"深圳分店",goods:"布洛芬缓释胶囊 × 30",pay:"276.00",off:"8.00",real:"268.00",status:"已完成",code:"574070514677822",ops:[{w:"张明",a:"提交订单",t:"2026-12-05 14:55",n:"下单成员：张明"},{w:"张明",a:"完成支付",t:"2026-12-05 15:02",n:"微信支付 ¥268.00"},{w:"张明",a:"确认发货",t:"2026-12-05 17:55",n:"店长确认发货"},{w:"张明",a:"确认收货",t:"2026-12-07 14:55",n:"买家确认收货"}]},
+  {no:"YS20261203001736",time:"2026-12-03 08:41",user:"陈静",store:"测试演示专用",goods:"阿莫西林胶囊 × 60",pay:"398.00",off:"15.00",real:"383.00",status:"已完成",code:"574070514677959",ops:[{w:"陈静",a:"提交订单",t:"2026-12-03 08:41",n:"下单成员：陈静"},{w:"陈静",a:"完成支付",t:"2026-12-03 08:48",n:"微信支付 ¥383.00"},{w:"张明",a:"确认发货",t:"2026-12-03 11:41",n:"店长确认发货"},{w:"陈静",a:"确认收货",t:"2026-12-05 08:41",n:"买家确认收货"}]},
+  {no:"YS20261201000982",time:"2026-12-01 17:20",user:"赵敏",store:"广州分店",goods:"中药饮片组合 × 8",pay:"860.00",off:"40.00",real:"820.00",status:"已完成",code:"574070514678096",ops:[{w:"赵敏",a:"提交订单",t:"2026-12-01 17:20",n:"下单成员：赵敏"},{w:"赵敏",a:"完成支付",t:"2026-12-01 17:27",n:"微信支付 ¥820.00"},{w:"张明",a:"确认发货",t:"2026-12-01 20:20",n:"店长确认发货"},{w:"赵敏",a:"确认收货",t:"2026-12-03 17:20",n:"买家确认收货"}]},
+  {no:"YS20261128003119",time:"2026-11-28 10:06",user:"陈艳",store:"测试演示专用",goods:"医用酒精 × 20  /  创可贴 × 30",pay:"156.00",off:"0.00",real:"156.00",status:"退换/售后",code:"574070514678233",ops:[{w:"陈艳",a:"提交订单",t:"2026-11-28 10:06",n:"下单成员：陈艳"},{w:"张明",a:"完成支付",t:"2026-11-28 10:13",n:"微信支付 ¥156.00"},{w:"张明",a:"确认发货",t:"2026-11-28 13:06",n:"店长确认发货"},{w:"陈艳",a:"发起售后",t:"2026-12-01 10:06",n:"申请退款/换货"},{w:"张明",a:"售后审核通过",t:"2026-12-01 10:46",n:"店长审批通过售后申请"}]},
+  {no:"YS20261125002408",time:"2026-11-25 13:38",user:"李伟",store:"东莞分店",goods:"999感冒灵颗粒 × 50",pay:"815.00",off:"35.00",real:"780.00",status:"已完成",code:"574070514678370",ops:[{w:"李伟",a:"提交订单",t:"2026-11-25 13:38",n:"下单成员：李伟"},{w:"李伟",a:"完成支付",t:"2026-11-25 13:45",n:"微信支付 ¥780.00"},{w:"张明",a:"确认发货",t:"2026-11-25 16:38",n:"店长确认发货"},{w:"李伟",a:"确认收货",t:"2026-11-27 13:38",n:"买家确认收货"}]},
+  {no:"YS20261120001885",time:"2026-11-20 09:51",user:"孙丽",store:"测试演示专用",goods:"氯雷他定片 × 25",pay:"230.00",off:"10.00",real:"220.00",status:"已取消",code:"574070514678507",ops:[{w:"孙丽",a:"提交订单",t:"2026-11-20 09:51",n:"下单成员：孙丽"},{w:"孙丽",a:"完成支付",t:"2026-11-20 09:58",n:"微信支付 ¥220.00"},{w:"孙丽",a:"取消订单",t:"2026-11-20 11:51",n:"成员主动取消，订单关闭"}]},
+  {no:"YS20261115000763",time:"2026-11-15 15:14",user:"周涛",store:"深圳分店",goods:"诊所常备包 × 3",pay:"690.00",off:"30.00",real:"660.00",status:"已完成",code:"574070514678644",ops:[{w:"周涛",a:"提交订单",t:"2026-11-15 15:14",n:"下单成员：周涛"},{w:"周涛",a:"完成支付",t:"2026-11-15 15:21",n:"微信支付 ¥660.00"},{w:"张明",a:"确认发货",t:"2026-11-15 18:14",n:"店长确认发货"},{w:"周涛",a:"确认收货",t:"2026-11-17 15:14",n:"买家确认收货"}]},
+  {no:"YS20261108001290",time:"2026-11-08 11:09",user:"陈艳",store:"测试演示专用",goods:"葡萄糖酸钙锌片 × 20",pay:"128.00",off:"0.00",real:"128.00",status:"已完成",code:"574070514678781",ops:[{w:"陈艳",a:"提交订单",t:"2026-11-08 11:09",n:"下单成员：陈艳"},{w:"张明",a:"完成支付",t:"2026-11-08 11:16",n:"微信支付 ¥128.00"},{w:"张明",a:"确认发货",t:"2026-11-08 14:09",n:"店长确认发货"},{w:"陈艳",a:"确认收货",t:"2026-11-10 11:09",n:"买家确认收货"}]}
+];
+const ORDER_OPS={};const ORDER_CODES=[574070514677545,574070514677531,574070514677528,574070514677512];ORDERS.forEach((o,i)=>{ORDER_OPS[o.no]=o.ops;o.code=ORDER_CODES[i%ORDER_CODES.length];});
+/* 购物车：按截图还原 2 个商家、2 种商品、共 7 件、合计 ¥112.92；加购记录用于店铺行右侧展示与筛选 */
+const CART=[
+  {id:"c1",name:"湛江市祥泰药业",badge:"赠",pack:"满6000元起配包邮",note:"满600元包邮，还差520.20元，+运费30.00元",ship:"",countText:"已选商品共6种，小计：¥79.80",
+   adds:[{w:"张明",t:"2026-12-08 14:32"}],
+   items:[{name:"999 感冒灵颗粒",spec:"10g*9袋",maker:"华润三九医药股份有限公司",code:"XJ01MA274AA001002100226",price:"13.30",valid:"2027-10-31",prod:"2025-11-07",qty:6,limit:"限购10盒",amount:"79.80",who:"张明",at:"2026-12-08 14:32",img:"💊",
+     adds:[{w:"张明",t:"2026-12-08 14:32"},{w:"陈艳",t:"2026-12-10 09:26"}]}]},
+  {id:"c2",name:"乐兴医药连锁药店",badge:"赠",pack:"0元起配 299元包邮",note:"满298元包邮，还差264.88元，+运费8.00元",ship:"辽宁沈阳",countText:"已选商品共1件，小计：¥33.12",
+   adds:[{w:"陈艳",t:"2026-12-10 09:26"}],
+   items:[{name:"可乐必妥 左氧氟沙星片",spec:"0.5g*4片",maker:"北京吉洛华制药有限公司",code:"XJ01MA274AA001002100226",price:"33.12",valid:"2026-08-17",prod:"2026-08-08",qty:1,limit:"",amount:"33.12",who:"陈艳",at:"2026-12-10 09:26",img:"🧴",
+     adds:[{w:"陈艳",t:"2026-12-10 09:26"}]}]}
+];
+const state={page:"home",role:"admin",orderStatus:"全部订单",grants:{},buyers:[],buyerDraft:[],payerDraft:[],payerApplied:[],cancelDraft:[],cancelApplied:[],cartDraft:[],cartApplied:[],cartKwApplied:"",cartCollapsed:{},guestApply:null,shopHasLeader:true,leaderIdx:1,transfer:null,leadRequest:null};
+function curLeaderName(){const m=MEMBERS[state.leaderIdx]||MEMBERS[1];return m?m.name:'张明';}
+function applicantName(){return "陈艳";}
+function isAdminRole(){return state.role==="admin";}
+function canManageMembers(){return state.role==="admin"||state.role==="memberAdmin";}
+function canViewAllOrders(){return state.role==="admin"||((state.role==="member"||state.role==="memberAdmin")&&!!state.grants.allOrders);}
+function canViewAllCarts(){return state.role==="admin"||((state.role==="member"||state.role==="memberAdmin")&&!!state.grants.allCarts);}
+const activeNames=()=>MEMBERS.filter(m=>m.status==="生效中").map(m=>m.name);
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.style.display="block";clearTimeout(t._timer);t._timer=setTimeout(()=>t.style.display="none",1800);}
+function openModal(html,wide){const m=document.getElementById("modal");m.innerHTML='<button class="modal-close" type="button" title="关闭" onclick="closeModal()">×</button>'+html;m.className="modal"+(wide?" wide":"");document.getElementById("mask").classList.add("open");}
+function openApplyModal(){
+  let opts=STORES.map(s=>'<option>'+s+'</option>').join('');
+  openModal('<h3>获取采购权限</h3>'+
+    '<div class="form-row"><label>选择药店</label><select id="applyStore">'+opts+'</select></div>'+
+    '<div class="form-row"><label>使用人姓名</label><input type="text" id="applyName" placeholder="输入姓名"></div>'+
+    '<div class="form-row"><label>手机号</label><input type="text" id="applyPhone" placeholder="输入手机号"></div>'+
+    '<div class="perm-sub">无需店长审核或邀请：获得采购权限后即自动成为该药店成员，并按权限清单配置权限。</div>'+
+    '<div class="mfoot"><button class="btn-g" onclick="closeModal()">取消</button><button class="btn-o" data-act="submitApply">获取权限并加入</button></div>');
+}
+function closeModal(){document.getElementById("mask").classList.remove("open");}
+
+function renderSidebar(){
+  const s=document.getElementById("sidebar");
+  let h='<a data-page-go="home" class="'+(state.page==="home"?"active":"")+'">首页</a>';
+  h+='<div class="grp">个人信息</div>';
+  h+='<a data-page-go="home">个人资料</a>';
+  h+='<a data-act="tip">密码修改</a><a data-act="tip">历史药品</a><a data-act="tip">我的资质信息</a>';
+  h+='<a data-act="tip">我的发票信息</a><a data-act="tip">我的退保协议</a><a data-act="tip">药店经营范围</a>';
+  h+='<a data-page-go="home" class="'+(state.page==="home"?"active":"")+'">成员管理<span class="ntag-sm">新增</span></a>';
+  h+='<div class="grp">我的财富</div><a data-act="tip">我的采购金</a><a data-act="tip">我的平安账户</a><a data-act="tip">我的优惠券</a>';
+  h+='<div class="grp">关注中心</div><a data-act="tip">关注药店</a>';
+  s.innerHTML=h;
+}
+const STORES=["测试演示专用","广州分店","深圳分店","东莞分店"];
+function comboInit(){
+    document.querySelectorAll(".combo:not(.mcombo)").forEach(c=>{
+    if(c.dataset.init) return; c.dataset.init="1";
+    const input=c.querySelector("input"),pop=c.querySelector(".combo-pop");
+    input.addEventListener("focus",()=>showCombo(c));
+    input.addEventListener("input",()=>showCombo(c));
+    input.addEventListener("blur",()=>setTimeout(()=>c.classList.remove("open"),180));
+    input.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();c.classList.remove("open");}});
+  });
+}
+function showCombo(c){
+  const input=c.querySelector("input"),pop=c.querySelector(".combo-pop"),q=input.value.trim().toLowerCase();
+  let opts=[];
+  if(c.dataset.combo==="store") opts=STORES;
+  else if(c.dataset.combo==="kw") opts=[...new Set(ORDERS.map(o=>o.no)),...new Set(ORDERS.flatMap(o=>o.goods.split("  /  ")))];
+  else if(c.dataset.combo==="fNick") opts=MEMBERS.map(m=>m.nick);
+  else if(c.dataset.combo==="fName") opts=MEMBERS.map(m=>m.name);
+  else if(c.dataset.combo==="fPhone") opts=MEMBERS.map(m=>m.phone);
+  const hit=opts.filter(x=>x.toLowerCase().includes(q));
+  pop.innerHTML=hit.length?hit.slice(0,12).map(x=>'<div class="combo-opt" data-val="'+x+'">'+x+'</div>').join(''):'<div class="combo-opt none">无匹配项，可直接输入</div>';
+  c.classList.add("open");
+}
+function comboVal(id){const c=document.querySelector('.combo[data-combo="'+id+'"]');return c?c.querySelector("input").value.trim():"";}
+// ===== 多选用户筛选器：下单/支付/取消用户 =====
+function mcomboOpts(kind){
+  if(kind==="buyer") return [...new Set(ORDERS.map(o=>o.user))];
+  if(kind==="payer") return [...new Set(ORDERS.flatMap(o=>o.ops.filter(x=>x.a==="完成支付").map(x=>x.w)))];
+  if(kind==="canceller") return [...new Set(ORDERS.flatMap(o=>o.ops.filter(x=>x.a==="取消订单").map(x=>x.w)))];
+  if(kind==="cartbuyer") return [...new Set(CART.flatMap(s=>s.items.map(i=>i.who)))];
+  return [];
+}
+function mDraft(kind){return kind==="buyer"?state.buyerDraft:kind==="payer"?state.payerDraft:kind==="canceller"?state.cancelDraft:state.cartDraft;}
+function setMDraft(kind,v){if(kind==="buyer")state.buyerDraft=v;else if(kind==="payer")state.payerDraft=v;else if(kind==="canceller")state.cancelDraft=v;else state.cartDraft=v;}
+function mcomboInit(){
+  document.querySelectorAll(".mcombo").forEach(c=>{
+    if(c.dataset.init)return;c.dataset.init="1";
+    const mval=c.querySelector(".mval"),ms=c.querySelector(".msearch");
+    mval.addEventListener("click",e=>{e.stopPropagation();toggleMCombo(c);});
+    ms.addEventListener("click",e=>e.stopPropagation());
+    ms.addEventListener("input",()=>showMCombo(c));
+  });
+}
+function toggleMCombo(c){
+  const willOpen=!c.classList.contains("open");
+  document.querySelectorAll(".mcombo.open").forEach(x=>x.classList.remove("open"));
+  if(willOpen){c.classList.add("open");const ms=c.querySelector(".msearch");ms.value="";showMCombo(c);setTimeout(()=>ms.focus(),0);}
+}
+function showMCombo(c){
+  const kind=c.dataset.mcombo,ms=c.querySelector(".msearch"),q=ms.value.trim().toLowerCase(),sel=mDraft(kind);
+  const hit=mcomboOpts(kind).filter(x=>x.toLowerCase().includes(q));
+  c.querySelector(".mlist").innerHTML=hit.length
+    ? hit.map(x=>'<div class="mopt'+(sel.includes(x)?' on':'')+'" data-mopt="'+x+'"><span class="mk">'+(sel.includes(x)?'✓':'')+'</span>'+x+'</div>').join('')
+    : '<div class="mopt none">无匹配成员</div>';
+}
+function syncMComboUI(){
+  document.querySelectorAll(".mcombo").forEach(c=>{
+    const kind=c.dataset.mcombo,sel=mDraft(kind),mval=c.querySelector(".mval");
+    mval.value=sel.length?sel.join("、"):"";
+    mval.title=sel.join("、");
+    mval.placeholder=sel.length?"":"全部成员";
+  });
+}
+function renderOrders(){
+  const area=document.getElementById("orderArea");
+  const viewAll=canViewAllOrders();
+  document.getElementById("orderFilters").style.display=viewAll?"":"none";
+  // 店员视图隐藏三类用户筛选器
+  document.querySelectorAll(".mcombo").forEach(c=>{const fi=c.closest(".filter-item");if(fi)fi.style.display=state.role==="admin"?"":"none";});
+  const kw=comboVal("kw").toLowerCase(), store=comboVal("store"), type=document.getElementById("oType").value;
+  const scope=document.getElementById("oScope").value, tm=document.getElementById("oTime").value;
+  const from=document.getElementById("oFrom").value, to=document.getElementById("oTo").value;
+  const more=document.getElementById("oMore").value;
+  const rows=ORDERS.filter(o=>{
+    if(state.role==="guest") return false;
+    if((state.role==="member"||state.role==="memberAdmin")&&!state.grants.allOrders&&o.user!=="陈艳") return false;
+    if(state.orderStatus!=="全部订单"&&o.status!==state.orderStatus) return false;
+    if(state.buyers.length&&!state.buyers.includes(o.user)) return false;
+    if(state.payerApplied.length&&!o.ops.some(x=>x.a==="完成支付"&&state.payerApplied.includes(x.w))) return false;
+    if(state.cancelApplied.length&&!o.ops.some(x=>x.a==="取消订单"&&state.cancelApplied.includes(x.w))) return false;
+    if(kw&&!(o.no.toLowerCase().includes(kw)||o.goods.toLowerCase().includes(kw))) return false;
+    if(store&&!o.store.includes(store)) return false;
+    if(scope==="仅本店"&&o.store!=="测试演示专用") return false;
+    if(scope==="下属门店"&&o.store==="测试演示专用") return false;
+    if(type==="白条订单"&&!o.goods.includes("感冒灵")) return false;
+    if(tm==="today"&&!o.time.startsWith("2026-12-09")) return false;
+    if(tm==="7d"&&o.time<"2026-12-03") return false;
+    if(tm==="30d"&&o.time<"2026-11-10") return false;
+    if(tm==="custom"&&((from&&o.time.slice(0,10)<from)||(to&&o.time.slice(0,10)>to))) return false;
+    if(more==="aftersale"&&o.status!=="退换/售后") return false;
+    if(more==="paid"&&(o.status==="待付款"||o.status==="已取消")) return false;
+    return true;
+  });
+  if(!rows.length){
+    area.innerHTML='<div class="empty"><img src="data:image/png;base64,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" alt="空状态"><div>您还没有采购订单,暂无符合条件的采购订单</div></div>';
+    return;
+  }
+  let h='<table class="grid"><thead><tr><th style="width:24%">订单信息</th><th>应付金额（元）</th><th>优惠金额（元）</th><th>实付金额（元）</th><th>订单状态</th><th>操作</th>'+(viewAll?'<th style="width:19%">操作记录</th>':'')+'</tr></thead><tbody>';
+  rows.forEach((o,ri)=>{
+    const code=o.code;
+    const imgs=['💊','🧴','📦','🧪'];
+    h+='<tr><td>'+
+       '<div class="oi-top"><span>'+o.time.slice(5)+'</span><span class="code">预约码：'+code+'</span><a class="contact" data-act="tip">联系商家</a></div>'+
+       '<div class="oi-store">'+o.store+'　<span class="sub">（付款后显示配送商）</span></div>'+
+       '<div class="goods">'+o.goods+'　下单用户：<b>'+o.user+'</b></div>'+
+       '<div class="goods-imgs">'+imgs.map(x=>'<span class="goods-img">'+x+'</span>').join('')+'</div>'+
+       '</td>'+
+       '<td class="amt">'+o.pay+'</td><td>'+o.off+'</td>'+
+       '<td class="amt">'+o.real+'<div class="pay-detail" data-pd="'+ri+'"><a data-act="payDetail" data-i="'+ri+'">支付明细 ▾</a><div class="pd-box">专品券：¥0.56<br>专家优惠：¥'+o.off+'</div></div></td>'+
+       '<td>'+o.status+'<div style="margin-top:6px"><button class="btn-blue" data-act="orderDetail" data-i="'+ri+'">订单详情</button></div></td>'+
+       '<td><a data-act="tip">查看详情</a></td>'+
+       (viewAll?'<td><div class="op-log">'+ORDER_OPS[o.no].slice(0,3).map(x=>'<div class="op-item"><span class="op-dot"></span><span class="op-t">'+x.t.slice(5)+'</span><span class="op-w">'+x.w+'</span> '+x.a+'</div>').join('')+'</div><a class="op-more" data-act="opLog" data-i="'+ri+'">查看全部 ›</a></td>':'')+'</tr>';
+  });
+  if(!rows.length) h+='<tr><td colspan="'+(viewAll?7:6)+'" style="text-align:center;color:#aaa">当前筛选条件下暂无订单</td></tr>';
+  h+='</tbody></table>';
+  area.innerHTML=h;
+}
+function renderCart(){
+  const area=document.getElementById("cartArea");
+  // 筛选器仅店长或已获“查看全部购物车”权限的店员可见；普通店员按原图无筛选器
+  document.getElementById("cartFilters").style.display=canViewAllCarts()?"":"none";
+  if(state.role==="guest"){
+    document.getElementById("cartMerchantCount").textContent="0";
+    area.innerHTML='<div class="empty"><div style="font-size:40px;margin-bottom:8px">🛒</div>购物车是空的<br><span style="font-size:12px">请先申请加入药店并完成认证</span></div>';
+    return;
+  }
+  const kw=state.cartKwApplied.trim().toLowerCase();
+  let shops=CART.map(s=>{
+    let items=s.items.slice();
+    if((state.role==="member"||state.role==="memberAdmin")&&!state.grants.allCarts) items=items.filter(i=>i.who==="陈艳");
+    if(state.cartApplied.length) items=items.filter(i=>state.cartApplied.includes(i.who));
+    if(kw) items=items.filter(i=>i.name.toLowerCase().includes(kw)||i.spec.toLowerCase().includes(kw)||i.maker.toLowerCase().includes(kw));
+    return {s:s,items:items};
+  }).filter(x=>x.items.length);
+  document.getElementById("cartMerchantCount").textContent=shops.length;
+  if(!shops.length){
+    area.innerHTML='<div class="empty"><div style="font-size:40px;margin-bottom:8px">🛒</div>购物车是空的<br><span style="font-size:12px">没有符合筛选条件的商品</span></div>';
+    return;
+  }
+  let h='<table class="cart"><colgroup><col class="col-chk"><col class="col-goods"><col class="col-price"><col class="col-qty"><col class="col-amt"><col class="col-op"></colgroup><thead><tr>'+
+    '<th><input type="checkbox" checked></th><th>商品信息</th><th>单价(元)</th><th>购买数量</th><th>金额(元)</th><th>操作</th></tr></thead><tbody>';
+  shops.forEach((x,si)=>{
+    const s=x.s;
+    // 店铺行右侧：只显示"谁在何时加购"，不重复展示加购明细入口
+    const addInfo=s.adds.map(a=>'<div><span class="who">'+a.w+'</span> 于 <span class="at">'+a.t+'</span> 将商品加入了购物车</div>').join('');
+    const collapsed=!!state.cartCollapsed[s.id];
+    h+='<tr class="cart-shop" id="shop-'+s.id+'"><td colspan="6"><div class="shop-line"><input type="checkbox" checked>'+
+       '<span class="shop-badge">'+s.badge+'</span><span class="shop-title">'+s.name+'</span><span class="shop-pack">（'+s.pack+'）</span>'+
+       '<span class="cart-addinfo">'+addInfo+'</span></div>'+
+       '<div class="shop-note">'+s.name+' '+s.note+'　<a data-act="tip">去凑单 ›</a>'+(s.ship?'　发货地：'+s.ship:'')+'</div></td></tr>';
+    if(!collapsed) x.items.forEach((it,ii)=>{
+      const amt=(parseFloat(it.price)*it.qty).toFixed(2);
+      const adds=(it.adds||[{w:it.who,t:it.at}]).map(a=>'<div><span class="who">'+a.w+'</span> 于 <span class="at">'+a.t+'</span> 加购</div>').join('');
+      h+='<tr><td><input type="checkbox" checked></td>'+
+         '<td><div class="cg"><div class="cg-img">'+it.img+'</div><div><div class="cg-name">'+it.name+'</div><div class="cg-spec">'+it.spec+'</div><div class="cg-maker">'+it.maker+'</div>'+(it.code?'<div class="cg-code">'+it.code+'</div>':'')+'<div class="cg-date">有效期至：'+it.valid+'　生产日期：'+it.prod+'</div><div class="cg-addinfo">'+adds+'</div></div></div></td>'+
+         '<td><span class="cart-price">¥'+it.price+'</span></td>'+
+         '<td><div class="cart-step"><button data-act="cartQty" data-d="-1" data-s="'+s.id+'" data-i="'+ii+'">−</button><input value="'+it.qty+'" readonly><button data-act="cartQty" data-d="1" data-s="'+s.id+'" data-i="'+ii+'">+</button></div>'+(it.limit?'<div class="cart-limit">'+it.limit+'</div>':'')+'</td>'+
+         '<td><span class="cart-amt">¥'+amt+'</span></td>'+
+         '<td><a class="cart-del" data-act="cartDelOne" data-s="'+s.id+'" data-i="'+ii+'">删除</a></td></tr>';
+    });
+    h+='<tr><td colspan="6"><div class="cart-sum">'+s.countText+'　<a data-act="cartToggle" data-s="'+s.id+'">'+(collapsed?'展开商品 ⌄':'收起商品 ⌃')+'</a></div></td></tr>';
+  });
+  h+='</tbody></table>';
+  let kinds=0,pieces=0,total=0;
+  shops.forEach(x=>x.items.forEach(it=>{kinds++;pieces+=it.qty;total+=parseFloat(it.price)*it.qty;}));
+  h+='<div class="cart-foot"><div class="cart-promo">🎁 凑单优惠　专享券再买887.08元，可减20.00元　<a data-act="tip" style="color:#ff6a00">去凑单 ›</a></div>'+
+     '<label class="chk-all"><input type="checkbox" checked>全选</label><span class="foot-ops"><a data-act="cartDelSel">删除选中商品</a>　<a data-act="cartClear">清理购物车</a></span>'+
+     '<span class="foot-total">已选择 '+kinds+' 种商品　共 '+pieces+' 件　合计：<b>¥'+total.toFixed(2)+'</b></span>'+
+     '<button class="btn-checkout" data-act="checkout">去结算</button></div>';
+  area.innerHTML=h;
+}
+function permChips(role){
+  const groups={};
+  PERMS.forEach((p,i)=>{(groups[p[0]]=groups[p[0]]||[]).push(i);});
+  const on=i=>role==="admin"||PERMS[i][2]!=="否";
+  let h='<div class="perm-title">子账号功能权限</div><div class="perm-sub">共 '+PERMS.length+' 项权限清单；点击权限框可勾选/取消，点击板块「全选」可一键选中该板块全部权限，鼠标悬浮可查看权限说明。</div>';
+  Object.keys(groups).forEach(g=>{
+    const idxs=groups[g];
+    const sel=idxs.filter(on).length;
+    const all=sel===idxs.length, half=sel>0&&!all;
+    h+='<div class="perm-group"><div class="perm-gname">'+g+'</div><div class="perm-chips">';
+    h+='<span class="chip chip-all'+(all?' on':half?' half':'')+'" data-all="'+g+'"><span class="box">'+(all?'✓':half?'−':'')+'</span>全选<span class="tip">一键选中「'+g+'」下的全部一期权限。</span></span>';
+    idxs.forEach(i=>{
+      const p=PERMS[i];
+      h+='<span class="chip'+(on(i)?' on':'')+'" data-perm="'+i+'"><span class="box">'+(on(i)?'✓':'')+'</span>'+p[1]+'<span class="tip"><b>'+p[1]+'</b><br>'+p[5]+'<br>店员默认：'+p[2]+'　店长默认：'+p[3]+'　'+p[4]+'</span></span>';
+    });
+    h+='</div></div>';
+  });
+  return h;
+}
+function syncAllChip(groupEl){
+  const a=groupEl&&groupEl.querySelector("[data-all]");if(!a)return;
+  const chips=[...groupEl.querySelectorAll("[data-perm]")];
+  const sel=chips.filter(x=>x.classList.contains("on")).length;
+  const all=sel===chips.length, half=sel>0&&!all;
+  a.classList.toggle("on",all);a.classList.toggle("half",half);
+  a.querySelector(".box").textContent=all?"✓":half?"−":"";
+}
+/* 前置条件：勾选申请售后(2)/下载发票(3) 自动选中 查看门店所有订单(0) */
+function syncPermPrereq(){
+  const chips=[...document.querySelectorAll("#modal [data-perm]")];
+  if(!chips.length)return;
+  const dep=chips.some(x=>(x.dataset.perm==="2"||x.dataset.perm==="3")&&x.classList.contains("on"));
+  if(!dep)return;
+  const pre=document.querySelector('#modal [data-perm="0"]');
+  if(pre&&!pre.classList.contains("on")){
+    pre.classList.add("on");pre.querySelector(".box").textContent="✓";
+    syncAllChip(pre.closest(".perm-group"));
+  }
+}
+function renderMembers(){
+  const role=state.role;
+  document.getElementById("roleChip").innerHTML = role==="admin"
+    ? '<span class="role-chip admin">角色：店长</span>'
+    : (role==="member"||role==="memberAdmin") ? '<span class="role-chip member">角色：店员</span>'
+    : '<span class="role-chip" style="background:#eee;color:#888">角色：未认证用户</span>';
+  const certBtn=document.getElementById("certBtn");
+  if(role==="guest"){ certBtn.style.display="inline-block"; certBtn.textContent="获取采购权限"; }
+  else { certBtn.style.display=role==="admin"?"none":"inline-block"; certBtn.textContent="店长认证"; }
+  const area=document.getElementById("memberArea");
+  if(role==="guest"){
+    const g='<div class="mb-block"><h3>尚未加入药店</h3>'+
+      '<div class="perm-tip" style="margin-bottom:12px">您尚未加入任何药店。现在无需店长审核或邀请——获得药店的采购权限后，即自动成为该药店的成员并拥有对应权限。</div>'+
+      '<div style="padding:22px;text-align:center;background:#fff;border:1px solid #f0e6de;border-radius:4px">'+
+        '<div style="font-size:36px;line-height:1.4">🏪</div>'+
+        '<div style="color:#555;margin:8px 0 16px">还没有加入任何药店，获取采购权限后即可自动加入</div>'+
+        '<button class="btn-o" data-act="applyJoin">获取采购权限</button></div></div>';
+    area.innerHTML=g;
+    return;
+  }
+  if(state.role==="member"&&!canManageMembers()){
+    area.innerHTML='<div class="mb-block"><h3>成员信息</h3><div style="color:#666;line-height:2">账号昵称：药师20637　姓名：陈艳　手机号：19837220637　状态：生效中</div><div style="color:#999;font-size:13px;margin-top:6px">店员仅可查看自己拥有的功能权限与数据权限，不可邀请、审批或管理其他成员。</div></div>';
+    return;
+  }
+  let h='<div class="mb-block"><h3>门店成员</h3><div class="filters">'+
+    '<span class="filter-item"><span class="lab">账号昵称：</span><span class="combo" data-combo="fNick" style="width:130px"><input type="text" placeholder="请输入/选择" autocomplete="off"><span class="caret">▾</span><div class="combo-pop"></div></span></span>'+
+    '<span class="filter-item"><span class="lab">姓名：</span><span class="combo" data-combo="fName" style="width:110px"><input type="text" placeholder="请输入/选择" autocomplete="off"><span class="caret">▾</span><div class="combo-pop"></div></span></span>'+
+    '<span class="filter-item"><span class="lab">手机号：</span><span class="combo" data-combo="fPhone" style="width:140px"><input type="text" placeholder="请输入/选择" autocomplete="off"><span class="caret">▾</span><div class="combo-pop"></div></span></span>'+
+    '<select id="fStatus"><option>生效中</option><option>已移除</option><option>全部</option></select>'+
+    '<button class="btn-o" data-act="searchMember">搜索</button><button class="btn-g" data-act="resetMember">重置</button></div><div id="memberTable"></div></div>';
+  area.innerHTML=h;
+  drawMemberTable();
+}
+function drawMemberTable(){
+  const box=document.getElementById("memberTable");if(!box)return;
+  const nick=comboVal("fNick"), name=comboVal("fName"), phone=comboVal("fPhone");
+  const st=document.getElementById("fStatus")?.value||"生效中";
+  const list=MEMBERS.filter(m=>(!nick||m.nick.includes(nick))&&(!name||m.name.includes(name))&&(!phone||m.phone.includes(phone))&&(st==="全部"||m.status===st));
+  let h='<table class="grid"><thead><tr><th>账号昵称</th><th>姓名</th><th>手机号</th><th>状态</th><th>创建时间</th><th>操作</th></tr></thead><tbody>';
+  list.forEach((m,i)=>{
+    const pending=state.transfer&&state.transfer.toIndex===i&&state.transfer.status==="pending";
+    const isLeader=state.leaderIdx===i;
+    let ops='<span style="color:#bbb">已移除</span>';
+    if(m.status==="生效中"){
+      if(state.role==="memberAdmin") ops='<a data-act="perm" data-i="'+i+'">修改权限</a>';
+      else if(pending) ops='<span style="color:#ff6a00">正在转移店长</span>　<a data-act="transferCancel">撤回</a>';
+      else if(isLeader) ops='<a data-act="perm" data-i="'+i+'">修改权限</a>　<span style="color:#bbb">现任店长</span>';
+      else ops='<a data-act="perm" data-i="'+i+'">修改权限</a>　<a data-act="transfer" data-i="'+i+'">转移店长身份</a>';
+    }
+    const mark=isLeader?' <span style="font-size:12px;color:#ff6a00">（现任店长）</span>':'';
+    h+='<tr><td>'+m.nick+'</td><td>'+m.name+mark+'</td><td>'+m.phone+'</td><td>'+m.status+'</td><td>'+m.time+'</td><td>'+ops+'</td></tr>';
+  });
+  if(!list.length) h+='<tr><td colspan="6" style="text-align:center;color:#aaa">暂无成员</td></tr>';
+  box.innerHTML=h+'</tbody></table>';
+}
+function renderMyPerms(){
+  const box=document.getElementById("myPermBlock");
+  if(state.role==="guest"){
+    box.innerHTML='<h3>我的功能权限与数据权限</h3><div class="perm-tip">您尚未加入任何药店，暂无功能权限与数据权限。获得药店采购权限后即自动成为成员，并按权限清单配置相应权限。</div>';
+    return;
+  }
+  const isAdmin=state.role==="admin";
+  if(!canManageMembers()){
+    // 普通店员仅展示本人已拥有的权限；不展示店长默认列与“修改用户权限”；不提供申请按钮
+    const owned=PERMS.filter(p=>p[2]!=="否");
+    const shortName={'查看门店所有订单':'查看订单','查看门店全部用户购物车':'查看购物车'};
+    const scope=s=>s.replace(/仅本人订单/g,'仅个人订单').replace(/仅本人购物车/g,'仅个人购物车');
+    let m='<h3>我的功能权限与数据权限</h3>'+
+      '<table class="grid"><thead><tr><th>板块</th><th>权限名称</th><th>我的权限范围</th><th>可申请权限</th></tr></thead><tbody>';
+    owned.forEach(p=>{
+      const apply='可以向店长申请该权限，通过申请后'+p[5].replace(/^勾选后，该用户/,'');
+      let got='';
+      if(p[1]==='查看门店所有订单'&&state.grants.allOrders) got='<span style="color:#2a9d4b">（已获得）</span>';
+      else if(p[1]==='查看门店全部用户购物车'&&state.grants.allCarts) got='<span style="color:#2a9d4b">（已获得）</span>';
+      m+='<tr><td>'+p[0]+'</td><td>'+(shortName[p[1]]||p[1])+'</td><td>'+scope(p[2])+'</td><td>'+apply+got+'</td></tr>';
+    });
+    m+='</tbody></table>';
+    box.innerHTML=m;
+    return;
+  }
+  let h='<h3>'+(state.role==="memberAdmin"?'我的功能权限与数据权限':'成员管理与权限清单')+'</h3>'+
+    '<table class="grid"><thead><tr><th>板块</th><th>权限名称</th><th>具体描述</th><th>店员默认</th><th>店长默认</th></tr></thead><tbody>';
+  PERMS.forEach(p=>{h+='<tr><td>'+p[0]+'</td><td>'+p[1]+'</td><td>'+p[5]+'</td><td>'+p[2]+'</td><td>'+p[3]+'</td></tr>';});
+  h+='</tbody></table>';
+  box.innerHTML=h;
+}
+function render(){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("show"));
+  document.getElementById("page-"+state.page).classList.add("show");
+  document.querySelectorAll("#pageSeg button").forEach(b=>b.classList.toggle("on",b.dataset.page===state.page));
+  document.querySelectorAll("#roleSeg button").forEach(b=>b.classList.toggle("on",b.dataset.role===state.role));
+  const cartKw=document.getElementById("cartKw");if(cartKw)cartKw.value=state.cartKwApplied;
+  document.getElementById("demoNote").innerHTML = state.role==="admin"
+    ? "店长视图：我的药师帮内直接展示成员管理（成员列表/修改权限），我的订单默认展示全店成员订单。"
+    : state.role==="member"
+    ? "店员视图：成员通过采购权限自动加入，仅展示自己的权限，我的订单仅展示本人订单。"
+    : state.role==="memberAdmin"
+    ? "店员（有修改用户权限）：角色为店员，可见成员管理（仅修改权限，无转移店长身份、无禁用），权限清单含“修改用户权限”；订单仅展示本人订单。"
+    : "未认证用户视图：尚未加入药店，获取采购权限后即自动成为成员；暂无权限与订单。";
+  const hasPcMsg=(state.transfer&&state.transfer.status==="pending")||(state.leadRequest&&state.leadRequest.status==="pending");
+  const pcDot=document.getElementById("pcMsgDot");if(pcDot)pcDot.style.display=hasPcMsg?"inline":"none";
+  document.getElementById("searchInput").value = state.page==="orders" ? "1211头孢克肟颗粒 测试" : "999 感冒灵颗粒";
+  document.getElementById("hotwords").innerHTML = state.page==="orders"
+    ? "<span>1211头孢克肟颗粒 测试</span><span>诊所常备</span><span>云闪付专享</span><span>买满即送</span><span>套餐组合</span><span>乐药网</span><span>阿莫西林胶囊</span>"
+    : "<span>测试</span><span>诊所常备</span><span>云闪付专享</span><span>买满即送</span><span>套餐组合</span><span>乐药网</span><span>阿莫西林胶囊</span><span>葡萄糖酸钙锌片</span>";
+  renderSidebar();renderOrders();renderCart();renderMembers();renderMyPerms();comboInit();
+}
+
+(function(){
+  const fab=document.getElementById('demoFab'),panel=document.getElementById('demoPanel');
+  if(!fab||!panel)return;
+  let dragging=false,moved=false,sx=0,sy=0,ox=0,oy=0;
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  function place(){
+    const r=fab.getBoundingClientRect(),w=panel.offsetWidth||280,h=panel.offsetHeight||300;
+    let left=clamp(r.left,8,window.innerWidth-w-8);
+    let top=r.top-h-10;
+    if(top<8)top=r.bottom+10;
+    top=clamp(top,8,window.innerHeight-h-8);
+    panel.style.left=left+'px';panel.style.top=top+'px';
+    panel.style.right='auto';panel.style.bottom='auto';
+  }
+  function start(x,y){
+    dragging=true;moved=false;sx=x;sy=y;
+    const r=fab.getBoundingClientRect();ox=r.left;oy=r.top;
+    fab.style.left=r.left+'px';fab.style.top=r.top+'px';
+    fab.style.right='auto';fab.style.bottom='auto';
+    fab.style.cursor='grabbing';
+  }
+  function move(x,y){
+    if(!dragging)return;
+    const dx=x-sx,dy=y-sy,r=fab.getBoundingClientRect();
+    if(Math.abs(dx)>3||Math.abs(dy)>3)moved=true;
+    fab.style.left=clamp(ox+dx,4,window.innerWidth-r.width-4)+'px';
+    fab.style.top=clamp(oy+dy,4,window.innerHeight-r.height-4)+'px';
+    if(panel.classList.contains('open'))place();
+  }
+  function end(){if(!dragging)return;dragging=false;fab.style.cursor='grab';}
+  fab.addEventListener('mousedown',e=>{start(e.clientX,e.clientY);});
+  window.addEventListener('mousemove',e=>move(e.clientX,e.clientY));
+  window.addEventListener('mouseup',end);
+  fab.addEventListener('touchstart',e=>{const t=e.touches[0];start(t.clientX,t.clientY);},{passive:true});
+  window.addEventListener('touchmove',e=>{if(!dragging)return;const t=e.touches[0];move(t.clientX,t.clientY);e.preventDefault();},{passive:false});
+  window.addEventListener('touchend',end);
+  fab.addEventListener('click',()=>{
+    if(moved){moved=false;return;}
+    panel.classList.toggle('open');
+    if(panel.classList.contains('open'))place();
+  });
+  window.addEventListener('resize',()=>{if(panel.classList.contains('open'))place();});
+})();
+document.getElementById("pageSeg").onclick=e=>{const b=e.target.closest("button[data-page]");if(!b)return;state.page=b.dataset.page;render();};
+document.getElementById("leaderSeg").onclick=e=>{const b=e.target.closest("button[data-leader]");if(!b)return;state.shopHasLeader=b.dataset.leader==="1";document.querySelectorAll("#leaderSeg button").forEach(x=>x.classList.toggle("on",x===b));render();};
+document.getElementById("roleSeg").onclick=e=>{const b=e.target.closest("button[data-role]");if(!b)return;state.role=b.dataset.role;state.grants={};state.buyers=[];state.buyerDraft=[];state.payerDraft=[];state.payerApplied=[];state.cancelDraft=[];state.cancelApplied=[];state.cartDraft=[];state.cartApplied=[];state.cartKwApplied="";state.cartCollapsed={};syncMComboUI();render();};
+document.getElementById("orderTabs").onclick=e=>{const a=e.target.closest("a[data-status]");if(!a)return;state.orderStatus=a.dataset.status;document.querySelectorAll("#orderTabs a").forEach(x=>x.classList.toggle("cur",x===a));renderOrders();};
+document.getElementById("mask").onclick=e=>{if(e.target.id==="mask")closeModal();};
+function openPcInbox(){
+  const t=state.transfer,r=state.leadRequest;
+  let body='<h3>客服消息</h3>',any=false;
+  if(t){
+    any=true;
+    if(t.status==="pending") body+='<div style="border:1px solid #eee;border-radius:6px;padding:14px;line-height:2;color:#555;margin-bottom:10px">'+
+      '<div style="font-weight:700;color:#333">店长转移邀请</div>'+
+      '<div>来自：<b>'+t.from+'</b>　门店：'+t.shop+'</div>'+
+      '<div>目标成员：<b style="color:#ff6a00">'+t.toName+'</b>　发送时间：'+t.at+'</div>'+
+      '<div>对方邀请您成为该门店店长，请在完成实名认证后确认是否接受。</div>'+
+      '<div class="mfoot" style="margin-top:10px"><button class="btn-g" data-act="transferReject">拒绝</button><button class="btn-o" data-act="transferAccept">接受</button></div></div>';
+    else body+='<div style="border:1px solid #eee;border-radius:6px;padding:14px;line-height:2;color:#555;margin-bottom:10px">'+
+      '<div style="font-weight:700;color:#333">店长转移邀请（'+(t.status==="accepted"?"已接受":"已拒绝")+'）</div>'+
+      '<div>来自：'+t.from+'　门店：'+t.shop+'　目标成员：'+t.toName+'</div>'+
+      '<div>'+(t.status==="accepted"?'已接受，'+t.toName+'已成为现任店长。':'已拒绝，转移流程结束，原店长继续有效。')+'</div></div>';
+  }
+  if(r){
+    any=true;
+    if(r.status==="pending") body+='<div style="border:1px solid #eee;border-radius:6px;padding:14px;line-height:2;color:#555">'+
+      '<div style="font-weight:700;color:#333">店长身份申请</div>'+
+      '<div><b style="color:#ff6a00">'+r.applicant+'向您申请店长身份</b></div>'+
+      '<div>门店：'+r.shop+'　申请时间：'+r.at+'</div>'+
+      '<div>原店长继续有效，直至您同意并交接完成。</div>'+
+      '<div class="mfoot" style="margin-top:10px"><button class="btn-g" data-act="leadReqCancel">取消</button><button class="btn-o" data-act="leadReqAgree">同意</button></div></div>';
+    else body+='<div style="border:1px solid #eee;border-radius:6px;padding:14px;line-height:2;color:#555">'+
+      '<div style="font-weight:700;color:#333">店长身份申请（'+(r.status==="agreed"?"已同意":"已取消")+'）</div>'+
+      '<div>'+r.applicant+'向您申请店长身份　门店：'+r.shop+'</div>'+
+      '<div>'+(r.status==="agreed"?'已同意，'+r.applicant+'成为现任店长。':'已取消申请，原店长继续有效。')+'</div></div>';
+  }
+  if(!any) body+='<div style="line-height:2;color:#999;padding:10px 0">暂无新消息</div>';
+  openModal(body+'<div class="mfoot"><button class="btn-g" onclick="closeModal()">关闭</button></div>');
+}
+document.addEventListener("click",e=>{
+  const go=e.target.closest("[data-page-go]");
+  if(go){state.page=go.dataset.pageGo;render();return;}
+  const el=e.target.closest("[data-act]");if(!el)return;
+  const act=el.dataset.act;
+  if(act==='applyPerm'){
+    const k=el.dataset.k;state.grants[k]=true;
+    toast(k==='allOrders'?'已通过申请：可查看全店订单':'已通过申请：可查看全店购物车');
+    render();return;
+  }
+  if(act==="tip"){toast("Demo 交互占位");return;}
+  if(act==="switchStore"){
+    openModal('<h3>切换门店</h3><div class="form-row"><label>当前门店</label><span>测试演示专用</span></div><div class="form-row"><label>选择门店</label><select><option>测试演示专用</option><option>广州分店</option></select></div><div class="mfoot"><button class="btn-g" onclick="closeModal()">取消</button><button class="btn-o" onclick="closeModal();toast(\'已切换门店（Demo）\')">确定</button></div>');return;
+  }
+  if(act==="cert"){
+    if(state.role==="guest"){ openApplyModal(); return; }
+    const has=state.shopHasLeader;
+    const body=has
+      ? '<div style="line-height:2;color:#555">当前门店「测试演示专用」已有店长：<b style="color:#ff6a00">'+curLeaderName()+'</b>。一个门店仅能设置一名店长，您可联系现任店长'+curLeaderName()+'转移店长身份；转移完成前原店长继续有效。</div>'
+      : '<div style="line-height:2;color:#555">当前门店暂无店长。完成个人实名认证与药店认证后，申请者将<b style="color:#ff6a00">自动成为本店店长</b>，并直接获得店长默认权限。</div>';
+    const foot=has
+      ? '<button class="btn-o" data-act="sendLeadRequest">联系店长转移</button>'
+      : '<button class="btn-o" onclick="closeModal();state.shopHasLeader=true;state.role=\'admin\';syncMComboUI();render();toast(\'认证通过，您已成为本店店长（Demo）\')">提交认证</button>';
+    openModal('<h3>店长认证</h3>'+body+
+      '<div class="perm-sub" style="margin-top:10px">（Demo 演示开关：当前门店<b>'+(has?'已有':'暂无')+'</b>店长，可在左下角「切换 Demo → 门店店长状态」切换查看两种交互）</div>'+
+      '<div class="mfoot"><button class="btn-g" onclick="closeModal()">取消</button>'+foot+'</div>');return;
+  }
+  if(act==="applyJoin"){ openApplyModal(); return; }
+  if(act==="submitApply"){
+    const store=document.getElementById("applyStore").value;
+    const name=document.getElementById("applyName").value.trim()||"新用户";
+    const phone=document.getElementById("applyPhone").value.trim()||"13800000000";
+    const today=new Date().toISOString().slice(0,10);
+    MEMBERS.unshift({nick:"药师"+Math.floor(10000+Math.random()*89999),name:name,phone:phone,status:"生效中",time:today});
+    state.role="member";state.guestApply=null;
+    document.querySelectorAll("#roleSeg button").forEach(b=>b.classList.toggle("on",b.dataset.role==="member"));
+    closeModal();render();toast("已获得采购权限，自动加入「"+store+"」成为成员（Demo）");return;
+  }
+  if(act==="approveJoin"){
+    const idx=+el.dataset.i;
+    if(state.guestApply&&AUDITS[idx]===state.guestApply){
+      state.guestApply=Object.assign({},state.guestApply,{status:"已通过",by:"店长",at:"2026-12-10 10:05",note:"店长审核通过，已配置为店员并授予一期考虑权限"});
+      AUDITS[idx]=state.guestApply;
+    } else {
+      AUDITS[idx]=Object.assign({},AUDITS[idx],{status:"已通过",by:"店长",at:"2026-12-10 10:05",note:"店长审核通过，已配置为店员"});
+    }
+    closeModal();render();toast("已通过审核（Demo）");return;
+  }
+  if(act==="invite"){
+    let h='<div class="form-row"><label>对方手机号</label><input type="text" placeholder="输入手机号"></div><div class="form-row"><label>使用人姓名</label><input type="text" placeholder="输入姓名"></div>'+permChips("member")+
+      '<div class="mfoot"><button class="btn-g" onclick="closeModal()">取消</button><button class="btn-o" onclick="closeModal();toast(\'邀请已发送，待成员同意（Demo）\')">发送邀请</button></div>';
+    openModal(h,true);return;
+  }
+  if(act==="perm"){
+    const m=MEMBERS[+el.dataset.i];
+    let h='<div class="perm-sub" style="margin-bottom:10px">修改权限 - '+m.name+'（'+m.phone+'）　仅可配置权限清单中的权限项，不展示其他权限。</div>'+permChips("member")+
+      '<div class="mfoot"><button class="btn-g" onclick="closeModal()">取消</button><button class="btn-o" onclick="closeModal();toast(\'权限已保存（Demo）\')">保存</button></div>';
+    openModal(h,true);return;
+  }
+  if(act==="searchOrders"){state.buyers=state.buyerDraft.slice();state.payerApplied=state.payerDraft.slice();state.cancelApplied=state.cancelDraft.slice();renderOrders();toast("已按筛选条件查询（Demo）");return;}
+  if(act==="searchCart"){
+    state.cartApplied=state.cartDraft.slice();
+    const k=document.getElementById("cartKw");state.cartKwApplied=k?k.value.trim():"";
+    renderCart();toast("已按加购用户筛选购物车（Demo）");return;
+  }
+  if(act==="resetCart"){
+    const k=document.getElementById("cartKw");if(k)k.value="";
+    state.cartKwApplied="";state.cartDraft=[];state.cartApplied=[];
+    document.querySelectorAll(".mcombo.open").forEach(x=>x.classList.remove("open"));
+    const ms=document.querySelector('.mcombo[data-mcombo="cartbuyer"] .msearch');if(ms)ms.value="";
+    syncMComboUI();renderCart();toast("购物车筛选条件已重置");return;
+  }
+  if(act==="cartToggle"){
+    const s=el.dataset.s;state.cartCollapsed[s]=!state.cartCollapsed[s];renderCart();return;
+  }
+  if(act==="merchantJump"){
+    let hh='<h3>跳转到指定商家</h3><div class="perm-sub">共 '+CART.length+' 个商家，点击跳转到购物车中对应商家的商品。</div>'+
+      '<table class="grid"><thead><tr><th>商家</th><th>商品数</th><th>小计</th><th>操作</th></tr></thead><tbody>';
+    CART.forEach(s=>{const sub=s.items.reduce((a,i)=>a+parseFloat(i.price)*i.qty,0);hh+='<tr><td>'+s.name+'</td><td>'+s.items.length+'</td><td>¥'+sub.toFixed(2)+'</td><td><a data-act="doJump" data-s="'+s.id+'" style="color:#3377bb;cursor:pointer">跳转 ›</a></td></tr>';});
+    hh+='</tbody></table><div class="mfoot"><button class="btn-g" onclick="closeModal()">关闭</button></div>';
+    openModal(hh,true);return;
+  }
+  if(act==="doJump"){
+    closeModal();const shop=document.getElementById("shop-"+el.dataset.s);
+    if(shop){shop.scrollIntoView({behavior:"smooth",block:"start"});shop.style.outline="2px solid #ff6a00";setTimeout(()=>shop.style.outline="",1600);}
+    return;
+  }
+  if(act==="cartQty"){
+    const s=CART.find(x=>x.id===el.dataset.s);if(!s)return;
+    const it=s.items[+el.dataset.i];if(!it)return;
+    it.qty=Math.max(1,Math.min(99,it.qty+(+el.dataset.d)));renderCart();return;
+  }
+  if(act==="cartDelOne"){
+    const s=CART.find(x=>x.id===el.dataset.s);if(!s)return;
+    const name=s.items[+el.dataset.i].name;
+    s.items.splice(+el.dataset.i,1);renderCart();toast('已从购物车删除「'+name+'」（Demo）');return;
+  }
+  if(act==="cartDelSel"){
+    const n=CART.reduce((a,s)=>a+s.items.length,0);
+    if(!n){toast('请先勾选要删除的商品');return;}
+    CART.forEach(s=>s.items=[]);renderCart();toast('已删除选中的 '+n+' 种商品（Demo）');return;
+  }
+  if(act==="cartClear"){
+    CART.forEach(s=>s.items=[]);renderCart();toast('已清理购物车（Demo）');return;
+  }
+  if(act==="checkout"){
+    const who=[...new Set(CART.flatMap(s=>s.items.map(i=>i.who)))];
+    openModal('<h3>去结算</h3><div class="perm-sub">可选择以门店成员身份结算购物车（店长可代其他成员结算）。</div>'+
+      '<div class="form-row"><label>结算成员</label><select id="checkoutWho">'+who.map(w=>'<option>'+w+'</option>').join('')+'</select></div>'+
+      '<div class="mfoot"><button class="btn-g" onclick="closeModal()">取消</button><button class="btn-o" onclick="closeModal();toast(\'已提交结算（结算成员：\'+document.getElementById(\'checkoutWho\').value+\'）（Demo）\')">提交订单</button></div>');return;
+  }
+  if(act==="payDetail"){const pd=el.closest(".pay-detail");if(pd)pd.classList.toggle("open");return;}
+  if(act==="opLog"||act==="orderDetail"){
+    const kw=comboVal("kw").toLowerCase(),store=comboVal("store");
+    const rows=ORDERS.filter(o=>{
+      if(state.role==="guest")return false;
+      if((state.role==="member"||state.role==="memberAdmin")&&o.user!=="陈艳")return false;
+      if(state.orderStatus!=="全部订单"&&o.status!==state.orderStatus)return false;
+      if(state.buyers.length&&!state.buyers.includes(o.user))return false;
+      if(kw&&!(o.no.toLowerCase().includes(kw)||o.goods.toLowerCase().includes(kw)))return false;
+      if(store&&!o.store.includes(store))return false;
+      return true;
+    });
+    const o=rows[+el.dataset.i];if(!o)return;
+    if(act==="orderDetail"){
+      let dh='<h3>订单详情 - '+o.no+'</h3><div style="line-height:2;color:#555">'+
+        '<div><b>订单编号：</b>'+o.no+'　<b>预约码：</b>'+(o.code||'574070514677545')+'</div>'+
+        '<div><b>下单用户：</b>'+o.user+'　<b>下单药店：</b>'+o.store+'</div>'+
+        '<div><b>下单时间：</b>'+o.time+'　<b>订单状态：</b>'+o.status+'</div>'+
+        '<div><b>商品：</b>'+o.goods+'</div>'+
+        '<div><b>应付金额：</b>¥'+o.pay+'　<b>优惠金额：</b>¥'+o.off+'　<b>实付金额：</b>¥'+o.real+'</div>'+
+        '<div><b>支付明细：</b>专品券 ¥0.56、专家优惠 ¥'+o.off+'、运费 ¥10.00</div></div>'+
+        '<div class="mfoot"><button class="btn-g" onclick="closeModal()">关闭</button></div>';
+      openModal(dh,true);return;
+    }
+    let h='<h3>操作记录 - '+o.no+'</h3><div class="perm-sub">展示提交订单、支付、取消、发货、确认收货、售后申请、退款结果等关键业务事件。能查看该订单的用户均可查看完整操作记录，记录显示实际操作人、时间与结果，不因操作人隐藏；浏览订单、下载发票等普通查看行为不进入操作记录。</div>'+
+      '<table class="grid"><thead><tr><th>操作时间</th><th>操作人</th><th>操作类型</th><th>结果说明</th></tr></thead><tbody>';
+    o.ops.forEach(x=>{h+='<tr><td>'+x.t+'</td><td><span style="color:#2f7de1">'+x.w+'</span></td><td>'+x.a+'</td><td>'+x.n+'</td></tr>';});
+    h+='</tbody></table><div class="mfoot"><button class="btn-g" onclick="closeModal()">关闭</button></div>';
+    openModal(h,true);return;
+  }
+  if(act==="audit"){
+    const isAdmin=state.role==="admin";
+    let list=AUDITS.map((a,i)=>({a:a,i:i}));
+    if(state.role==="member"||state.role==="memberAdmin") list=list.filter(x=>x.a.who==="陈艳");
+    if(state.role==="guest") list=state.guestApply?list.filter(x=>x.a===state.guestApply):[];
+    const title=isAdmin?"审核记录（全店申请与审批）":(state.role==="member"||state.role==="memberAdmin")?"我的申请与审核记录":"我的加入申请";
+    let h='<h3>'+title+'</h3><div class="perm-sub">点击记录可查看申请与审核详情；审批结果实时影响成员权限。</div>'+
+      '<table class="grid"><thead><tr><th>记录类型</th><th>申请人</th><th>手机号</th><th>申请时间</th><th>状态</th><th>审批人/时间</th><th>审核说明</th><th>操作</th></tr></thead><tbody>';
+    list.forEach(({a,i})=>{h+='<tr><td>'+a.type+'</td><td>'+a.who+'</td><td>'+a.phone+'</td><td>'+a.time+'</td><td>'+
+      '<span style="color:'+(a.status==="待审批"?"#ff6a00":a.status==="已通过"?"#2f9e5f":"#999")+'">'+a.status+'</span></td><td>'+a.by+'<br>'+a.at+'</td><td>'+a.note+'</td>'+
+      '<td><a data-act="auditDetail" data-i="'+i+'">查看详情</a>'+(isAdmin&&a.status==="待审批"?'　<a data-act="approveJoin" data-i="'+i+'">通过</a>':'')+'</td></tr>';});
+    if(!list.length) h+='<tr><td colspan="8" style="text-align:center;color:#aaa">暂无申请记录</td></tr>';
+    h+='</tbody></table><div class="mfoot"><button class="btn-g" onclick="closeModal()">关闭</button></div>';
+    openModal(h,true);return;
+  }
+  if(act==="auditDetail"){
+    const a=AUDITS[+el.dataset.i];
+    if(!a) return;
+    openModal('<h3>审核详情 - '+a.type+'</h3><div style="line-height:2.2;color:#555">'+
+      '<div><b>申请人：</b>'+a.who+'（'+a.phone+'）</div><div><b>申请类型：</b>'+a.type+'</div>'+
+      '<div><b>申请时间：</b>'+a.time+'</div><div><b>当前状态：</b>'+a.status+'</div>'+
+      '<div><b>审批人：</b>'+a.by+'　<b>审批时间：</b>'+a.at+'</div><div><b>审核说明：</b>'+a.note+'</div>'+
+      '<div><b>权限范围：</b>仅需求文档「一期考虑」权限，审批通过后按店长确认的功能与数据权限生效</div>'+
+      '</div><div class="mfoot"><button class="btn-g" onclick="closeModal()">关闭</button></div>');return;
+  }
+  if(act==="pcInbox"){openPcInbox();return;}
+  if(act==="sendLeadRequest"){
+    if(state.leadRequest&&state.leadRequest.status==="pending"){closeModal();toast("申请已发送，请等待店长确认（Demo）");return;}
+    state.leadRequest={applicant:applicantName(),to:curLeaderName(),shop:"测试演示专用",status:"pending",at:new Date().toLocaleString('zh-CN',{hour12:false})};
+    closeModal();render();toast("已向店长发送店长身份申请（Demo）");return;
+  }
+  if(act==="leadReqAgree"){
+    const r=state.leadRequest;if(!r)return;
+    r.status="agreed";
+    const idx=MEMBERS.findIndex(m=>m.name===r.applicant);if(idx>=0)state.leaderIdx=idx;
+    state.shopHasLeader=true;state.role="admin";syncMComboUI();
+    closeModal();render();toast(r.applicant+"已同意成为现任店长（Demo）");return;
+  }
+  if(act==="leadReqCancel"){
+    const r=state.leadRequest;if(!r)return;
+    r.status="cancelled";closeModal();render();toast("已取消店长身份申请，原店长继续有效（Demo）");return;
+  }
+  if(act==="transferAccept"){
+    const t=state.transfer;if(!t)return;
+    t.status="accepted";state.leaderIdx=t.toIndex;state.shopHasLeader=true;state.role="admin";syncMComboUI();
+    closeModal();render();toast(t.toName+"已接受，自动成为现任店长（Demo）");return;
+  }
+  if(act==="transferReject"){
+    const t=state.transfer;if(!t)return;
+    t.status="rejected";closeModal();render();toast(t.toName+"已拒绝，原店长继续有效（Demo）");return;
+  }
+  if(act==="transferCancel"){
+    state.transfer=null;render();toast("已撤回店长转移邀请（Demo）");return;
+  }
+  if(act==="transfer"){
+    const i=+el.dataset.i,m=MEMBERS[i];
+    openModal('<h3>转移店长身份</h3><div style="line-height:2;color:#555">目标成员：'+m.name+'（'+m.phone+'）<br>发送后该成员将在「客服消息」收到邀请，需其确认接受后身份才会变更；在确认完成前原店长继续有效。您可随时撤回。</div><div class="mfoot"><button class="btn-g" onclick="closeModal()">取消</button><button class="btn-o" onclick="closeModal();state.transfer={toIndex:'+i+',toName:\''+m.name+'\',from:curLeaderName(),shop:\'测试演示专用\',status:\'pending\',at:new Date().toLocaleString(\'zh-CN\',{hour12:false})};render();toast(\'转移邀请已发送，请在客服消息中确认（Demo）\')">发送转移</button></div>');return;
+  }
+  if(act==="disable"){
+    const m=MEMBERS[+el.dataset.i];
+    openModal('<h3>禁用成员</h3><div style="line-height:2;color:#555">确认禁用成员「'+m.name+'」？禁用后该成员立即失去本店相关数据权限，历史订单不迁移。</div><div class="mfoot"><button class="btn-g" onclick="closeModal()">取消</button><button class="btn-o" onclick="closeModal();toast(\'已禁用（Demo）\')">确认禁用</button></div>');return;
+  }
+  if(act==="searchMember"){drawMemberTable();return;}
+  if(act==="resetMember"){
+    ["fNick","fName","fPhone"].forEach(id=>{const x=document.querySelector('.combo[data-combo="'+id+'"] input');if(x)x.value="";});
+    const s=document.getElementById("fStatus");if(s)s.value="生效中";drawMemberTable();return;
+  }
+  if(act==="resetOrders"){
+    // 文本/组合筛选框
+    ["kw","store"].forEach(id=>{const x=document.querySelector('.combo[data-combo="'+id+'"] input');if(x)x.value="";});
+    ["oType","oScope","oTime","oMore"].forEach(id=>{const x=document.getElementById(id);if(x)x.value="";});
+    ["oFrom","oTo"].forEach(id=>{const x=document.getElementById(id);if(x)x.value="";});
+    // 三类用户筛选
+    state.buyerDraft=[];state.buyers=[];state.payerDraft=[];state.payerApplied=[];state.cancelDraft=[];state.cancelApplied=[];
+    document.querySelectorAll(".mcombo.open").forEach(x=>x.classList.remove("open"));
+    document.querySelectorAll(".mcombo").forEach(c=>{const ms=c.querySelector(".msearch");if(ms)ms.value="";});
+    syncMComboUI();
+    // 订单状态回到全部
+    state.orderStatus="全部订单";
+    document.querySelectorAll("#orderTabs a").forEach(x=>x.classList.toggle("cur",x.dataset.status==="全部订单"));
+    renderOrders();toast("筛选条件已重置");return;
+  }
+});
+document.addEventListener("click",e=>{
+  const c=e.target.closest("[data-perm]");
+  if(c){const on=!c.classList.contains("on");c.classList.toggle("on",on);c.querySelector(".box").textContent=on?"✓":"";syncAllChip(c.closest(".perm-group"));syncPermPrereq();return;}
+  const a=e.target.closest("[data-all]");
+  if(a){const g=a.closest(".perm-group"),chips=[...g.querySelectorAll("[data-perm]")];const on=!chips.every(x=>x.classList.contains("on"));chips.forEach(x=>{x.classList.toggle("on",on);x.querySelector(".box").textContent=on?"✓":"";});syncAllChip(g);syncPermPrereq();return;}
+  if(!e.target.closest(".mcombo")) document.querySelectorAll(".mcombo.open").forEach(x=>x.classList.remove("open"));
+  const mo=e.target.closest(".mopt[data-mopt]");
+  if(mo){const c=mo.closest(".mcombo"),kind=c.dataset.mcombo,v=mo.dataset.mopt,d=mDraft(kind);
+    setMDraft(kind,d.includes(v)?d.filter(x=>x!==v):d.concat(v));syncMComboUI();showMCombo(c);return;}
+  const mc=e.target.closest('[data-act="mclear"]');
+  if(mc){const c=mc.closest(".mcombo");setMDraft(c.dataset.mcombo,[]);syncMComboUI();showMCombo(c);return;}
+  const opt=e.target.closest(".combo-opt[data-val]");
+  if(opt){const c=opt.closest(".combo");c.querySelector("input").value=opt.dataset.val;c.classList.remove("open");return;}
+});
+
+mcomboInit();syncMComboUI();
+render();
+</script>
+</body>
+</html>
