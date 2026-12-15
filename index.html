@@ -584,7 +584,7 @@ function renderOrders(){
        '<td class="amt">'+o.real+'<div class="pay-detail" data-pd="'+ri+'"><a data-act="payDetail" data-i="'+ri+'">支付明细 ▾</a><div class="pd-box">专品券：¥0.56<br>专家优惠：¥'+o.off+'</div></div></td>'+
        '<td>'+o.status+'<div style="margin-top:6px"><button class="btn-blue" data-act="orderDetail" data-order="'+o.no+'">订单详情</button></div></td>'+
        '<td><a data-act="tip">查看详情</a></td>'+
-       '<td><div class="op-log">'+ORDER_OPS[o.no].slice(0,3).map(x=>'<div class="op-item"><span class="op-dot"></span><span class="op-t">'+x.t.slice(5)+'</span><span class="op-w">'+x.w+'</span> '+x.a+'</div>').join('')+'</div><a class="op-more" data-act="opLog" data-order="'+o.no+'">查看全部 ›</a></td></tr>';
+       '<td><div class="op-log">'+ORDER_OPS[o.no].slice(-4).reverse().map(x=>'<div class="op-item"><span class="op-dot"></span><span class="op-t">'+x.t.slice(5)+'</span><span class="op-w">'+x.w+'</span> '+x.a+'</div>').join('')+'</div><a class="op-more" data-act="opLog" data-order="'+o.no+'">查看全部 ›</a></td></tr>';
   });
   if(!rows.length) h+='<tr><td colspan="'+7+'" style="text-align:center;color:#aaa">当前筛选条件下暂无订单</td></tr>';
   h+='</tbody></table>';
