@@ -1479,7 +1479,11 @@ document.addEventListener('click',e=>{
   if(b){state.cartPending='staff';const w=b.dataset.buyer;state.cartDraft=state.cartDraft.includes(w)?state.cartDraft.filter(x=>x!==w):state.cartDraft.concat(w);byId('buyerQuery').value='';renderFilter();renderSheet();return;}
   const el=e.target.closest('[data-act]');if(!el)return;
   const act=el.dataset.act;
-  if(!canViewAllCarts()&&['filter','source','toggleAdv','applyFilter'].includes(act))return;
+  if(!canViewAllCarts()){
+    if(act==='filter'&&state.role!=='member')return;
+    if(act==='applyFilter'&&state.role==='member'){byId('closeSheetBtn').click();return;}
+    if(['source','toggleAdv','applyFilter'].includes(act))return;
+  }
   if(!canViewAllOrders()&&['openOrderFilter','ugPick','ugMore'].includes(act))return;
   if(act==='applyPerm'){
     const k=el.dataset.k;state.grants[k]=true;
