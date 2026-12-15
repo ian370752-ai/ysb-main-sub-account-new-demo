@@ -408,6 +408,52 @@ body:has(.bsheet.open) #demoFab{visibility:hidden}
   .statusbar span:first-child{visibility:hidden}
   .phone{height:100dvh}
 }
+.origin{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:500;margin:12px 0 5px}
+.origin .linkbtn{margin-left:auto;color:#555;font-size:12px}
+.item{padding-left:0;gap:9px}
+.item .chk{margin-top:19px}
+.pmaker,.pdate,.detailCard .subtle{white-space:normal;overflow:visible;color:#666;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.pname,.order-body .pname{font-size:15px;line-height:1.4;font-weight:500}
+.single,.order-tot,.deliver{font-size:13px;color:#444}
+.pbottom,.event,.order-btns{flex-wrap:wrap;row-gap:6px}
+.stepper button:last-child{background:#ff6a00;color:white}
+.sum-line b,.price{font-size:19px}
+.checkout:disabled{background:#aaa}
+#advBox .bsearch{margin:8px 0}
+#pickedNames{font-size:12px;color:#8050bd}
+#fopts{display:flex;flex-wrap:wrap;gap:6px}
+.fopt{gap:4px;padding:6px;border:0;background:#f6f7fa;border-radius:6px}
+.fopt.on{color:#7542b8;background:#f3edff}
+.fopt.on .box{background:#7542b8;border-color:#7542b8}
+#bsheet{max-height:86%;overscroll-behavior:contain}
+.mrow .c2{flex-basis:44%;width:auto}
+.mtag{background:white;border:1px solid #ff7900;color:#cc5800;padding:1px 3px}
+#actorFilters .os-picksec{padding-bottom:12px;border-bottom:1px solid #eee}
+.os-pick-opts{margin-top:6px;gap:6px}
+.os-pick-opt-chip.on{color:#7542b8;background:#f3edff;border-color:#e0d0fa}
+.os-pick-opt-chip{padding:4px 9px}
+#actorFilters .pickrow{margin-bottom:2px}
+#actorFilters .os-pick-list{position:static}
+.order-no{font-size:12px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;color:#777}
+.serviceTag{display:inline-block;font-size:12px;line-height:1.5;color:#b75400;background:#fff4e6;border-radius:3px;padding:1px 5px}
+.trace{background:#e6f4ff;color:#146ab5}
+.detailCard .linkbtn{font-size:14px}
+.detailCard summary{cursor:pointer}
+@media(max-width:360px){.item{gap:6px}.item .pimg{flex-basis:58px;width:58px;height:58px}.mrow{font-size:12px;gap:4px}.choice{padding-inline:1px}.checkout{padding:9px 12px}.total .big{font-size:15px}}
+#cartDock{display:none;position:absolute;bottom:0;width:100%;z-index:31}
+.phone:has(#page-cart.show) #cartDock{display:block}
+#cartDock .cartfoot,#cartDock .editbar{position:static}
+.phone:has(#page-cart.editMode) #cartDock :is(.cartfoot,.promo){display:none}
+.phone:has(#page-cart.editMode) #cartDock .editbar{display:flex}
+#cartArea{padding-bottom:60px}
+.promo{border-radius:10px 10px 0 0;margin:0}
+.promo b,.promo .go{white-space:nowrap}
+.order-body .pimg{font-size:28px}
+.order-body .tag{font-size:11px}
+#checkoutBtn:disabled{opacity:.65}
+@media(max-width:360px){.promo{font-size:11px;padding:7px 6px}.cartfoot{padding:8px;gap:5px}.cartfoot .big{font-size:14px}}
+.stepper input{width:32px}
+@media(max-width:360px){.stepper{gap:3px}.stepper input{width:26px}.pbottom .price{font-size:16px}}
 </style>
 </head>
 <body>
@@ -425,18 +471,7 @@ body:has(.bsheet.open) #demoFab{visibility:hidden}
             <div class="right" id="cartHdRight"><a data-act="filter">筛选</a><a data-act="edit">编辑</a></div>
           </div>
           <div id="cartArea"></div>
-          <div class="promo">🎁 凑单优惠　平台券再买941.00元，可减20.00元　<span class="go" data-act="tip">去凑单 ›</span></div>
-          <div class="cartfoot">
-            <label class="all"><span class="chk" id="cartAll" data-act="cartAll">✓</span>全选</label>
-            <div class="total"><div class="big" id="cartTotal">合计: ¥1059.00</div><div class="det" data-act="tip">明细∨</div></div>
-            <button class="checkout" data-act="checkoutApp" id="checkoutBtn">结算(2)</button>
-          </div>
-          <div class="editbar" id="editBar">
-            <label class="all"><span class="chk" id="editAll" data-act="cartAll">✓</span>全选</label>
-            <button data-act="clearCart">清理</button>
-            <button data-act="favCart">移入收藏</button>
-            <button class="del" data-act="delCart">删除</button>
-          </div>
+
         </div>
 
         <!-- 我的订单 -->
@@ -603,6 +638,20 @@ body:has(.bsheet.open) #demoFab{visibility:hidden}
         </div>
 
       </div>
+      <div id="cartDock">
+          <div class="promo"><b>凑单优惠</b><span id="promoText"></span><span class="go" data-act="tip">去凑单 ›</span></div>
+          <div class="cartfoot">
+            <label class="all"><span class="chk" id="cartAll" data-act="cartAll">✓</span>全选</label>
+            <div class="total"><div class="big" id="cartTotal">合计: ¥0.00</div><div class="det" data-act="amounts">明细∨</div></div>
+            <button class="checkout" data-act="checkoutApp" id="checkoutBtn">结算(2)</button>
+          </div>
+          <div class="editbar" id="editBar">
+            <label class="all"><span class="chk" id="editAll" data-act="cartAll">✓</span>全选</label>
+            <button data-act="clearCart">清理</button>
+            <button data-act="favCart">移入收藏</button>
+            <button class="del" data-act="delCart">删除</button>
+          </div>
+      </div>
       <div class="shade" id="infoShade" data-act="dismissInfo"></div>
       <section class="bsheet" role="dialog" aria-modal="true" aria-labelledby="infoHeading" id="infoSheet"></section>
         <div class="shade" id="shade" data-act="closeSheet"></div>
@@ -610,11 +659,12 @@ body:has(.bsheet.open) #demoFab{visibility:hidden}
           <div class="bhd"><span id="sheetTitle">共 2个商家，点击可跳转到购物车中指定商家 ▾</span><span class="x" id="closeSheetBtn" data-act="closeSheet">×</span></div>
           <div id="cartSource" class="choices"></div>
           <div class="adv" id="advBox">
-            <div class="tog" data-act="toggleAdv">选择具体店员 ⌄</div>
-            <div class="body"><div id="fopts"></div></div>
+            <div class="between"><b>选择加购店员</b><small id="pickedNames"></small></div>
+            <label class="bsearch">⌕<input id="buyerQuery" type="search" autocomplete="off" placeholder="搜索店员姓名、拼音、账号"></label>
+            <div id="fopts"></div>
           </div>
           <div class="bsearch">🔍<input id="merchantQuery" placeholder="搜索商家店铺名" autocomplete="off"></div>
-          <div class="mrow head"><span class="c1">店铺</span><span class="c2">小计</span><span class="c3">已选中/总活动</span></div>
+          <div class="mrow head"><span class="c1">店铺</span><span class="c2">小计 / 包邮差额</span><span class="c3">已选/总数</span></div>
           <div id="merchantRows"></div>
           <div class="ffoot"><button data-act="clearFilter">重置</button><button class="ok" data-act="applyFilter">确定</button></div>
 
@@ -651,16 +701,38 @@ body:has(.bsheet.open) #demoFab{visibility:hidden}
 </div>
 
 <script>
+// 示例批次。商品数量只由当前范围内各人的剩余件数汇总。
+const tablet={name:'舒思 益灵 富马酸喹硫平片 0.1g*30片',maker:'苏州第壹制药有限公司',expiry:'2029-07-31',price:23,img:'💊',tag:'片剂'};
 const CART=[
-  {id:'s1',name:'康正中药',badge:'10元起配 199元包邮',coupon:'店铺券 再买121.00元，可享9折',
-   adds:[{w:'梁颖愉',t:'12-08 14:32'}],
-   items:[{name:'竹节参250g/袋',maker:'湖南康正中药饮片有限公司',price:379,qty:1,who:'梁颖愉',at:'12-08 14:32',img:'🌿',tag:'中药',
-     adds:[{w:'梁颖愉',t:'12-08 14:32'},{w:'张明',t:'12-09 10:15'}]}]},
-  {id:'s2',name:'河北汉枫药业',badge:'0元起配 0元包邮',coupon:'',
-   adds:[{w:'陈艳',t:'12-09 10:15'}],
-   items:[{name:'竹节参0.5kg/袋',maker:'河北汉枫药业有限公司',date:'生产日期:2026-01-16',price:680,qty:1,who:'陈艳',at:'12-09 10:15',img:'🫘',tag:'中药',
-     adds:[{w:'陈艳',t:'12-09 10:15'}]}]}
+  {id:'s1',name:'康正中药',origin:'湖南长沙',min:10,free:199,items:[
+    {name:'竹节参250g/袋',maker:'湖南康正中药饮片有限公司',expiry:'2028-11-30',price:379,img:'🌿',tag:'中药',
+     adds:[{w:'梁颖愉',t:'12-08 14:32',qty:1},{w:'张明',t:'12-09 10:15',qty:1}]}]},
+  {id:'s3',name:'帝豪旗舰店',origin:'广东广州',min:1,free:199,items:[
+    {...tablet,adds:[{w:'梁颖愉',t:'12-09 10:22',qty:1}]}]},
+  {id:'s4',name:'采药易',origin:'广东广州',min:1,free:199,items:[
+    {...tablet,adds:[{w:'李红',t:'12-09 10:25',qty:1}]}]},
+  {id:'s2',name:'河北汉枫药业',origin:'河北保定',min:0,free:0,items:[
+    {name:'竹节参0.5kg/袋',maker:'河北汉枫药业有限公司',date:'生产日期：2026-01-16',expiry:'2029-01-15',price:680,img:'🫘',tag:'中药',
+     adds:[{w:'陈艳',t:'12-09 10:15',qty:1}]}]}
 ];
+const sumQty=entries=>entries.reduce((n,x)=>n+x.qty,0);
+const quantity=(i,role,names)=>sumQty(cartEvents(i,role,names));
+const lineSelected=(s,i)=>isChecked(s.id+'|'+i.name);
+function subtotal(s,items,role,names){
+  return items.reduce((n,i)=>n+(lineSelected(s,i)?Math.round(i.price*100)*quantity(i,role,names):0),0)/100;
+}
+function removeSelected(){
+  let count=0;
+  for(const {s,items} of visibleCart())for(const i of items){
+    if(!lineSelected(s,i))continue;
+    const entries=cartEvents(i);
+    count+=sumQty(entries);
+    i.adds=i.adds.filter(x=>!entries.includes(x));
+  }
+  state.checked={};render();
+  toast(count?`已移除 ${count} 件商品（Demo）`:'请先选中商品');
+}
+
 const ORDERS=[
   {id:'YS2126120863707821',time:'12-08 14:48',st:'整单退款完成',status:'退款/售后',who:'梁颖愉',
    name:'20盒包邮 太极 阿莫西林胶囊0.25g*50粒',maker:'西南药业股份有限公司',price:'4.44',qty:40,refund:'退款成功',tot:'¥177.60',real:'¥177.60',deliver:'天泰医药旗舰店',img:'💊',
@@ -672,7 +744,7 @@ const ORDERS=[
    name:'云南白药 云南白药胶囊0.25g*32粒',maker:'云南白药集团股份有限公司',price:'12.80',qty:20,refund:'',tot:'¥256.00',real:'¥0.00',deliver:'康美医药旗舰店',img:'💊',
    ops:[{w:'陈艳',a:'提交订单',t:'12-08 10:33'}]},
   {id:'YS2126120717251044',time:'12-07 17:25',st:'交易取消',status:'交易取消',who:'李红',
-   name:'同仁堂 感冒清热颗粒12g*10袋',maker:'北京同仁堂股份有限公司',price:'9.60',qty:30,refund:'',tot:'¥288.00',real:'¥0.00',deliver:'九州通医药旗舰店',img:'💊',
+   name:'同仁堂 感冒清热颗粒12g*10袋',maker:'北京同仁堂股份有限公司',price:'9.60',qty:30,refund:'',tot:'¥288.00',real:'¥288.00',deliver:'九州通医药旗舰店',img:'💊',
    ops:[{w:'李红',a:'提交订单',t:'12-07 17:25'},{w:'张明',a:'完成支付',t:'12-07 17:31'},{w:'李红',a:'取消订单',t:'12-07 18:02'},{w:'张明',a:'退款完成',t:'12-08 09:15'}]},
   {id:'YS2126120709182231',time:'12-07 09:18',st:'待收货',status:'待收货',who:'刘芳',
    name:'修正药业 肺宁颗粒10g*10袋',maker:'修正药业集团股份有限公司',price:'7.20',qty:50,refund:'',tot:'¥360.00',real:'¥360.00',deliver:'天泰医药旗舰店',img:'💊',
@@ -764,7 +836,7 @@ function canViewAllCarts(){return state.role==='admin'||(state.role==='member'&&
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',1600);}
 function modal(h){document.getElementById('modal').innerHTML='<button class="x" onclick="closeModal()">×</button>'+h;document.getElementById('mask').classList.add('open');}
 function closeModal(){document.getElementById('mask').classList.remove('open');}
-function allBuyers(){return [...new Set(visibleCart().flatMap(({items})=>items.flatMap(i=>cartEvents(i).map(x=>x.w))))];}
+function allBuyers(){return [...new Set(visibleCart().flatMap(({s,items})=>items.filter(i=>lineSelected(s,i)).flatMap(i=>cartEvents(i).map(x=>x.w))))];}
 const byId=id=>document.getElementById(id);
 const screenEl=document.querySelector('.screen');
 const actions={buyer:['提交订单','下单'],payer:['完成支付','支付'],receiver:['确认收货','确认收货'],canceller:['取消订单','取消订单']};
@@ -773,7 +845,8 @@ const me=()=>state.role==='admin'?curLeaderName():applicantName();
 const identity=w=>w===me()?'self':w===curLeaderName()?'lead':'staff';
 const roleOptions=()=>state.role==='admin'?['self','staff']:['self','lead','staff'];
 const orderEvents=o=>o.ops.filter(x=>x.w&&Object.values(actions).some(([event])=>event===x.a));
-const cartEvents=i=>(i.adds||[{w:i.who,t:i.at}]).filter(x=>canViewAllCarts()||x.w===me());
+const cartEvents=(i,role=state.cartRole,names=state.cartApplied)=>i.adds.filter(x=>
+  x.qty>0&&(canViewAllCarts()||x.w===me())&&(!role||identity(x.w)===role&&(!names.length||names.includes(x.w))));
 function actorButton(role,label,attrs){
   return `<button class="actor ${role}" ${attrs} aria-haspopup="dialog">${roles[role]}${label}</button>`;
 }
@@ -805,7 +878,7 @@ function showInfo(trigger,title,subtitle,events){
       const role=identity(x.w);
       const selected=x.a?trigger.dataset.event===x.a:trigger.dataset.role===role;
       const name=x.a&&!canViewAllOrders()&&role!=='self'?roles[role]:`${roles[role]} · ${x.w}`;
-      return `<div class="event ${role} ${selected?'focused':''}"><span>${x.a==='完成支付'?'支付订单':x.a||'加入购物车'}</span><b>${name}</b><time>${x.t}</time></div>`;
+      return `<div class="event ${role} ${selected?'focused':''}"><span>${x.a==='完成支付'?'支付订单':x.a||('加购 '+x.qty+' 件')}</span><b>${name}</b><time>${x.t}</time></div>`;
     }).join('');
   byId('infoShade').classList.add('open');
   sheet.classList.add('open');
@@ -816,28 +889,53 @@ document.addEventListener('keydown',e=>{
   if(infoTrigger&&e.key==='Tab')e.preventDefault();
   if(e.key==='Enter'&&e.target===byId('osQuery'))applyOrders();
 });
+function orderMeta(o){
+  const refund=o.ops.find(x=>x.a==='退款完成');
+  const pay=o.ops.find(x=>x.a==='完成支付');
+  const company={'药宝康旗舰店':'重庆祥耀医药有限公司','九州通医药旗舰店':'九州通医药集团股份有限公司','天泰医药旗舰店':'天泰医药有限公司','康美医药旗舰店':'康美药业股份有限公司'}[o.deliver];
+  const note={'待付款':'下单成功，等待付款','待发货':'下单成功，订单审核中','待收货':'商家已发货，等待签收','待评价':'已确认收货，等待评价','交易取消':'订单已取消，已退款','退款/售后':'已退款','已完成':'交易完成'}[o.status];
+  return {company,note,pay,refund,label:pay?'实付款':'待付款',amount:pay?o.real:o.tot};
+}
+function dateTime(t){return '2026-'+t+':00';}
+function orderServices(o){
+  const {refund}=orderMeta(o);
+  return `<button data-act="shipping" data-id="${o.id}">查看配送</button>`+
+    (refund?`<button data-act="refundInfo" data-id="${o.id}">退款详情</button>`:'')+
+    `<button class="main" data-act="tip">${o.status==='待付款'?'去付款':'再次购买'}</button>`;
+}
 function showDetail(o){
   orderScroll=screenEl.scrollTop;
-  const pay=o.ops.find(x=>x.a==='完成支付');
+  const {pay,note,refund,company,label,amount}=orderMeta(o);
   byId('page-detail').innerHTML=`
     <div class="detailHero">
       <button class="detailBack" data-act="returnOrders" aria-label="返回订单列表">‹</button>
-      <div class="detailTitle">订单详情</div>
-      <div class="detailCard"><strong>${o.st}</strong><div class="subtle">最近更新　${o.ops.at(-1).t}</div></div>
+      <div class="detailTitle">${o.st}</div>
+      <div class="detailCard"><div class="between"><strong>${o.st}</strong><button class="linkbtn" data-act="shipping" data-id="${o.id}">查看配送 ›</button></div>
+        <div>${note}</div><div class="subtle">更新时间　${dateTime(o.ops.at(-1).t)}</div></div>
     </div>
     <div class="detailCard">
       ${canViewAllOrders()?orderTags(o,true)+'<hr>':''}
       <div class="between">订单号　${o.id}<button class="linkbtn" data-act="copyOrder" data-id="${o.id}">复制</button></div>
-      ${pay?`<div>付款时间　${pay.t}</div>`:''}
-      创建时间　${o.time}
+      ${pay?`<div>付款时间　${dateTime(pay.t)}</div>`:''}
+      创建时间　${dateTime(o.time)}
     </div>
+    <div class="detailCard"><b>收货人　梁女士　135****0221</b>
+      <div><span class="serviceTag">已认证</span> ${curShop().name}</div>
+      <div class="subtle">广东省广州市海珠区某街道（演示地址）</div></div>
+    <div class="detailCard between"><button class="linkbtn" data-act="tip">申请售后</button><button class="linkbtn" data-act="tip">联系商家</button></div>
     <div class="detailCard"><b>${o.deliver}</b>
+      <div class="subtle">经营企业：${company}</div><span class="serviceTag">仅电子资质</span>
       <div class="order-body"><div class="pimg">${o.img}</div><div class="pinfo">
         <div class="pname">${o.name}</div><div class="subtle">${o.maker}</div>
+        <span class="serviceTag trace">追溯码</span>
         <div class="between"><b class="price">¥${o.price}/盒</b>×${o.qty}</div>
       </div></div><hr>
+      <div>配送商：${o.deliver}</div><div class="subtle">配送说明：${o.status==='待付款'?'付款后安排配送':note}</div><hr>
       <div class="between">商品总额<span>${o.tot}</span></div>
-      <div class="between">${pay?'实付款':'待付款'}<strong class="amount">${pay?o.real:o.tot}</strong></div>
+      <div class="between">${label}${pay?'（支付宝）':''}<strong class="amount">${amount}</strong></div>
+      ${refund?`<div class="between">已退款 ${o.real}<button class="linkbtn" data-act="refundInfo" data-id="${o.id}">退款详情 ›</button></div>`:''}
+    </div>
+    <div class="detailCard"><details><summary>资质需求　<span class="serviceTag">仅电子资质</span></summary>本单以电子形式提供资质。</details>
     </div>`;
   state.page='detail';render();screenEl.scrollTop=0;
 }
@@ -887,24 +985,31 @@ function renderPicks(){
       const current=state.pending[k];
       const opts=roleOptions().map(r=>choice('pickActor',r,roles[r]+(state.role==='admin'?label:''),current,k)).join('');
       return `<div class="pickrow"><span>${event==='完成支付'?'支付订单':event}</span><div class="choices">${opts}</div></div>`+
-        (current==='staff'?`<div class="os-picksec" data-kind="${k}">
-          <div class="os-pick-box"><input class="os-pick-input" data-kind="${k}" placeholder="按姓名或拼音指定店员（选填）"><div class="os-pick-list" id="ug-${k}-list"></div></div>
+        `<div class="os-picksec" data-kind="${k}">
+          <div class="os-pick-box"><input class="os-pick-input" data-kind="${k}" placeholder="搜索店员姓名、拼音、账号"><div class="os-pick-list" id="ug-${k}-list"></div></div>
           <div class="os-pick-opts" id="ug-${k}-opts"></div>
-          <button class="op-more-m" data-act="ugMore" data-kind="${k}">更多 ⌄</button></div>`:'');
+          </div>`;
     }).join('')+`<div class="subtle">可组合筛选，点击右上角「搜索」查看结果。</div>`;
   Object.keys(actions).forEach(renderUg);
 }
 function visibleCart(role=state.cartRole,names=state.cartApplied){
   return CART.map(s=>({s:s,items:s.items.filter(i=>{
     if(state.role==='guest') return false;
-    const events=cartEvents(i);
-    if(!events.length)return false;
-    if(role&&!events.some(x=>identity(x.w)===role&&(!names.length||names.includes(x.w))))return false;
-    return true;
+    return cartEvents(i,role,names).length>0;
+
   })})).filter(x=>x.items.length);
 }
 function renderCart(){
   const list=visibleCart(), area=document.getElementById('cartArea');
+  const selected=list.flatMap(({s,items})=>items.filter(i=>lineSelected(s,i)));
+  const total=list.reduce((n,{s,items})=>n+subtotal(s,items),0);
+  const count=selected.reduce((n,i)=>n+quantity(i),0);
+  const all=list.length>0&&list.every(({s,items})=>items.every(i=>lineSelected(s,i)));
+  ['cartAll','editAll'].forEach(id=>byId(id).classList.toggle('off',!all));
+  byId('cartTotal').textContent='合计: ¥'+total.toFixed(2);
+  byId('checkoutBtn').textContent='结算('+count+')';
+  byId('checkoutBtn').disabled=!count;
+  byId('promoText').textContent=total>=2000?'已满足平台券满 2000 减 20 元条件':'平台券再买'+(2000-total).toFixed(2)+'元，可减20元';
   if(state.role==='guest'||!list.length){
     area.innerHTML='<div class="empty"><div class="ic">🛒</div>'+(state.role==='guest'?'您尚未加入药店，暂无购物车':'没有符合筛选条件的商品')+'</div>';
     document.getElementById('cartTotal').textContent='合计: ¥0.00';
@@ -913,32 +1018,34 @@ function renderCart(){
   }
   let h='';
   list.forEach(({s,items})=>{
-    const sub=items.reduce((a,i)=>a+i.price*i.qty,0);
-    h+='<div class="store-card" id="shop-'+s.id+'"><div class="store-top"><span class="chk'+(isChecked(s.id)?'':' off')+'" data-act="chkShop" data-k="'+s.id+'">✓</span>'+
+    const sub=subtotal(s,items),checked=items.every(i=>lineSelected(s,i));
+    h+='<div class="store-card" id="shop-'+s.id+'"><div class="store-top"><span class="chk'+(checked?'':' off')+'" data-act="chkShop" data-k="'+s.id+'">✓</span>'+
        '<span class="store-name">'+s.name+' <span class="badge">✔</span><span class="arrow">›</span></span>'+
        '<span class="lq" data-act="tip">领券</span></div>'+
-       '<div class="store-sub">'+s.badge+'</div>';
+       '<div class="store-sub">'+s.min+'元起配　'+(s.free?s.free+'元包邮':'包邮')+'</div>';
     if(s.coupon) h+='<div class="coupon-bar"><b>店铺券</b>'+s.coupon+'<span class="go" data-act="tip">凑单 ›</span></div>';
     h+=
-       '<div class="divider"></div><div class="sum-line">小计: <b>¥'+sub.toFixed(2)+'</b><span class="up" data-act="tip">收起 ⌃</span></div>';
+       '<div class="divider"></div><div class="origin"><span class="chk'+(checked?'':' off')+'" data-act="chkShop" data-k="'+s.id+'">✓</span>发货地：'+s.origin+'<button class="linkbtn" data-act="fold" data-s="'+s.id+'">'+(s.fold?'展开 ⌄':'收起 ⌃')+'</button></div>'+
+       '<div class="sum-line">小计: <b>¥'+sub.toFixed(2)+'</b></div>';
+    if(s.fold){h+='</div>';return;}
     items.forEach(i=>{
       const ik=s.id+'|'+i.name;
+      const qty=quantity(i);
 
       h+='<div class="item"><span class="chk'+(isChecked(ik)?'':' off')+'" data-act="chkItem" data-k="'+ik+'">✓</span><div class="pimg">'+i.img+'<span class="tag">'+i.tag+'</span></div><div class="pinfo">'+
-         '<div class="pname">'+i.name+'</div><div class="pmaker">'+i.maker+'</div>'+(i.date?'<div class="pdate">'+i.date+'</div>':'')+
+         '<div class="pname">'+i.name.replace(/ (\d.*)$/,' <span style="white-space:nowrap">$1</span>')+'</div><div class="pmaker">'+i.maker+'</div>'+(i.date?'<div class="pdate">'+i.date+'</div>':'')+
+         '<div class="pdate">有效期：'+i.expiry+'</div>'+
          (canViewAllCarts()?'<div>'+cartTags(s,i)+'</div>':'')+
          '<div class="pbottom"><span class="price">¥'+i.price.toFixed(2)+'</span><span class="stepper">'+
-         '<button data-act="qty" data-d="-1" data-s="'+s.id+'" data-n="'+i.name+'">−</button><input value="'+i.qty+'" readonly>'+
+         '<button data-act="qty" data-d="-1" data-s="'+s.id+'" data-n="'+i.name+'">−</button><input value="'+qty+'" readonly>'+
          '<button data-act="qty" data-d="1" data-s="'+s.id+'" data-n="'+i.name+'">＋</button></span></div>'+
-         '<div class="single">单品小计: ¥'+(i.price*i.qty).toFixed(2)+'</div>'+
+         '<div class="single">单品小计: ¥'+(i.price*qty).toFixed(2)+'</div>'+
          '</div></div>';
     });
     h+='</div>';
   });
   area.innerHTML=h;
-  const kinds=list.reduce((a,x)=>a+x.items.length,0), total=list.reduce((a,x)=>a+x.items.reduce((b,i)=>b+i.price*i.qty,0),0);
-  document.getElementById('cartTotal').textContent='合计: ¥'+total.toFixed(2);
-  document.getElementById('checkoutBtn').textContent='结算('+kinds+')';
+
 }
 function renderOrders(){
   summarize();
@@ -952,16 +1059,18 @@ function renderOrders(){
   if(!rows.length){area.innerHTML='<div class="empty"><div class="ic">📋</div>'+(state.role==='guest'?'您尚未加入药店，暂无订单':'该状态下暂无订单')+'</div>';return;}
   let h='';
   rows.forEach(o=>{
+    const meta=orderMeta(o);
     h+='<div class="order" data-act="detail" data-id="'+o.id+'"><div class="order-top"><span>'+o.time+'</span><span class="st">'+o.st+'</span></div>'+
-       '<div class="order-no">订单号:'+o.id+'</div>'+orderTags(o)+'<div class="order-body">'+
+       '<div class="order-no">订单号:'+o.id+'<span>'+meta.note+'</span></div>'+orderTags(o)+'<div class="order-body">'+
        '<div class="pimg">'+o.img+'<span class="tag">x'+o.qty+'</span></div><div class="pinfo">'+
        '<div class="pname">'+o.name+'</div><div class="pmaker">'+o.maker+'</div>'+
+       '<span class="serviceTag">仅电子资质</span> '+
        (o.refund?'<span class="refund-tag">'+o.refund+'</span>':'')+
        '<div style="margin-top:4px"><span class="price">¥'+o.price+'</span><small style="color:#999">/盒</small></div>'+
-       '</div></div><div class="order-tot">1种'+o.qty+'件 总计: '+o.tot+'　实付款: <b>'+o.real+'</b></div>'+
+       '</div></div><div class="order-tot">1种'+o.qty+'件 总计: '+o.tot+'　'+meta.label+': <b>'+meta.amount+'</b></div>'+
        '<div class="deliver">配送商: '+o.deliver+'</div>'+
        '<div class="order-btns">'+
-       '<button data-act="tip">删除订单</button><button data-act="tip">查看配送</button><button class="main" data-act="tip">再次购买</button></div></div>';
+       '<button data-act="tip">删除订单</button>'+orderServices(o)+'</div></div>';
   });
   area.innerHTML=h;
 }
@@ -1057,6 +1166,12 @@ function pinyinOf(name){
   const map={'梁':'liang','颖':'ying','愉':'yu','张':'zhang','明':'ming','陈':'chen','艳':'yan','李':'li','红':'hong','刘':'liu','芳':'fang','赵':'zhao','敏':'min','孙':'sun','丽':'li','周':'zhou','涛':'tao','王':'wang','强':'qiang','吴':'wu','静':'jing','徐':'xu','郑':'zheng','娟':'juan','何':'he','军':'jun','黄':'huang','林':'lin','峰':'feng','磊':'lei','洋':'yang'};
   return name.split('').map(ch=>map[ch]||'').join('').toLowerCase();
 }
+function personMatches(name,value){
+  const query=value.trim().toLowerCase().replace(/\s/g,'');
+  const initials=[...name].map(ch=>pinyinOf(ch)[0]).join('');
+  const account=MEMBERS.find(m=>m.name===name)?.nick;
+  return [name,account,OS_USERS.find(u=>u.n===name)?.a,pinyinOf(name),initials].some(s=>s&&s.toLowerCase().includes(query));
+}
 function renderOsCombo(kind){
   const cfg=OS_CFG[kind],c=state.osCombo[kind];if(!cfg||!c)return;
   const sel=document.getElementById(cfg.sel);
@@ -1074,7 +1189,7 @@ function renderOsCombo(kind){
 function ugMatch(kind){
   const c=state.ug[kind];if(!c)return [];
   const q=(c.q||'').trim().toLowerCase();if(!q)return [];
-  return OS_USERS.filter(u=>identity(u.n)==='staff').filter(u=>u.n.toLowerCase().includes(q)||u.a.toLowerCase().includes(q)||pinyinOf(u.n).includes(q)).slice(0,8);
+  return OS_USERS.filter(u=>identity(u.n)==='staff'&&personMatches(u.n,q)).slice(0,8);
 }
 function renderUg(kind){
   const c=state.ug[kind];if(!c)return;
@@ -1083,11 +1198,11 @@ function renderUg(kind){
   const participants=new Set(ORDERS.flatMap(o=>o.ops.filter(x=>x.a===actions[kind][0]).map(x=>x.w)));
   const staff=OS_USERS.filter(u=>identity(u.n)==='staff');
   staff.sort((u,v)=>Number(participants.has(v.n))-Number(participants.has(u.n)));
-  const shown=c.more?staff:staff.filter((u,j)=>j<5||c.sel===u.n);
+  const shown=staff.filter(u=>participants.has(u.n)||c.sel===u.n);
   const opts=document.getElementById(optsId);
   if(opts)opts.innerHTML=shown.map(u=>'<span class="os-pick-opt-chip'+(c.sel===u.n?' on':'')+'" data-act="ugPick" data-kind="'+kind+'" data-n="'+u.n+'">'+u.n+'</span>').join('');
-  const moreBtn=document.querySelector('.os-picksec[data-kind="'+kind+'"] [data-act="ugMore"]');
-  if(moreBtn)moreBtn.textContent=c.more?'收起 ⌃':'更多 ⌄';
+
+
   const input=document.querySelector('.os-picksec[data-kind="'+kind+'"] .os-pick-input');
   if(input&&document.activeElement!==input)input.value=c.q||'';
   const list=document.getElementById(listId);
@@ -1145,10 +1260,11 @@ function renderFilter(){
     return;
   }
   byId('cartSource').innerHTML=choice('source','','全部',state.cartPending)+roleOptions().map(r=>choice('source',r,roles[r]+'加购',state.cartPending)).join('');
-  byId('advBox').hidden=state.cartPending!=='staff';
-  const names=new Set(CART.flatMap(s=>s.items.flatMap(i=>cartEvents(i).map(x=>x.w))));
-  byId('fopts').innerHTML=[...names].filter(w=>identity(w)==='staff').map(w=>
-    '<div class="fopt'+(state.cartDraft.includes(w)?' on':'')+'" data-buyer="'+w+'"><span class="box">'+(state.cartDraft.includes(w)?'✓':'')+'</span>'+w+'</div>').join('');
+  byId('advBox').hidden=false;
+  byId('pickedNames').textContent=state.cartDraft.length?'已选 '+state.cartDraft.join('、'):'可多选';
+  const names=new Set(CART.flatMap(s=>s.items.flatMap(i=>cartEvents(i,'',[]).map(x=>x.w))));
+  byId('fopts').innerHTML=[...names].filter(w=>identity(w)==='staff'&&personMatches(w,byId('buyerQuery').value)).map(w=>
+    '<div class="fopt'+(state.cartDraft.includes(w)?' on':'')+'" data-buyer="'+w+'"><span class="box">'+(state.cartDraft.includes(w)?'✓':'')+'</span>'+w+'</div>').join('')||'<span class="subtle">没有匹配的加购店员</span>';
 }
 function renderSheet(){
   const list=visibleCart(state.cartPending,state.cartDraft);
@@ -1156,12 +1272,13 @@ function renderSheet(){
   const q=state.merchantQuery.trim();
   const rows=list.filter(({s})=>!q||s.name.includes(q));
   document.getElementById('merchantRows').innerHTML=rows.length?rows.map(({s,items})=>{
-    const sub=items.reduce((a,i)=>a+i.price*i.qty,0);
-    const sel=items.filter(i=>isChecked(s.id+'|'+i.name)).length;
+    const sub=subtotal(s,items,state.cartPending,state.cartDraft);
+    const sel=items.reduce((n,i)=>n+(lineSelected(s,i)?quantity(i,state.cartPending,state.cartDraft):0),0);
+    const pieces=items.reduce((n,i)=>n+quantity(i,state.cartPending,state.cartDraft),0);
     return '<div class="mrow" data-act="gotoShop" data-s="'+s.id+'">'+
       '<span class="c1 nm">'+s.name+'</span>'+
-      '<span class="c2"><span class="sub">¥'+sub.toFixed(2)+'</span><span class="mtag">包邮</span></span>'+
-      '<span class="c3">'+sel+'/'+items.length+'</span></div>';
+      '<span class="c2"><span class="sub">¥'+sub.toFixed(2)+'</span><span class="mtag">'+(sub>=s.free?'包邮':'差¥'+(s.free-sub).toFixed(2))+'</span></span>'+
+      '<span class="c3">'+sel+'/'+pieces+'</span></div>';
   }).join(''):'<div style="color:#999;text-align:center;padding:24px 0;font-size:13px">没有匹配的商家</div>';
 }
 (function(){
@@ -1212,6 +1329,7 @@ document.getElementById('leaderSeg').onclick=e=>{const b=e.target.closest('butto
 document.getElementById('roleSeg').onclick=e=>{const b=e.target.closest('button[data-role]');if(!b)return;state.role=b.dataset.role;closeInfo();byId('closeSheetBtn').click();if(state.page==='detail')state.page='orders';
   byId('infoSheet').replaceChildren();byId('page-detail').replaceChildren();
   closeModal();byId('modal').replaceChildren();byId('osMask').classList.remove('open');
+  state.checked={};state.editMode=false;
   state.cartRole=state.cartPending=state.keyword='';state.filters={};startSearch();state.grants={};state.cartApplied=[];state.cartDraft=[];render();};
 document.getElementById('orderTabs').onclick=e=>{const a=e.target.closest('a[data-st]');if(!a)return;state.orderStatus=a.dataset.st;document.querySelectorAll('#orderTabs a').forEach(x=>x.classList.toggle('cur',x===a));renderOrders();};
 document.addEventListener('input',e=>{
@@ -1247,7 +1365,7 @@ document.addEventListener('keydown',e=>{
     else if(e.key==='Enter'){
       e.preventDefault();
       if(matched.length){
-        c.sel=matched[c.hi>=0?c.hi:0].n;c.q='';c.hi=-1;c.open=false;ugInp.value='';renderUg(k);
+        c.sel=matched[c.hi>=0?c.hi:0].n;c.q='';c.hi=-1;c.open=false;ugInp.value='';state.pending[k]='staff';renderPicks();
       }
     }
     else if(e.key==='Escape'){c.open=false;renderUg(k);}
@@ -1290,7 +1408,7 @@ document.addEventListener('click',e=>{
   const mt=e.target.closest('[data-mt]');
   if(mt){state.memberTab=mt.dataset.mt;renderMember();return;}
   const b=e.target.closest('[data-buyer]');
-  if(b){const w=b.dataset.buyer;state.cartDraft=state.cartDraft.includes(w)?state.cartDraft.filter(x=>x!==w):state.cartDraft.concat(w);renderFilter();renderSheet();return;}
+  if(b){state.cartPending='staff';const w=b.dataset.buyer;state.cartDraft=state.cartDraft.includes(w)?state.cartDraft.filter(x=>x!==w):state.cartDraft.concat(w);byId('buyerQuery').value='';renderFilter();renderSheet();return;}
   const el=e.target.closest('[data-act]');if(!el)return;
   const act=el.dataset.act;
   if(!canViewAllCarts()&&['cartInfo','filter','source','toggleAdv','applyFilter'].includes(act))return;
@@ -1368,7 +1486,7 @@ document.addEventListener('click',e=>{
   if(act==='dismissInfo'){closeInfo();return;}
   if(act==='cartInfo'){
     const s=CART.find(s=>s.id===el.dataset.s),i=s.items[el.dataset.index];
-    showInfo(el,'加购详情',s.name+' · '+i.name,cartEvents(i));return;
+    showInfo(el,'加购详情',s.name+' · '+i.name+' · 共 '+quantity(i)+' 件',cartEvents(i));return;
   }
   if(act==='orderInfo'||act==='detail'){
     const o=ORDERS.find(o=>o.id===el.dataset.id);
@@ -1377,11 +1495,19 @@ document.addEventListener('click',e=>{
     else showInfo(el,'订单操作详情',o.st+' · '+o.id,orderEvents(o));
     return;
   }
+  if(act==='shipping'||act==='refundInfo'){
+    const o=ORDERS.find(x=>x.id===el.dataset.id);
+    const {note,refund,company}=orderMeta(o);
+    const sent=o.ops.find(x=>x.a==='确认发货');
+    if(act==='shipping')modal(`<h3>配送信息</h3><p>${note}</p><p>配送商：${o.deliver}</p><p>经营企业：${company}</p><p>${sent?'发货时间：'+dateTime(sent.t):'暂无发货信息'}</p>`);
+    else if(refund)modal(`<h3>整单退款完成</h3><p>退款金额：${o.real}</p><p>退款时间：${dateTime(refund.t)}</p><p>原路退回支付宝</p>`);
+    return;
+  }
   if(act==='returnOrders'){state.page='orders';render();screenEl.scrollTop=orderScroll;return;}
   if(act==='copyOrder'){navigator.clipboard.writeText(el.dataset.id).then(()=>toast('订单号已复制')).catch(()=>toast('请长按订单号复制'));return;}
   if(act==='source'){
     state.cartPending=el.dataset.value;state.cartDraft=[];
-    byId('advBox').classList.toggle('open',state.cartPending==='staff');renderFilter();renderSheet();return;
+    byId('buyerQuery').value='';renderFilter();renderSheet();return;
   }
   if(act==='pickActor'){
     const {kind,value}=el.dataset;
@@ -1427,7 +1553,7 @@ document.addEventListener('click',e=>{
     const k=el.dataset.kind,u=el.dataset.n,c=state.ug[k];
     c.sel=(c.sel===u?'':u);c.q='';c.hi=-1;c.open=false;
     const input=document.querySelector('.os-picksec[data-kind="'+k+'"] .os-pick-input');if(input)input.value='';
-    renderUg(k);return;
+    state.pending[k]=c.sel?'staff':'';renderPicks();return;
   }
   if(act==='osApply'){
     state.osApplied=Object.fromEntries(Object.entries(state.osDraft).map(([k,v])=>[k,v.slice()]));
@@ -1440,9 +1566,13 @@ document.addEventListener('click',e=>{
   if(act==='edit'){state.editMode=true;render();return;}
   if(act==='doneEdit'){state.editMode=false;render();toast('已完成编辑（Demo）');return;}
   if(act==='share'){toast('分享购物车（Demo）');return;}
+  if(act==='fold'){const s=CART.find(x=>x.id===el.dataset.s);s.fold=!s.fold;renderCart();return;}
+  if(act==='amounts'){
+    modal('<h3>结算明细</h3>'+visibleCart().map(({s,items})=>'<p class="between">'+s.name+'<b>¥'+subtotal(s,items).toFixed(2)+'</b></p>').join('')+'<hr>'+byId('cartTotal').textContent);return;
+  }
   if(act==='chkShop'){
     const s=CART.find(x=>x.id===el.dataset.k);if(!s)return;
-    const on=!isChecked(s.id);
+    const on=!visibleCart().find(x=>x.s===s).items.every(i=>lineSelected(s,i));
     state.checked[s.id]=on;s.items.forEach(i=>state.checked[s.id+'|'+i.name]=on);
     renderCart();renderSheet();return;
   }
@@ -1453,16 +1583,16 @@ document.addEventListener('click',e=>{
     renderCart();renderSheet();return;
   }
   if(act==='clearCart'){
-    visibleCart().forEach(({s,items})=>{s.items=s.items.filter(i=>!items.includes(i));});state.checked={};render();toast('已清理选中商品（Demo）');return;
+    removeSelected();return;
   }
   if(act==='favCart'){
-    const n=visibleCart().reduce((a,x)=>a+x.items.filter(i=>isChecked(x.s.id+'|'+i.name)).length,0);
+    const n=visibleCart().reduce((a,x)=>a+x.items.reduce((b,i)=>b+(lineSelected(x.s,i)?quantity(i):0),0),0);
     toast(n?('已将 '+n+' 件商品移入收藏（Demo）'):'请先选中商品');return;
   }
   if(act==='delCart'){
-    let n=0;
-    visibleCart().forEach(({s,items})=>{const before=s.items.length;s.items=s.items.filter(i=>!items.includes(i)||!isChecked(s.id+'|'+i.name));n+=before-s.items.length;});
-    state.checked={};render();toast(n?('已删除 '+n+' 件商品（Demo）'):'请先选中要删除的商品');return;
+    removeSelected();return;
+
+
   }
   if(act==='checkoutApp'){
     const who=allBuyers();
@@ -1471,31 +1601,40 @@ document.addEventListener('click',e=>{
       '<div class="foot"><button onclick="closeModal()">取消</button><button onclick="closeModal();toast(\'已提交结算（结算成员：\'+document.getElementById(\'checkoutWho\').value+\'）（Demo）\')">提交订单</button></div>');return;
   }
   // 商家筛选弹层
-  if(act==='filter'){state.cartPending=state.cartRole;state.cartDraft=state.cartApplied.slice();renderFilter();document.getElementById('shade').classList.add('open');document.getElementById('bsheet').classList.add('open');renderSheet();return;}
+  if(act==='filter'){byId('buyerQuery').value=byId('merchantQuery').value=state.merchantQuery='';byId('bsheet').scrollTop=0;state.cartPending=state.cartRole;state.cartDraft=state.cartApplied.slice();renderFilter();document.getElementById('shade').classList.add('open');document.getElementById('bsheet').classList.add('open');renderSheet();return;}
   if(act==='closeSheet'){document.getElementById('shade').classList.remove('open');document.getElementById('bsheet').classList.remove('open');return;}
-  if(act==='toggleAdv'){document.getElementById('advBox').classList.toggle('open');return;}
+
   if(act==='gotoShop'){
-    state.cartRole=state.cartPending;state.cartApplied=state.cartDraft.slice();byId('closeSheetBtn').click();render();
+    state.cartRole=state.cartPending;state.cartApplied=state.cartDraft.slice();byId('closeSheetBtn').click();CART.find(s=>s.id===el.dataset.s).fold=false;render();
     const shop=document.getElementById('shop-'+el.dataset.s);
     if(shop){shop.scrollIntoView({behavior:'smooth',block:'start'});shop.style.boxShadow='0 0 0 2px #ff6a00';setTimeout(()=>shop.style.boxShadow='',1600);}
     return;
   }
-  if(act==='clearFilter'){state.cartPending=state.merchantQuery=byId('merchantQuery').value='';renderSheet();state.cartDraft=[];renderFilter();return;}
+  if(act==='clearFilter'){state.cartPending=state.merchantQuery=byId('merchantQuery').value='';state.cartDraft=[];byId('buyerQuery').value='';renderSheet();renderFilter();return;}
   if(act==='applyFilter'){state.cartRole=state.cartPending;state.cartApplied=state.cartDraft.slice();byId('closeSheetBtn').click();render();screenEl.scrollTop=0;return;}
   if(act==='qty'){
     const s=CART.find(x=>x.id===el.dataset.s);if(!s)return;
     const it=s.items.find(i=>i.name===el.dataset.n);if(!it)return;
-    it.qty=Math.max(1,it.qty+(+el.dataset.d));renderCart();return;
+    const entries=cartEvents(it),d=Number(el.dataset.d);
+    if(!entries.length)return;
+    if(d<0&&sumQty(entries)===1){toast('仅剩 1 件，可在编辑中删除');return;}
+    // 合并行优先修改本人的份额；只有一位加购人时直接调整该份额。
+    const entry=entries.find(x=>x.w===me())||entries.at(-1);
+    if(entry.qty+d>999){toast('单人最多 999 件');return;}
+    entry.qty+=d;
+    if(entries.length>1)toast('已调整'+(entry.w===me()?'本人':entry.w)+'的数量');
+    renderCart();renderSheet();return;
   }
   if(act==='cartAll'){
     const list=visibleCart();
     const keys=[];list.forEach(({s,items})=>{keys.push(s.id);items.forEach(i=>keys.push(s.id+'|'+i.name));});
-    const allOn=keys.length&&keys.every(k=>isChecked(k));
+    const allOn=list.every(({s,items})=>items.every(i=>lineSelected(s,i)));
     keys.forEach(k=>state.checked[k]=!allOn);
     renderCart();renderSheet();toast(allOn?'已取消全选（Demo）':'已全选（Demo）');return;
   }
 
 });
+byId('buyerQuery').addEventListener('input',renderFilter);
 document.getElementById('merchantQuery').addEventListener('input',e=>{state.merchantQuery=e.target.value;renderSheet();});
 function openDemoPage(){
   closeInfo();byId('closeSheetBtn').click();
