@@ -29,7 +29,7 @@ main{max-width:1180px;margin:auto;padding:0 20px 72px}.hero{position:relative;ba
 <div class="tree-board" id="migration-board">
 <div class="tree-kicker">原画板 02 · 逐分支查看：平台怎么做、用户需不需要做、影响有多大</div>
 <div class="tree-root">存量药店 → 生效状态 → 绑定人数 → 店长证据</div>
-<div class="branch-rail" id="case-rail" aria-label="八种存量处理分支"></div>
+<div class="branch-rail" id="case-rail" aria-label="九类存量处理分支"></div>
 <div id="branch-route" class="branch-route"></div>
 <div class="branch-columns" aria-live="polite">
 <article><span class="label">01 / PLATFORM</span><h3>平台侧动作</h3><p id="case-platform"></p></article>
@@ -70,7 +70,7 @@ main{max-width:1180px;margin:auto;padding:0 20px 72px}.hero{position:relative;ba
 <div class="panel" data-flow="refund"><div class="seg" id="refund-tabs" aria-label="退款流程"></div><div class="workboard"><div class="nodes" id="refund-nodes"></div><div class="detail" id="refund-detail" aria-live="polite"></div></div></div>
 <details><summary>全局规则：多人、内外部账号与撤权</summary><p>单成员门店保留现有视图，不显示跨成员增强功能。多人门店按功能和角色开放；同店仍先隔离内部和外部账号，再判断个人／门店可见范围。操作人优先展示真实姓名，空时回退昵称。撤权后，下一次刷新或操作必须被系统拒绝；仅隐藏前端按钮不算撤权。</p></details></section>
 <section id="decision" class="section end"><span class="eyebrow">07 / 请管理层拍板</span><h2>先验证两件事，再放量</h2><div class="grid2"><div><h3>① 放量门槛</h3><p>是否同意按门店、按置信度小批试点？建议同名先预审、再补证据；错设支持移交或人工纠正，未迁移不影响原采购。</p></div><div><h3>② 一期边界</h3><p>是否同意先做门店内协作、五项授权、退款原路及可追溯，不把跨店汇总和线上权限申请审批塞进一期？</p></div></div><p><b>建议验收：</b>店长独立查看本店订单的成功率、共享账号相关工单变化、低置信迁移纠错率；跨边界读写、重复退款、退款错路均作为上线阻断项。指标是建议，非已实现效果。</p></section>
-<div class="foot">资料口径：飞书方案 2.2–3.6；为方案测算口径。分组统计不代表已完成迁移；未包含飞书原文链接或个人信息。 · 主线与画板重绘 · 管理层汇报使用</div></main>
+<div class="foot">资料口径：飞书方案 2.2–3.6；为方案测算口径。分组统计不代表已完成迁移；未上传飞书原文链接或原文中的个人信息；内嵌原型为演示数据。 · 主线与画板重绘 · 管理层汇报使用</div></main>
 <script>
 'use strict';
 const flows={
@@ -224,6 +224,18 @@ function setInFrame(){
   if(!d?.getElementById('pageSeg'))return;
   if(!d.documentElement.dataset.reportListening){
    d.documentElement.dataset.reportListening='1';
+   const obscureNumbers=()=>{
+    if(!d.body)return;
+    const walker=d.createTreeWalker(d.body,NodeFilter.SHOW_TEXT);
+    for(let n=walker.nextNode();n;n=walker.nextNode()){
+     if(n.parentElement?.closest('script,style,textarea'))continue;
+     const value=n.nodeValue, safe=value.replace(/(?<!\d)(1[3-9]\d)\d{4}(\d{4})(?!\d)/g,'$1****$2');
+     if(safe!==value)n.nodeValue=safe;
+    }
+   };
+   obscureNumbers();
+   new MutationObserver(obscureNumbers).observe(d.body,{subtree:true,childList:true,characterData:true});
+
    d.addEventListener('click',ev=>{const el=ev.target.closest?.('[data-act]'),hint=el&&actionNotes[el.dataset.act];if(hint)labGuide.textContent='操作提示：'+hint;},true);
   }
   d.querySelector('#roleSeg [data-role="'+currentRole+'"]')?.click();
