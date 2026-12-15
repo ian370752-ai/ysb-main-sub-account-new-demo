@@ -454,6 +454,27 @@ body:has(.bsheet.open) #demoFab{visibility:hidden}
 @media(max-width:360px){.promo{font-size:11px;padding:7px 6px}.cartfoot{padding:8px;gap:5px}.cartfoot .big{font-size:14px}}
 .stepper input{width:32px}
 @media(max-width:360px){.stepper{gap:3px}.stepper input{width:26px}.pbottom .price{font-size:16px}}
+#cartArea .actor{border:1px solid #d9d9d9;color:#555;background:#fafafa;margin-top:6px}
+.order-final{text-align:right;font-size:13px;color:#555;margin-top:3px;line-height:1.55}
+.historyRow{display:grid;grid-template-columns:4.2em 1fr auto;align-items:center;gap:6px;border-top:1px solid #f0f0f0;padding:9px 0;font-size:13px}
+.historyRow:first-of-type{margin-top:7px}
+.historyRow b{font-weight:500}
+.historyRow time{font-size:12px;color:#727272}
+#bsheet .bsearch:before,.os-pick-box:before{content:'';display:block;flex:none;width:16px;height:16px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23858b94' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='m15 15 6 6'/%3E%3C/svg%3E")}
+.os-pick-box:before{position:absolute;left:10px;top:12px;pointer-events:none}
+#actorFilters .os-pick-input{padding-left:33px}
+#actorFilters .pickrow{font-weight:600;font-size:14px}
+#actorFilters .os-pick-opts,#fopts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#actorFilters .os-pick-opt-chip,#fopts .fopt,.personMore{font:inherit;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;min-height:32px;border:1px solid transparent;border-radius:6px;padding:4px 1px;white-space:nowrap}
+#actorFilters .os-pick-opt-chip{background:#f6f7f8;color:#444}
+#actorFilters .os-pick-opt-chip.on,#fopts .fopt.on{color:#b74900;border-color:#ffb680;background:#fff5eb}
+#fopts .fopt .box{height:14px;width:14px}
+#fopts .fopt.on .box{background:#ff7300;border-color:#ff7300}
+.personMore{border-color:#ddd;background:#fff;color:#555}
+.personEmpty{grid-column:1/-1;color:#888;font-size:12px}
+#pickedNames{color:#666;max-width:62%;overflow-wrap:anywhere}
+@media(max-width:380px){.historyRow{grid-template-columns:5em 1fr;gap:0}.historyRow time{grid-column:2}}
+#actorFilters .os-pick-opt-chip.hi{outline:1px solid #ff7900}
 </style>
 </head>
 <body>
@@ -513,7 +534,7 @@ body:has(.bsheet.open) #demoFab{visibility:hidden}
                 <div class="os-chip" data-act="osChip">无电子发票</div><div class="os-chip" data-act="osChip">部分退款</div><div class="os-chip" data-act="osChip">整单退款</div>
               </div>
             </div>
-            <div class="os-sec" id="actorFilters"></div>
+
             <div class="os-sec">
               <h4>选择药店查看订单</h4>
               <div id="osShopList"></div>
@@ -528,7 +549,7 @@ body:has(.bsheet.open) #demoFab{visibility:hidden}
               <div class="os-row">药中缘旗舰店</div>
               <div class="os-row">药小豆旗舰店</div>
             </div>
-
+            <div class="os-sec" id="actorFilters"></div>
           </div>
           <div class="os-mask" id="osMask">
             <div class="os-sheet">
@@ -660,10 +681,10 @@ body:has(.bsheet.open) #demoFab{visibility:hidden}
           <div id="cartSource" class="choices"></div>
           <div class="adv" id="advBox">
             <div class="between"><b>选择加购店员</b><small id="pickedNames"></small></div>
-            <label class="bsearch">⌕<input id="buyerQuery" type="search" autocomplete="off" placeholder="搜索店员姓名、拼音、账号"></label>
+            <label class="bsearch"><input id="buyerQuery" type="search" autocomplete="off" placeholder="搜索店员姓名、拼音、账号"></label>
             <div id="fopts"></div>
           </div>
-          <div class="bsearch">🔍<input id="merchantQuery" placeholder="搜索商家店铺名" autocomplete="off"></div>
+          <div class="bsearch"><input id="merchantQuery" placeholder="搜索商家店铺名" autocomplete="off"></div>
           <div class="mrow head"><span class="c1">店铺</span><span class="c2">小计 / 包邮差额</span><span class="c3">已选/总数</span></div>
           <div id="merchantRows"></div>
           <div class="ffoot"><button data-act="clearFilter">重置</button><button class="ok" data-act="applyFilter">确定</button></div>
@@ -674,7 +695,7 @@ body:has(.bsheet.open) #demoFab{visibility:hidden}
 
 
     </div>
-    <div class="caption">点击身份标签查看人员与时间，点击订单进入详情。点击「切换 Demo」可切换页面与角色。</div>
+    <div class="caption">点击加购标签或订单查看明细。点击「切换 Demo」可切换页面与角色。</div>
   </div>
 </div>
 
@@ -697,7 +718,7 @@ body:has(.bsheet.open) #demoFab{visibility:hidden}
   <div class="seg" id="leaderSeg">
     <button data-leader="1" class="on">已有店长</button><button data-leader="0">暂无店长</button>
   </div>
-  <div class="note" id="note">店长视图：可见全店成员购物车与订单，点击标签查看操作人和时间。</div>
+  <div class="note" id="note">店长视图：可见全店成员购物车与订单，点击加购标签或订单查看明细。</div>
 </div>
 
 <script>
@@ -855,13 +876,24 @@ function cartTags(s,i){
   return roleOptions().filter(r=>cartEvents(i).some(x=>identity(x.w)===r)).map(r=>
     actorButton(r,'加购',`data-act="cartInfo" data-s="${s.id}" data-index="${s.items.indexOf(i)}" data-role="${r}"`)).join('');
 }
-function orderTags(o,all=false){
+function orderSummary(o){
   if(!canViewAllOrders())return '';
-  const events=orderEvents(o);
-  return (all?events:events.slice(-1)).map(x=>{
+  const x=orderEvents(o).at(-1);
+  if(!x)return '';
+
     const label=Object.values(actions).find(([event])=>event===x.a)[1];
-    return actorButton(identity(x.w),label,`data-act="orderInfo" data-id="${o.id}" data-event="${x.a}"`);
-  }).join('');
+  return `<div class="order-final">${roles[identity(x.w)]}${label}</div>`;
+
+}
+function orderHistory(o){
+  if(!canViewAllOrders())return '';
+  const rows=orderEvents(o).map(x=>`
+    <div class="historyRow">
+      <span>${x.a==='完成支付'?'支付订单':x.a}</span>
+      <b>${roles[identity(x.w)]} · ${x.w}</b>
+      <time>${dateTime(x.t)}</time>
+    </div>`).join('');
+  return rows?`<section class="detailCard history"><b>订单操作明细</b>${rows}</section>`:'';
 }
 let infoTrigger,orderScroll=0;
 function closeInfo(){
@@ -914,11 +946,12 @@ function showDetail(o){
         <div>${note}</div><div class="subtle">更新时间　${dateTime(o.ops.at(-1).t)}</div></div>
     </div>
     <div class="detailCard">
-      ${canViewAllOrders()?orderTags(o,true)+'<hr>':''}
+
       <div class="between">订单号　${o.id}<button class="linkbtn" data-act="copyOrder" data-id="${o.id}">复制</button></div>
       ${pay?`<div>付款时间　${dateTime(pay.t)}</div>`:''}
       创建时间　${dateTime(o.time)}
     </div>
+    ${orderHistory(o)}
     <div class="detailCard"><b>收货人　梁女士　135****0221</b>
       <div><span class="serviceTag">已认证</span> ${curShop().name}</div>
       <div class="subtle">广东省广州市海珠区某街道（演示地址）</div></div>
@@ -964,7 +997,7 @@ function applyOrders(){
   state.keyword=byId('osQuery').value.trim();
   state.filters={};
   if(canViewAllOrders())for(const [k,role] of Object.entries(state.pending)){
-    if(role)state.filters[k]={role,name:role==='staff'?state.ug[k].sel:''};
+    if(role&&state.ug[k].sel)state.filters[k]={role,name:state.ug[k].sel};
   }
   state.page='orders';state.orderStatus='全部';render();screenEl.scrollTop=0;
 }
@@ -982,11 +1015,11 @@ function renderPicks(){
   if(box.hidden){box.innerHTML='';return;}
   box.innerHTML=`<div class="between"><h4>按操作人筛选</h4><button class="linkbtn" data-act="resetActors">重置</button></div>`+
     Object.entries(actions).map(([k,[event,label]])=>{
-      const current=state.pending[k];
-      const opts=roleOptions().map(r=>choice('pickActor',r,roles[r]+(state.role==='admin'?label:''),current,k)).join('');
-      return `<div class="pickrow"><span>${event==='完成支付'?'支付订单':event}</span><div class="choices">${opts}</div></div>`+
+
+
+      return `<div class="pickrow">${event==='完成支付'?'支付订单':event}</div>`+
         `<div class="os-picksec" data-kind="${k}">
-          <div class="os-pick-box"><input class="os-pick-input" data-kind="${k}" placeholder="搜索店员姓名、拼音、账号"><div class="os-pick-list" id="ug-${k}-list"></div></div>
+          <div class="os-pick-box"><input class="os-pick-input" data-kind="${k}" placeholder="搜索人员姓名、拼音、账号"><div class="os-pick-list" id="ug-${k}-list"></div></div>
           <div class="os-pick-opts" id="ug-${k}-opts"></div>
           </div>`;
     }).join('')+`<div class="subtle">可组合筛选，点击右上角「搜索」查看结果。</div>`;
@@ -1035,11 +1068,12 @@ function renderCart(){
       h+='<div class="item"><span class="chk'+(isChecked(ik)?'':' off')+'" data-act="chkItem" data-k="'+ik+'">✓</span><div class="pimg">'+i.img+'<span class="tag">'+i.tag+'</span></div><div class="pinfo">'+
          '<div class="pname">'+i.name.replace(/ (\d.*)$/,' <span style="white-space:nowrap">$1</span>')+'</div><div class="pmaker">'+i.maker+'</div>'+(i.date?'<div class="pdate">'+i.date+'</div>':'')+
          '<div class="pdate">有效期：'+i.expiry+'</div>'+
-         (canViewAllCarts()?'<div>'+cartTags(s,i)+'</div>':'')+
+
          '<div class="pbottom"><span class="price">¥'+i.price.toFixed(2)+'</span><span class="stepper">'+
          '<button data-act="qty" data-d="-1" data-s="'+s.id+'" data-n="'+i.name+'">−</button><input value="'+qty+'" readonly>'+
          '<button data-act="qty" data-d="1" data-s="'+s.id+'" data-n="'+i.name+'">＋</button></span></div>'+
          '<div class="single">单品小计: ¥'+(i.price*qty).toFixed(2)+'</div>'+
+         (canViewAllCarts()?'<div>'+cartTags(s,i)+'</div>':'')+
          '</div></div>';
     });
     h+='</div>';
@@ -1061,14 +1095,14 @@ function renderOrders(){
   rows.forEach(o=>{
     const meta=orderMeta(o);
     h+='<div class="order" data-act="detail" data-id="'+o.id+'"><div class="order-top"><span>'+o.time+'</span><span class="st">'+o.st+'</span></div>'+
-       '<div class="order-no">订单号:'+o.id+'<span>'+meta.note+'</span></div>'+orderTags(o)+'<div class="order-body">'+
+       '<div class="order-no">订单号:'+o.id+'<span>'+meta.note+'</span></div><div class="order-body">'+
        '<div class="pimg">'+o.img+'<span class="tag">x'+o.qty+'</span></div><div class="pinfo">'+
        '<div class="pname">'+o.name+'</div><div class="pmaker">'+o.maker+'</div>'+
        '<span class="serviceTag">仅电子资质</span> '+
        (o.refund?'<span class="refund-tag">'+o.refund+'</span>':'')+
        '<div style="margin-top:4px"><span class="price">¥'+o.price+'</span><small style="color:#999">/盒</small></div>'+
        '</div></div><div class="order-tot">1种'+o.qty+'件 总计: '+o.tot+'　'+meta.label+': <b>'+meta.amount+'</b></div>'+
-       '<div class="deliver">配送商: '+o.deliver+'</div>'+
+       '<div class="deliver">配送商: '+o.deliver+'</div>'+orderSummary(o)+
        '<div class="order-btns">'+
        '<button data-act="tip">删除订单</button>'+orderServices(o)+'</div></div>';
   });
@@ -1186,33 +1220,38 @@ function renderOsCombo(kind){
   if(!matched.length){list.innerHTML='<div class="os-opt-empty">未找到匹配的用户</div>';return;}
   list.innerHTML=matched.map((u,i)=>'<div class="os-opt'+(i===c.hi?' hi':'')+'" data-act="osPickCombo" data-kind="'+kind+'" data-n="'+u.n+'"><span class="os-opt-n">'+u.n+'</span><span class="os-opt-a">'+u.a+'</span></div>').join('');
 }
+// 每行四个姓名。超过两行时用第八格展示“更多”，选中项优先保留。
+function personGrid(names,expanded,kind,button){
+  if(!names.length)return '<span class="personEmpty">未找到匹配人员</span>';
+  const overflow=names.length>8;
+  const items=overflow&&!expanded?names.slice(0,7):names;
+  return items.map(button).join('')+(overflow?
+    `<button class="personMore" data-act="${kind==='cart'?'cartMore':'ugMore'}" data-kind="${kind}" aria-expanded="${expanded}">${expanded?'收起 ⌃':'更多 ⌄'}</button>`:'');
+}
+function candidates(participants,selected,query,staffOnly){
+  const names=new Set([...participants,...OS_USERS.map(u=>u.n)]);
+  const rank=n=>selected.includes(n)?0:participants.has(n)?1:2;
+  return [...names].filter(n=>(!staffOnly||identity(n)==='staff')&&
+    !MEMBERS.some(m=>m.name===n&&m.status==='已移除')&&personMatches(n,query))
+    .sort((x,y)=>rank(x)-rank(y));
+}
+function orderCandidates(kind){
+  const c=state.ug[kind];
+  const participants=new Set(ORDERS.flatMap(o=>o.ops.filter(x=>x.a===actions[kind][0]).map(x=>x.w)));
+  return candidates(participants,[c.sel],c.q,false);
+}
 function ugMatch(kind){
-  const c=state.ug[kind];if(!c)return [];
-  const q=(c.q||'').trim().toLowerCase();if(!q)return [];
-  return OS_USERS.filter(u=>identity(u.n)==='staff'&&personMatches(u.n,q)).slice(0,8);
+  return orderCandidates(kind).map(n=>({n}));
 }
 function renderUg(kind){
-  const c=state.ug[kind];if(!c)return;
-  const listId='ug-'+kind+'-list';
-  const optsId='ug-'+kind+'-opts';
-  const participants=new Set(ORDERS.flatMap(o=>o.ops.filter(x=>x.a===actions[kind][0]).map(x=>x.w)));
-  const staff=OS_USERS.filter(u=>identity(u.n)==='staff');
-  staff.sort((u,v)=>Number(participants.has(v.n))-Number(participants.has(u.n)));
-  const shown=staff.filter(u=>participants.has(u.n)||c.sel===u.n);
-  const opts=document.getElementById(optsId);
-  if(opts)opts.innerHTML=shown.map(u=>'<span class="os-pick-opt-chip'+(c.sel===u.n?' on':'')+'" data-act="ugPick" data-kind="'+kind+'" data-n="'+u.n+'">'+u.n+'</span>').join('');
-
-
-  const input=document.querySelector('.os-picksec[data-kind="'+kind+'"] .os-pick-input');
-  if(input&&document.activeElement!==input)input.value=c.q||'';
-  const list=document.getElementById(listId);
-  if(!list)return;
-  list.classList.toggle('open',!!c.open);
-  if(!c.open){list.innerHTML='';return;}
-  const matched=ugMatch(kind);
-  if(!matched.length){list.innerHTML='<div class="os-pick-empty">未找到匹配的用户</div>';return;}
-  list.innerHTML=matched.map((u,i)=>'<div class="os-pick-opt'+(i===c.hi?' hi':'')+(c.sel===u.n?' on':'')+'" data-act="ugPick" data-kind="'+kind+'" data-n="'+u.n+'"><span>'+u.n+'</span><span class="a">'+u.a+'</span></div>').join('');
+  const c=state.ug[kind],opts=byId('ug-'+kind+'-opts');
+  if(!opts||!canViewAllOrders())return;
+  const input=document.querySelector('.os-pick-input[data-kind="'+kind+'"]');
+  if(input&&input!==document.activeElement)input.value=c.q;
+  opts.innerHTML=personGrid(orderCandidates(kind),c.more,kind,(name,i)=>
+    `<button class="os-pick-opt-chip${c.sel===name?' on':c.hi===i?' hi':''}" aria-pressed="${c.sel===name}" data-act="ugPick" data-kind="${kind}" data-n="${name}">${name}${name===me()?' (我)':''}</button>`);
 }
+
 function renderShopNames(){
   const name=curShop().name;
   document.querySelectorAll('[data-shop-name]').forEach(el=>{el.textContent=name;});
@@ -1233,13 +1272,13 @@ function renderNotice(){
   const dot=document.getElementById('appNoticeDot');if(dot)dot.style.display=hasNotice?'inline':'none';
 }
 function render(){
-  document.querySelector('.caption').textContent=(canViewAllOrders()||canViewAllCarts()?'点击身份标签查看人员与时间。':'')+'点击「切换 Demo」可切换页面与角色。';
+  document.querySelector('.caption').textContent=(canViewAllCarts()?'点击加购标签查看明细。':'')+(canViewAllOrders()?'点击订单查看操作明细。':'')+'点击「切换 Demo」切换页面与角色。';
   document.querySelectorAll('.mpage').forEach(p=>p.classList.remove('show'));
   document.getElementById('page-'+state.page).classList.add('show');
   document.querySelectorAll('#pageSeg button').forEach(b=>b.classList.toggle('on',b.dataset.page===state.page));
   document.querySelectorAll('#roleSeg button').forEach(b=>b.classList.toggle('on',b.dataset.role===state.role));
   document.getElementById('note').innerHTML=state.role==='admin'
-    ?'店长视图：可见全店成员购物车与订单，点击标签查看操作人和时间。'
+    ?'店长视图：可见全店成员购物车与订单，点击加购标签或订单查看明细。'
     :state.role==='member'?'店员视图：当前用户为梁颖愉，按授权范围查看购物车与订单。'
     :'未认证用户视图：尚未加入药店，购物车与订单均为空。';
   document.getElementById('pfRole').innerHTML=(state.role==='admin'?'店长':state.role==='member'?'店员':'未认证')+' <span class="arr">›</span>';
@@ -1263,8 +1302,9 @@ function renderFilter(){
   byId('advBox').hidden=false;
   byId('pickedNames').textContent=state.cartDraft.length?'已选 '+state.cartDraft.join('、'):'可多选';
   const names=new Set(CART.flatMap(s=>s.items.flatMap(i=>cartEvents(i,'',[]).map(x=>x.w))));
-  byId('fopts').innerHTML=[...names].filter(w=>identity(w)==='staff'&&personMatches(w,byId('buyerQuery').value)).map(w=>
-    '<div class="fopt'+(state.cartDraft.includes(w)?' on':'')+'" data-buyer="'+w+'"><span class="box">'+(state.cartDraft.includes(w)?'✓':'')+'</span>'+w+'</div>').join('')||'<span class="subtle">没有匹配的加购店员</span>';
+  const people=candidates(names,state.cartDraft,byId('buyerQuery').value,true);
+  byId('fopts').innerHTML=personGrid(people,state.cartMore,'cart',w=>
+    `<button class="fopt${state.cartDraft.includes(w)?' on':''}" aria-pressed="${state.cartDraft.includes(w)}" data-buyer="${w}"><span class="box">${state.cartDraft.includes(w)?'✓':''}</span>${w}</button>`);
 }
 function renderSheet(){
   const list=visibleCart(state.cartPending,state.cartDraft);
@@ -1280,6 +1320,7 @@ function renderSheet(){
       '<span class="c2"><span class="sub">¥'+sub.toFixed(2)+'</span><span class="mtag">'+(sub>=s.free?'包邮':'差¥'+(s.free-sub).toFixed(2))+'</span></span>'+
       '<span class="c3">'+sel+'/'+pieces+'</span></div>';
   }).join(''):'<div style="color:#999;text-align:center;padding:24px 0;font-size:13px">没有匹配的商家</div>';
+  if(!rows.length&&!q)byId('merchantRows').textContent='所选人员暂无加购商品';
 }
 (function(){
   const fab=document.getElementById('demoFab'),panel=document.getElementById('demoPanel');
@@ -1336,7 +1377,7 @@ document.addEventListener('input',e=>{
   const inp=e.target.closest('.os-combo-input');
   if(inp){const k=inp.dataset.kind,c=state.osCombo[k];if(!c)return;c.q=inp.value;c.hi=-1;c.open=!!c.q.trim();renderOsCombo(k);return;}
   const ugInp=e.target.closest('.os-pick-input');
-  if(ugInp){const k=ugInp.dataset.kind,c=state.ug[k];if(!c)return;c.q=ugInp.value;c.hi=-1;c.open=!!c.q.trim();renderUg(k);return;}
+  if(ugInp){const k=ugInp.dataset.kind,c=state.ug[k];if(!c)return;c.more=false;c.q=ugInp.value;c.hi=-1;c.open=!!c.q.trim();renderUg(k);return;}
 });
 document.addEventListener('keydown',e=>{
   const inp=e.target.closest('.os-combo-input');
@@ -1360,12 +1401,12 @@ document.addEventListener('keydown',e=>{
   if(ugInp){
     const k=ugInp.dataset.kind,c=state.ug[k];if(!c||!c.open)return;
     const matched=ugMatch(k);
-    if(e.key==='ArrowDown'){e.preventDefault();if(matched.length)c.hi=(c.hi+1)%matched.length;renderUg(k);}
-    else if(e.key==='ArrowUp'){e.preventDefault();if(matched.length)c.hi=(c.hi-1+matched.length)%matched.length;renderUg(k);}
+    if(e.key==='ArrowDown'){e.preventDefault();if(matched.length)c.hi=(c.hi+1)%matched.length;if(c.hi>=7)c.more=true;renderUg(k);}
+    else if(e.key==='ArrowUp'){e.preventDefault();if(matched.length)c.hi=(c.hi-1+matched.length)%matched.length;if(c.hi>=7)c.more=true;renderUg(k);}
     else if(e.key==='Enter'){
       e.preventDefault();
       if(matched.length){
-        c.sel=matched[c.hi>=0?c.hi:0].n;c.q='';c.hi=-1;c.open=false;ugInp.value='';state.pending[k]='staff';renderPicks();
+        c.sel=matched[c.hi>=0?c.hi:0].n;c.q='';c.hi=-1;c.open=false;ugInp.value='';state.pending[k]=identity(c.sel);renderPicks();
       }
     }
     else if(e.key==='Escape'){c.open=false;renderUg(k);}
@@ -1412,7 +1453,7 @@ document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]');if(!el)return;
   const act=el.dataset.act;
   if(!canViewAllCarts()&&['cartInfo','filter','source','toggleAdv','applyFilter'].includes(act))return;
-  if(!canViewAllOrders()&&['orderInfo','openOrderFilter','pickActor','ugPick','ugMore'].includes(act))return;
+  if(!canViewAllOrders()&&['openOrderFilter','ugPick','ugMore'].includes(act))return;
   if(act==='applyPerm'){
     const k=el.dataset.k;state.grants[k]=true;
     toast(k==='allCarts'?'已通过申请：可查看全店购物车':'已通过申请：可查看全店订单');
@@ -1488,11 +1529,11 @@ document.addEventListener('click',e=>{
     const s=CART.find(s=>s.id===el.dataset.s),i=s.items[el.dataset.index];
     showInfo(el,'加购详情',s.name+' · '+i.name+' · 共 '+quantity(i)+' 件',cartEvents(i));return;
   }
-  if(act==='orderInfo'||act==='detail'){
+  if(act==='detail'){
     const o=ORDERS.find(o=>o.id===el.dataset.id);
     if(!o||(!canViewAllOrders()&&o.who!==me()))return;
-    if(act==='detail')showDetail(o);
-    else showInfo(el,'订单操作详情',o.st+' · '+o.id,orderEvents(o));
+    showDetail(o);
+
     return;
   }
   if(act==='shipping'||act==='refundInfo'){
@@ -1509,13 +1550,9 @@ document.addEventListener('click',e=>{
     state.cartPending=el.dataset.value;state.cartDraft=[];
     byId('buyerQuery').value='';renderFilter();renderSheet();return;
   }
-  if(act==='pickActor'){
-    const {kind,value}=el.dataset;
-    state.pending[kind]=state.pending[kind]===value?'':value;
-    Object.assign(state.ug[kind],{sel:'',q:'',open:false});renderPicks();return;
-  }
+
   if(act==='resetActors'){
-    state.pending={};Object.values(state.ug).forEach(c=>Object.assign(c,{sel:'',q:'',open:false}));renderPicks();return;
+    state.pending={};Object.values(state.ug).forEach(c=>Object.assign(c,{sel:'',q:'',open:false,more:false}));renderPicks();return;
   }
   if(act==='clearOrders'){state.filters={};state.keyword='';renderOrders();return;}
 
@@ -1546,6 +1583,7 @@ document.addEventListener('click',e=>{
     state.osCombo={buyer:{q:'',hi:-1,open:false},payer:{q:'',hi:-1,open:false},canceller:{q:'',hi:-1,open:false}};
     renderOrderSearch();return;
   }
+  if(act==='cartMore'){state.cartMore=!state.cartMore;renderFilter();return;}
   if(act==='ugMore'){
     const k=el.dataset.kind,c=state.ug[k];c.more=!c.more;renderUg(k);return;
   }
@@ -1553,7 +1591,7 @@ document.addEventListener('click',e=>{
     const k=el.dataset.kind,u=el.dataset.n,c=state.ug[k];
     c.sel=(c.sel===u?'':u);c.q='';c.hi=-1;c.open=false;
     const input=document.querySelector('.os-picksec[data-kind="'+k+'"] .os-pick-input');if(input)input.value='';
-    state.pending[k]=c.sel?'staff':'';renderPicks();return;
+    state.pending[k]=c.sel?identity(c.sel):'';renderPicks();return;
   }
   if(act==='osApply'){
     state.osApplied=Object.fromEntries(Object.entries(state.osDraft).map(([k,v])=>[k,v.slice()]));
@@ -1601,7 +1639,7 @@ document.addEventListener('click',e=>{
       '<div class="foot"><button onclick="closeModal()">取消</button><button onclick="closeModal();toast(\'已提交结算（结算成员：\'+document.getElementById(\'checkoutWho\').value+\'）（Demo）\')">提交订单</button></div>');return;
   }
   // 商家筛选弹层
-  if(act==='filter'){byId('buyerQuery').value=byId('merchantQuery').value=state.merchantQuery='';byId('bsheet').scrollTop=0;state.cartPending=state.cartRole;state.cartDraft=state.cartApplied.slice();renderFilter();document.getElementById('shade').classList.add('open');document.getElementById('bsheet').classList.add('open');renderSheet();return;}
+  if(act==='filter'){state.cartMore=false;byId('buyerQuery').value=byId('merchantQuery').value=state.merchantQuery='';byId('bsheet').scrollTop=0;state.cartPending=state.cartRole;state.cartDraft=state.cartApplied.slice();renderFilter();document.getElementById('shade').classList.add('open');document.getElementById('bsheet').classList.add('open');renderSheet();return;}
   if(act==='closeSheet'){document.getElementById('shade').classList.remove('open');document.getElementById('bsheet').classList.remove('open');return;}
 
   if(act==='gotoShop'){
@@ -1610,7 +1648,7 @@ document.addEventListener('click',e=>{
     if(shop){shop.scrollIntoView({behavior:'smooth',block:'start'});shop.style.boxShadow='0 0 0 2px #ff6a00';setTimeout(()=>shop.style.boxShadow='',1600);}
     return;
   }
-  if(act==='clearFilter'){state.cartPending=state.merchantQuery=byId('merchantQuery').value='';state.cartDraft=[];byId('buyerQuery').value='';renderSheet();renderFilter();return;}
+  if(act==='clearFilter'){state.cartMore=false;state.cartPending=state.merchantQuery=byId('merchantQuery').value='';state.cartDraft=[];byId('buyerQuery').value='';renderSheet();renderFilter();return;}
   if(act==='applyFilter'){state.cartRole=state.cartPending;state.cartApplied=state.cartDraft.slice();byId('closeSheetBtn').click();render();screenEl.scrollTop=0;return;}
   if(act==='qty'){
     const s=CART.find(x=>x.id===el.dataset.s);if(!s)return;
@@ -1634,7 +1672,7 @@ document.addEventListener('click',e=>{
   }
 
 });
-byId('buyerQuery').addEventListener('input',renderFilter);
+byId('buyerQuery').addEventListener('input',()=>{state.cartMore=false;renderFilter();});
 document.getElementById('merchantQuery').addEventListener('input',e=>{state.merchantQuery=e.target.value;renderSheet();});
 function openDemoPage(){
   closeInfo();byId('closeSheetBtn').click();
