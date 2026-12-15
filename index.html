@@ -239,9 +239,6 @@ table.cart .col-op{width:70px;text-align:center}
 .cg-maker{color:#999;font-size:12px;margin-top:2px}
 .cg-code{color:#999;font-size:11px;margin-top:2px}
 .cg-date{color:#999;font-size:12px;margin-top:2px}
-.cg-addinfo{color:#888;font-size:12px;margin-top:3px;line-height:1.6}
-.cg-addinfo .who{color:#2f7de1}
-.cg-addinfo .at{color:#aaa}
 .cart-price{color:#333;font-weight:700}
 .cart-step{display:inline-flex;align-items:center;border:1px solid #ddd;height:26px}
 .cart-step button{width:24px;height:24px;border:0;background:#f7f7f7;color:#666;font-size:15px;line-height:1}
@@ -649,9 +646,8 @@ function renderCart(){
     if(!collapsed) x.items.forEach((it)=>{
       const ii=s.items.indexOf(it);
       const amt=(parseFloat(it.price)*it.qty).toFixed(2);
-      const adds=(it.adds||[{w:it.who,t:it.at}]).filter(a=>canViewAllCarts()||a.w==='陈艳').map(a=>'<div><span class="who">'+a.w+'</span> 于 <span class="at">'+a.t+'</span> 加购</div>').join('');
       h+='<tr><td><input type="checkbox" checked></td>'+
-         '<td><div class="cg"><div class="cg-img">'+it.img+'</div><div><div class="cg-name">'+it.name+'</div><div class="cg-spec">'+it.spec+'</div><div class="cg-maker">'+it.maker+'</div>'+(it.code?'<div class="cg-code">'+it.code+'</div>':'')+'<div class="cg-date">有效期至：'+it.valid+'　生产日期：'+it.prod+'</div><div class="cg-addinfo">'+adds+'</div></div></div></td>'+
+         '<td><div class="cg"><div class="cg-img">'+it.img+'</div><div><div class="cg-name">'+it.name+'</div><div class="cg-spec">'+it.spec+'</div><div class="cg-maker">'+it.maker+'</div>'+(it.code?'<div class="cg-code">'+it.code+'</div>':'')+'<div class="cg-date">有效期至：'+it.valid+'　生产日期：'+it.prod+'</div></div></div></td>'+
          '<td><span class="cart-price">¥'+it.price+'</span></td>'+
          '<td><div class="cart-step"><button data-act="cartQty" data-d="-1" data-s="'+s.id+'" data-i="'+ii+'">−</button><input value="'+it.qty+'" readonly><button data-act="cartQty" data-d="1" data-s="'+s.id+'" data-i="'+ii+'">+</button></div>'+(it.limit?'<div class="cart-limit">'+it.limit+'</div>':'')+'</td>'+
          '<td><span class="cart-amt">¥'+amt+'</span></td>'+
