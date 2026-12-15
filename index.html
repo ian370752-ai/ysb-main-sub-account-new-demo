@@ -336,7 +336,7 @@ table.cart .col-op{width:70px;text-align:center}
           <button class="cart-coupon" data-act="tip">去智选对比价格</button>
         </div>
         <div class="cart-tools" id="cartFilters">
-          <span class="cart-search"><input id="cartKw" placeholder="输入商品名称搜索" autocomplete="off"><button data-act="searchCart">搜索</button></span>
+          <span class="cart-search"><input id="cartKw" placeholder="搜索商品或商家" autocomplete="off"><button data-act="searchCart">搜索</button></span>
           <span class="cart-merchant" data-act="merchantJump"><b>共 <span id="cartMerchantCount">2</span> 个商家</b>，点击可跳转到购物车中指定商家 ▾</span>
           <span class="filter-item" id="cartBuyerFilter"><span class="lab">加购用户：</span><span class="combo mcombo" data-mcombo="cartbuyer" style="width:110px"><input type="text" class="mval" readonly placeholder="全部成员" title=""><span class="caret">▾</span><div class="mcombo-pop"><input class="msearch" type="text" placeholder="输入姓名搜索"><div class="mlist"></div><div class="mfoot2"><a data-act="mclear">清空</a></div></div></span></span>
           <button class="btn-o" data-act="searchCart">搜索</button>
@@ -539,9 +539,9 @@ function syncMComboUI(){
 function renderOrders(){
   const area=document.getElementById("orderArea");
   const viewAll=canViewAllOrders();
-  document.getElementById("orderFilters").style.display=viewAll?"":"none";
+  document.getElementById("orderFilters").style.display=state.role==="guest"?"none":"";
   // 店员视图隐藏三类用户筛选器
-  document.querySelectorAll(".mcombo").forEach(c=>{const fi=c.closest(".filter-item");if(fi)fi.style.display=state.role==="admin"?"":"none";});
+  document.querySelectorAll("#orderFilters .mcombo").forEach(c=>{const fi=c.closest(".filter-item");if(fi)fi.style.display=viewAll?"":"none";});
   const kw=comboVal("kw").toLowerCase(), store=comboVal("store"), type=document.getElementById("oType").value;
   const scope=document.getElementById("oScope").value, tm=document.getElementById("oTime").value;
   const from=document.getElementById("oFrom").value, to=document.getElementById("oTo").value;
@@ -570,7 +570,7 @@ function renderOrders(){
     area.innerHTML='<div class="empty"><img src="data:image/png;base64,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" alt="空状态"><div>您还没有采购订单,暂无符合条件的采购订单</div></div>';
     return;
   }
-  let h='<table class="grid"><thead><tr><th style="width:24%">订单信息</th><th>应付金额（元）</th><th>优惠金额（元）</th><th>实付金额（元）</th><th>订单状态</th><th>操作</th>'+(viewAll?'<th style="width:19%">操作记录</th>':'')+'</tr></thead><tbody>';
+  let h='<table class="grid"><thead><tr><th style="width:24%">订单信息</th><th>应付金额（元）</th><th>优惠金额（元）</th><th>实付金额（元）</th><th>订单状态</th><th>操作</th><th style="width:19%">操作记录</th></tr></thead><tbody>';
   rows.forEach((o,ri)=>{
     const code=o.code;
     const imgs=['💊','🧴','📦','🧪'];
@@ -582,31 +582,35 @@ function renderOrders(){
        '</td>'+
        '<td class="amt">'+o.pay+'</td><td>'+o.off+'</td>'+
        '<td class="amt">'+o.real+'<div class="pay-detail" data-pd="'+ri+'"><a data-act="payDetail" data-i="'+ri+'">支付明细 ▾</a><div class="pd-box">专品券：¥0.56<br>专家优惠：¥'+o.off+'</div></div></td>'+
-       '<td>'+o.status+'<div style="margin-top:6px"><button class="btn-blue" data-act="orderDetail" data-i="'+ri+'">订单详情</button></div></td>'+
+       '<td>'+o.status+'<div style="margin-top:6px"><button class="btn-blue" data-act="orderDetail" data-order="'+o.no+'">订单详情</button></div></td>'+
        '<td><a data-act="tip">查看详情</a></td>'+
-       (viewAll?'<td><div class="op-log">'+ORDER_OPS[o.no].slice(0,3).map(x=>'<div class="op-item"><span class="op-dot"></span><span class="op-t">'+x.t.slice(5)+'</span><span class="op-w">'+x.w+'</span> '+x.a+'</div>').join('')+'</div><a class="op-more" data-act="opLog" data-i="'+ri+'">查看全部 ›</a></td>':'')+'</tr>';
+       '<td><div class="op-log">'+ORDER_OPS[o.no].slice(0,3).map(x=>'<div class="op-item"><span class="op-dot"></span><span class="op-t">'+x.t.slice(5)+'</span><span class="op-w">'+x.w+'</span> '+x.a+'</div>').join('')+'</div><a class="op-more" data-act="opLog" data-order="'+o.no+'">查看全部 ›</a></td></tr>';
   });
-  if(!rows.length) h+='<tr><td colspan="'+(viewAll?7:6)+'" style="text-align:center;color:#aaa">当前筛选条件下暂无订单</td></tr>';
+  if(!rows.length) h+='<tr><td colspan="'+7+'" style="text-align:center;color:#aaa">当前筛选条件下暂无订单</td></tr>';
   h+='</tbody></table>';
   area.innerHTML=h;
+}
+function visiblePcCart(){
+  const kw=state.cartKwApplied.trim().toLowerCase();
+  return state.role==="guest"?[]:CART.map(s=>{
+    let items=s.items.slice();
+    if((state.role==="member"||state.role==="memberAdmin")&&!state.grants.allCarts) items=items.filter(i=>i.who==="陈艳");
+    if(canViewAllCarts()&&state.cartApplied.length) items=items.filter(i=>state.cartApplied.includes(i.who));
+    if(kw&&!s.name.toLowerCase().includes(kw)) items=items.filter(i=>i.name.toLowerCase().includes(kw)||i.spec.toLowerCase().includes(kw)||i.maker.toLowerCase().includes(kw));
+    return {s:s,items:items};
+  }).filter(x=>x.items.length);
 }
 function renderCart(){
   const area=document.getElementById("cartArea");
   // 筛选器仅店长或已获“查看全部购物车”权限的店员可见；普通店员按原图无筛选器
-  document.getElementById("cartFilters").style.display=canViewAllCarts()?"":"none";
+  document.getElementById("cartFilters").style.display=state.role==="guest"?"none":"";
+  document.getElementById("cartBuyerFilter").style.display=canViewAllCarts()?"":"none";
   if(state.role==="guest"){
     document.getElementById("cartMerchantCount").textContent="0";
     area.innerHTML='<div class="empty"><div style="font-size:40px;margin-bottom:8px">🛒</div>购物车是空的<br><span style="font-size:12px">请先申请加入药店并完成认证</span></div>';
     return;
   }
-  const kw=state.cartKwApplied.trim().toLowerCase();
-  let shops=CART.map(s=>{
-    let items=s.items.slice();
-    if((state.role==="member"||state.role==="memberAdmin")&&!state.grants.allCarts) items=items.filter(i=>i.who==="陈艳");
-    if(state.cartApplied.length) items=items.filter(i=>state.cartApplied.includes(i.who));
-    if(kw) items=items.filter(i=>i.name.toLowerCase().includes(kw)||i.spec.toLowerCase().includes(kw)||i.maker.toLowerCase().includes(kw));
-    return {s:s,items:items};
-  }).filter(x=>x.items.length);
+  const shops=visiblePcCart();
   document.getElementById("cartMerchantCount").textContent=shops.length;
   if(!shops.length){
     area.innerHTML='<div class="empty"><div style="font-size:40px;margin-bottom:8px">🛒</div>购物车是空的<br><span style="font-size:12px">没有符合筛选条件的商品</span></div>';
@@ -617,15 +621,16 @@ function renderCart(){
   shops.forEach((x,si)=>{
     const s=x.s;
     // 店铺行右侧：只显示"谁在何时加购"，不重复展示加购明细入口
-    const addInfo=s.adds.map(a=>'<div><span class="who">'+a.w+'</span> 于 <span class="at">'+a.t+'</span> 将商品加入了购物车</div>').join('');
+    const addInfo=s.adds.filter(a=>canViewAllCarts()||a.w==='陈艳').map(a=>'<div><span class="who">'+a.w+'</span> 于 <span class="at">'+a.t+'</span> 将商品加入了购物车</div>').join('');
     const collapsed=!!state.cartCollapsed[s.id];
     h+='<tr class="cart-shop" id="shop-'+s.id+'"><td colspan="6"><div class="shop-line"><input type="checkbox" checked>'+
        '<span class="shop-badge">'+s.badge+'</span><span class="shop-title">'+s.name+'</span><span class="shop-pack">（'+s.pack+'）</span>'+
        '<span class="cart-addinfo">'+addInfo+'</span></div>'+
        '<div class="shop-note">'+s.name+' '+s.note+'　<a data-act="tip">去凑单 ›</a>'+(s.ship?'　发货地：'+s.ship:'')+'</div></td></tr>';
-    if(!collapsed) x.items.forEach((it,ii)=>{
+    if(!collapsed) x.items.forEach((it)=>{
+      const ii=s.items.indexOf(it);
       const amt=(parseFloat(it.price)*it.qty).toFixed(2);
-      const adds=(it.adds||[{w:it.who,t:it.at}]).map(a=>'<div><span class="who">'+a.w+'</span> 于 <span class="at">'+a.t+'</span> 加购</div>').join('');
+      const adds=(it.adds||[{w:it.who,t:it.at}]).filter(a=>canViewAllCarts()||a.w==='陈艳').map(a=>'<div><span class="who">'+a.w+'</span> 于 <span class="at">'+a.t+'</span> 加购</div>').join('');
       h+='<tr><td><input type="checkbox" checked></td>'+
          '<td><div class="cg"><div class="cg-img">'+it.img+'</div><div><div class="cg-name">'+it.name+'</div><div class="cg-spec">'+it.spec+'</div><div class="cg-maker">'+it.maker+'</div>'+(it.code?'<div class="cg-code">'+it.code+'</div>':'')+'<div class="cg-date">有效期至：'+it.valid+'　生产日期：'+it.prod+'</div><div class="cg-addinfo">'+adds+'</div></div></div></td>'+
          '<td><span class="cart-price">¥'+it.price+'</span></td>'+
@@ -932,9 +937,9 @@ document.addEventListener("click",e=>{
   }
   if(act==="searchOrders"){state.buyers=state.buyerDraft.slice();state.payerApplied=state.payerDraft.slice();state.cancelApplied=state.cancelDraft.slice();renderOrders();toast("已按筛选条件查询（Demo）");return;}
   if(act==="searchCart"){
-    state.cartApplied=state.cartDraft.slice();
+    state.cartApplied=canViewAllCarts()?state.cartDraft.slice():[];
     const k=document.getElementById("cartKw");state.cartKwApplied=k?k.value.trim():"";
-    renderCart();toast("已按加购用户筛选购物车（Demo）");return;
+    renderCart();toast("已筛选购物车（Demo）");return;
   }
   if(act==="resetCart"){
     const k=document.getElementById("cartKw");if(k)k.value="";
@@ -947,9 +952,10 @@ document.addEventListener("click",e=>{
     const s=el.dataset.s;state.cartCollapsed[s]=!state.cartCollapsed[s];renderCart();return;
   }
   if(act==="merchantJump"){
-    let hh='<h3>跳转到指定商家</h3><div class="perm-sub">共 '+CART.length+' 个商家，点击跳转到购物车中对应商家的商品。</div>'+
+    const shops=visiblePcCart();
+    let hh='<h3>跳转到指定商家</h3><div class="perm-sub">共 '+shops.length+' 个商家，点击跳转到购物车中对应商家的商品。</div>'+
       '<table class="grid"><thead><tr><th>商家</th><th>商品数</th><th>小计</th><th>操作</th></tr></thead><tbody>';
-    CART.forEach(s=>{const sub=s.items.reduce((a,i)=>a+parseFloat(i.price)*i.qty,0);hh+='<tr><td>'+s.name+'</td><td>'+s.items.length+'</td><td>¥'+sub.toFixed(2)+'</td><td><a data-act="doJump" data-s="'+s.id+'" style="color:#3377bb;cursor:pointer">跳转 ›</a></td></tr>';});
+    shops.forEach(({s,items})=>{const sub=items.reduce((a,i)=>a+parseFloat(i.price)*i.qty,0);hh+='<tr><td>'+s.name+'</td><td>'+items.length+'</td><td>¥'+sub.toFixed(2)+'</td><td><a data-act="doJump" data-s="'+s.id+'" style="color:#3377bb;cursor:pointer">跳转 ›</a></td></tr>';});
     hh+='</tbody></table><div class="mfoot"><button class="btn-g" onclick="closeModal()">关闭</button></div>';
     openModal(hh,true);return;
   }
@@ -960,21 +966,22 @@ document.addEventListener("click",e=>{
   }
   if(act==="cartQty"){
     const s=CART.find(x=>x.id===el.dataset.s);if(!s)return;
-    const it=s.items[+el.dataset.i];if(!it)return;
+    const it=s.items[+el.dataset.i];if(!it||(!canViewAllCarts()&&it.who!=="陈艳"))return;
     it.qty=Math.max(1,Math.min(99,it.qty+(+el.dataset.d)));renderCart();return;
   }
   if(act==="cartDelOne"){
     const s=CART.find(x=>x.id===el.dataset.s);if(!s)return;
-    const name=s.items[+el.dataset.i].name;
+    const it=s.items[+el.dataset.i];if(!it||(!canViewAllCarts()&&it.who!=="陈艳"))return;
+    const name=it.name;
     s.items.splice(+el.dataset.i,1);renderCart();toast('已从购物车删除「'+name+'」（Demo）');return;
   }
   if(act==="cartDelSel"){
-    const n=CART.reduce((a,s)=>a+s.items.length,0);
+    const n=visiblePcCart().reduce((a,{items})=>a+items.length,0);
     if(!n){toast('请先勾选要删除的商品');return;}
-    CART.forEach(s=>s.items=[]);renderCart();toast('已删除选中的 '+n+' 种商品（Demo）');return;
+    CART.forEach(s=>s.items=canViewAllCarts()?[]:s.items.filter(i=>i.who!=="陈艳"));renderCart();toast('已删除选中的 '+n+' 种商品（Demo）');return;
   }
   if(act==="cartClear"){
-    CART.forEach(s=>s.items=[]);renderCart();toast('已清理购物车（Demo）');return;
+    CART.forEach(s=>s.items=canViewAllCarts()?[]:s.items.filter(i=>i.who!=="陈艳"));renderCart();toast('已清理购物车（Demo）');return;
   }
   if(act==="checkout"){
     const who=[...new Set(CART.flatMap(s=>s.items.map(i=>i.who)))];
@@ -984,17 +991,8 @@ document.addEventListener("click",e=>{
   }
   if(act==="payDetail"){const pd=el.closest(".pay-detail");if(pd)pd.classList.toggle("open");return;}
   if(act==="opLog"||act==="orderDetail"){
-    const kw=comboVal("kw").toLowerCase(),store=comboVal("store");
-    const rows=ORDERS.filter(o=>{
-      if(state.role==="guest")return false;
-      if((state.role==="member"||state.role==="memberAdmin")&&o.user!=="陈艳")return false;
-      if(state.orderStatus!=="全部订单"&&o.status!==state.orderStatus)return false;
-      if(state.buyers.length&&!state.buyers.includes(o.user))return false;
-      if(kw&&!(o.no.toLowerCase().includes(kw)||o.goods.toLowerCase().includes(kw)))return false;
-      if(store&&!o.store.includes(store))return false;
-      return true;
-    });
-    const o=rows[+el.dataset.i];if(!o)return;
+    const o=ORDERS.find(o=>o.no===el.dataset.order);
+    if(!o||state.role==="guest"||(!canViewAllOrders()&&o.user!=="陈艳"))return;
     if(act==="orderDetail"){
       let dh='<h3>订单详情 - '+o.no+'</h3><div style="line-height:2;color:#555">'+
         '<div><b>订单编号：</b>'+o.no+'　<b>预约码：</b>'+(o.code||'574070514677545')+'</div>'+
