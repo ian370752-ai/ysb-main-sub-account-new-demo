@@ -500,6 +500,41 @@ body:has(.bsheet.open) #demoFab{visibility:hidden}
 .order-tot b{font-size:14px;color:#eb5c00}
 .order-btns button{border-radius:5px;padding:7px 10px}
 @media(max-width:355px){.order-body{gap:6px}.order-thumb{flex-basis:68px}.pack-photo{width:68px;height:68px}.order-btns button{padding:6px}.order-body .pname{font-size:14px}}
+#detailDock{display:none;position:absolute;bottom:0;left:0;right:0;background:white;padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #eee;z-index:31;text-align:right}
+.phone:has(#page-detail.show) #detailDock{display:block}
+.phone:has(#page-detail.show) .screen{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
+#detailDock button{background:white;border:1px solid #aaa;border-radius:5px;font-size:14px;color:#555;padding:7px 14px;cursor:pointer}
+.detailNav{background:#ff6200;color:white;position:sticky;top:0;z-index:22;padding:10px 12px}
+.detailNav .detailTitle{margin:0;line-height:30px}
+.detailNav .detailBack{top:9px;width:34px;left:5px}
+#page-detail .detailCard{font-size:14px;line-height:1.65;margin-bottom:7px}
+#page-detail .history{margin:0;padding-bottom:10px}
+#page-detail .historyRow{grid-template-columns:4.2em 1fr auto;font-size:13px}
+#page-detail .historyRow time{grid-column:auto}
+#page-detail .order-body{margin-top:16px}
+#page-detail .pack-count{display:none}
+.giftFlag{background:#82af19;color:white;font-size:11px;padding:1px 5px;position:absolute;top:0;left:0}
+.detailInfo section{padding:14px 0}
+.detailInfo section+section{border-top:1px solid #eee}
+#page-detail .detailInfo{padding:0 14px}
+.detailInfo h4{font-size:15px;font-weight:500;margin:0 0 11px}
+.detailInfo .subtle{margin:7px 0}
+.detailInfo .linkbtn{padding:7px 10px;color:#444;background:#f5f5f5;border-radius:4px}
+.detailShop{font-size:16px;font-weight:500}
+.detailQty{float:right;color:#888;font-size:15px}
+.suggestProduct{display:block;text-align:left;border:1px solid #dedede;background:white;color:#444;border-radius:4px;padding:5px 7px;margin-top:6px;width:100%;font-size:13px;cursor:pointer}
+.suggestProduct:after{content:'›';float:right;color:#888}
+.bill summary{display:flex;align-items:center;gap:5px;list-style:none}
+.bill summary::-webkit-details-marker{display:none}
+.bill .amount{margin-left:auto}
+.bill summary:after{content:'⌄';color:#888}
+.bill[open] summary:after{content:'⌃'}
+.bill .between{font-size:13px;color:#666;margin-top:6px}
+.refundLine{width:100%;border:0;background:white;color:#444;text-align:left;cursor:pointer;font:inherit}
+.refundLine .between+.between{margin-top:9px}
+#page-detail .helpRow{justify-content:space-around}
+.helpRow .linkbtn{color:#333;font-size:16px}
+@media(max-width:350px){#page-detail .historyRow{grid-template-columns:5em 1fr}#page-detail .historyRow time{grid-column:2}}
 </style>
 </head>
 <body>
@@ -684,6 +719,7 @@ body:has(.bsheet.open) #demoFab{visibility:hidden}
         </div>
 
       </div>
+      <div id="detailDock"></div>
       <div id="cartDock">
           <div class="promo"><b>凑单优惠</b><span id="promoText"></span><span class="go" data-act="tip">去凑单 ›</span></div>
           <div class="cartfoot">
@@ -851,7 +887,11 @@ function setOrderItems(order,items,services){
 setOrderItems(samples[1],[orderLine(ORDERS[1],2),orderLine(ORDERS[5],1)],['退货运费险','七天无理由退货']);
 setOrderItems(samples[2],[orderLine(ORDERS[4],3),orderLine(ORDERS[6],1),orderLine(ORDERS[3],2)],['仅电子资质','七天无理由退货']);
 const refundedPair=sampleOrder(0,'YS2126120863707822',['张明','梁颖愉']);
-setOrderItems(refundedPair,[orderLine(ORDERS[1],2),orderLine(ORDERS[2],1)],[]);
+Object.assign(refundedPair,{deliver:'采药易旗舰店',method:'花呗',shipping:'顺丰/跨越/德邦/中通/京东/丹鸟快递：符合条件即可'});
+setOrderItems(refundedPair,[
+  {name:'【首推】【赠品】特一 小儿咳喘灵颗粒1g*18袋',maker:'海南海力制药有限公司',qty:5,price:'0.00',unit:'盒',gift:true},
+  {name:'【首推】15盒包邮 特一 枫蓼肠胃康片0.3g*36片',maker:'特一药业集团股份有限公司',qty:15,price:'7.18',unit:'盒'}
+],[]);
 ORDERS.push(...samples,refundedPair);
 for(const order of ORDERS){
   order.items??=[orderLine(order)];
@@ -992,7 +1032,7 @@ document.addEventListener('keydown',e=>{
 function orderMeta(o){
   const refund=o.ops.find(x=>x.a==='退款完成');
   const pay=o.ops.find(x=>x.a==='完成支付');
-  const company={'药宝康旗舰店':'重庆祥耀医药有限公司','九州通医药旗舰店':'九州通医药集团股份有限公司','天泰医药旗舰店':'天泰医药有限公司','康美医药旗舰店':'康美药业股份有限公司'}[o.deliver];
+  const company={'采药易旗舰店':'广东东健医药有限公司','药宝康旗舰店':'重庆祥耀医药有限公司','九州通医药旗舰店':'九州通医药集团股份有限公司','天泰医药旗舰店':'天泰医药有限公司','康美医药旗舰店':'康美药业股份有限公司'}[o.deliver];
   const note={'待付款':'下单成功，等待付款','待发货':'下单成功，订单审核中','待收货':'商家已发货，等待签收','待评价':'已确认收货，等待评价','交易取消':'订单已取消，已退款','退款/售后':'已退款','已完成':'交易完成'}[o.status];
   return {company,note,pay,refund,label:pay?'实付款':'待付款',amount:pay?o.real:o.tot};
 }
@@ -1003,15 +1043,15 @@ function orderPicture(i,refunded){
   return `<div class="order-thumb">
     <div class="pack-photo" role="img" aria-label="${i.name}" title="${i.name}">
       <div class="pack-sample" style="--ink:${tone}"><span>${title}</span></div>
-      <span class="pack-count">×${i.qty}${i.unit}</span>
+      ${i.gift?'<span class="giftFlag">赠品</span>':''}      <span class="pack-count">×${i.qty}${i.unit}</span>
     </div>
     ${refunded?'<span class="refund-tag">退款成功</span>':''}
   </div>`;
 }
 function productText(i,detail=false){
   return `<div class="pinfo"><div class="pname">${i.name}</div><div class="pmaker">${i.maker}</div>
-    ${detail?'<span class="serviceTag trace">追溯码</span>':''}
-    <div><b class="price">¥${i.price}</b><small class="unit">/${i.unit}</small></div></div>`;
+    ${detail&&!i.gift?'<span class="serviceTag trace">追溯码</span>':''}
+    <div>${i.gift?'':`<b class="price">¥${i.price}</b><small class="unit">/${i.unit}</small>`}${detail?`<span class="detailQty">×${i.qty}</span>`:''}</div></div>`;
 }
 function serviceRow(o){
   return o.services.length?`<div class="order-services">${o.services.map(s=>`<span class="serviceTag">${s}</span>`).join('')}</div>`:'';
@@ -1030,13 +1070,19 @@ function orderServices(o){
   return `<button data-act="shipping" data-id="${o.id}">查看配送</button>`+
     `<button class="main" data-act="tip">${o.status==='待付款'?'去付款':'再次购买'}</button>`;
 }
+function suggestion(i){return i.name.replace(/^【.*?】/,'').replace(/^\d+盒包邮\s*/,'').split(/\d/)[0].trim();}
 function showDetail(o){
   orderScroll=screenEl.scrollTop;
   const {pay,note,refund,company,label,amount}=orderMeta(o);
+  const method=o.method||'支付宝';
+  const pending=o.status==='待发货';
+  byId('detailDock').innerHTML=`<button data-act="${refund?'refundInfo':'shipping'}" data-id="${o.id}">${refund?'退款详情':'查看配送'}</button>`;
   byId('page-detail').innerHTML=`
-    <div class="detailHero">
+    <div class="detailNav">
       <button class="detailBack" data-act="returnOrders" aria-label="返回订单列表">‹</button>
-      <div class="detailTitle">${o.st}</div>
+      <div class="detailTitle">${refund?'交易关闭':o.st}</div>
+    </div>
+    <div class="detailHero">
       <div class="detailCard"><div class="between"><strong>${o.st}</strong><button class="linkbtn" data-act="shipping" data-id="${o.id}">查看配送 ›</button></div>
         <div>${note}</div><div class="subtle">更新时间　${dateTime(o.ops.at(-1).t)}</div></div>
     </div>
@@ -1046,21 +1092,34 @@ function showDetail(o){
       ${pay?`<div>付款时间　${dateTime(pay.t)}</div>`:''}
       创建时间　${dateTime(o.time)}
     </div>
-    ${orderHistory(o)}
     <div class="detailCard"><b>收货人　梁女士　135****0221</b>
       <div><span class="serviceTag">已认证</span> ${curShop().name}</div>
       <div class="subtle">广东省广州市海珠区某街道（演示地址）</div></div>
-    <div class="detailCard between"><button class="linkbtn" data-act="tip">申请售后</button><button class="linkbtn" data-act="tip">联系商家</button></div>
-    <div class="detailCard"><b>${o.deliver}</b>
+    <div class="detailCard between helpRow"><button class="linkbtn" data-act="tip">申请售后</button><button class="linkbtn" data-act="tip">联系商家</button></div>
+    <div class="detailCard"><div class="detailShop">${o.deliver}</div>
       <div class="subtle">经营企业：${company}</div>
-      ${o.items.map(i=>`<div class="order-body">${orderPicture(i,refund)}${productText(i,true)}</div>`).join('')}${serviceRow(o)}<hr>
-      <div>配送商：${o.deliver}</div><div class="subtle">配送说明：${o.status==='待付款'?'付款后安排配送':note}</div><hr>
-      <div class="between">商品总额<span>${o.tot}</span></div>
-      <div class="between">${label}${pay?'（支付宝）':''}<strong class="amount">${amount}</strong></div>
-      ${refund?`<div class="between">已退款 ${o.real}<button class="linkbtn" data-act="refundInfo" data-id="${o.id}">退款详情 ›</button></div>`:''}
+      ${o.items.map((i,index)=>`<div class="order-body">${orderPicture(i,refund)}
+        <div class="pinfo">${productText(i,true)}
+        ${pending?`<button class="suggestProduct" data-act="findSimilar" data-id="${o.id}" data-index="${index}">猜您想找　${suggestion(i)}</button>`:''}</div>
+      </div>`).join('')}${serviceRow(o)}
+      <div class="subtle" style="margin:18px 0">配送商：${o.deliver}<br>${o.shipping||(pending?'默认配送说明':note)}</div><hr>
+      <details class="bill"><summary><b>${label}</b>${pay?'（'+method+'）':''}<strong class="amount">${amount}</strong></summary>
+        <div class="between">商品总额<span>${o.tot}</span></div>
+        <div class="between">运费<span>¥0.00</span></div>
+      </details>
     </div>
-    <div class="detailCard"><details><summary>资质需求</summary>本单以电子形式提供资质。</details>
-    </div>`;
+    ${refund?`<button class="detailCard refundLine" data-act="refundInfo" data-id="${o.id}">
+       <span class="between">已退款<span>›</span></span>
+       <span class="between">实际退款（${method}）<span>${o.real}</span></span></button>`:''}
+    <div class="detailCard detailInfo">
+      <section><h4>资质需求</h4>无需求
+        ${pending?`<div class="subtle">订单进入【分拣中】状态后，可下载商家首营电子版资质</div>
+        <button class="linkbtn" data-act="qualification">企业首营资料 ›</button>`:''}
+      </section>
+      <section><h4>发票信息</h4>当前发票类型：普票（接受电子发票）</section>
+      <section><h4>留言信息</h4>${o.message||'无'}</section>
+    </div>
+    ${orderHistory(o)}`;
   state.page='detail';render();screenEl.scrollTop=0;
 }
 state.cartRole=state.cartPending='';
@@ -1630,12 +1689,18 @@ document.addEventListener('click',e=>{
 
     return;
   }
+  if(act==='qualification'){toast('订单进入分拣中后可下载企业首营资料');return;}
+  if(act==='findSimilar'){
+    const o=ORDERS.find(x=>x.id===el.dataset.id);
+    startSearch();byId('osQuery').value=suggestion(o.items[el.dataset.index]);
+    state.page='orderSearch';render();screenEl.scrollTop=0;return;
+  }
   if(act==='shipping'||act==='refundInfo'){
     const o=ORDERS.find(x=>x.id===el.dataset.id);
     const {note,refund,company}=orderMeta(o);
     const sent=o.ops.find(x=>x.a==='确认发货');
     if(act==='shipping')modal(`<h3>配送信息</h3><p>${note}</p><p>配送商：${o.deliver}</p><p>经营企业：${company}</p><p>${sent?'发货时间：'+dateTime(sent.t):'暂无发货信息'}</p>`);
-    else if(refund)modal(`<h3>整单退款完成</h3><p>退款金额：${o.real}</p><p>退款时间：${dateTime(refund.t)}</p><p>原路退回支付宝</p>`);
+    else if(refund)modal(`<h3>整单退款完成</h3><p>退款金额：${o.real}</p><p>退款时间：${dateTime(refund.t)}</p><p>原路退回${o.method||'支付宝'}</p>`);
     return;
   }
   if(act==='returnOrders'){state.page='orders';render();screenEl.scrollTop=orderScroll;return;}
@@ -1771,9 +1836,12 @@ byId('buyerQuery').addEventListener('input',()=>{state.cartMore=false;renderFilt
 document.getElementById('merchantQuery').addEventListener('input',e=>{state.merchantQuery=e.target.value;renderSheet();});
 function openDemoPage(){
   closeInfo();byId('closeSheetBtn').click();
-  state.page=['#orders','#refund'].includes(location.hash)?'orders':'cart';
+  const example=location.hash==='#dispatch-detail'?'YS2126120814420822':location.hash==='#refund-detail'?'YS2126120863707822':'';
+  state.page=example||['#orders','#refund'].includes(location.hash)?'orders':'cart';
   if(state.page==='orders')state.orderStatus=location.hash==='#refund'?'退款/售后':'全部';
   render();screenEl.scrollTop=0;
+  const o=ORDERS.find(order=>order.id===example);
+  if(o&&state.role!=='guest'&&(canViewAllOrders()||o.who===me()))showDetail(o);
 }
 window.addEventListener('hashchange',openDemoPage);
 openDemoPage();
