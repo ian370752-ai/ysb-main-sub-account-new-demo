@@ -253,22 +253,28 @@ table.cart .col-op{width:70px;text-align:center}
 .cart-foot .foot-total{margin-left:auto;color:#555;font-size:14px}
 .cart-foot .foot-total b{color:#ff6a00;font-size:19px}
 .cart-foot .btn-checkout{border:0;background:#ff6a00;color:#fff;border-radius:3px;padding:9px 26px;font-size:15px;font-weight:700}
-.store-scope{border-bottom:1px solid #eee;padding:0 0 18px;margin-bottom:16px}
-.scope-top,.scope-options,.scope-tools{display:flex;align-items:center;gap:12px}
-.scope-top .perm-title{margin:0}
-.scope-top small,.scope-help{font-size:13px;color:#777}
-.scope-top strong{color:#ef6100}
-.scope-top input{margin-left:auto;width:284px;border:1px solid #ddd;border-radius:4px;padding:8px 11px;font-size:14px;outline-color:#ff8c39}
-.scope-tools{margin:12px 0 9px;font-size:14px}
+.store-trigger{width:420px;max-width:100%;background:white;border:1px solid #ddd;border-radius:4px;padding:8px 12px;text-align:left;color:#333;font-size:14px;cursor:pointer}
+.store-trigger:after{content:"";float:right;width:7px;height:7px;border:solid #888;border-width:0 2px 2px 0;transform:rotate(45deg);margin:3px 2px}
+.store-trigger[aria-expanded=true],.store-trigger:hover{border-color:#ff7518}
+.store-trigger[aria-expanded=true]:after{transform:rotate(225deg);margin-top:7px}
+.store-trigger strong,.store-menu strong{color:#f60}
+.store-menu{position:fixed;inset:auto;margin:0;padding:10px 0 4px;background:#fff;border:1px solid #eee;border-radius:5px;box-shadow:0 5px 20px #0002;overflow:auto;overscroll-behavior:contain;color:#333;font-size:14px}
+.store-menu .find-store{display:flex;align-items:center;gap:10px;border:1px solid #ddd;margin:0 10px 5px;padding:0 12px;border-radius:4px}
+.find-store:before{content:"";width:11px;height:11px;border:1.5px solid #999;border-radius:50%;box-shadow:7px 0 0 -5px #999;transform:rotate(45deg)}
+.store-menu input[type=search]{min-width:0;flex:1;border:none;font-size:14px;outline:none;height:33px}
+.find-store:focus-within{border-color:#ff9a55}
+.scope-tools,.scope-options label,.store-option{display:flex;align-items:center;gap:8px;padding:8px 14px;cursor:pointer}
+.scope-tools{border-bottom:1px solid #eee}
+.scope-tools label{cursor:pointer}
 .scope-tools button{border:0;background:none;color:#d95200;cursor:pointer;padding:0}
-.scope-tools .scope-help{margin-left:auto}
-.scope-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-height:155px;overflow:auto;gap:8px}
-.scope-options label{display:flex;align-items:center;gap:7px;padding:9px 10px;border:1px solid #ddd;border-radius:4px;font-size:14px;cursor:pointer;overflow-wrap:anywhere}
-.scope-options label:has(:checked){color:#cf5100;border-color:#ff9a55;background:#fff3e9}
-.store-scope input[type=checkbox]{accent-color:#ff6a00;vertical-align:middle;margin:0 4px 0 0;flex:none}
-.scope-options .scope-help{grid-column:1/-1;text-align:center;padding:14px;background:#fafafa}
+#scopeCount{margin-left:auto;color:#777}
+.store-menu input[type=checkbox]{accent-color:#ff6a00;vertical-align:middle;margin:0 4px 0 0}
+.scope-options label:hover,.store-option:hover,.store-option:focus-visible{background:#fff5eb}
+.scope-help,#scopeHint:not(:empty){padding:6px 14px;font-size:13px;color:#888}
+.store-option{border:0;background:white;width:100%;font-size:14px;justify-content:space-between}
+.store-option[aria-pressed=true]{color:#e35f00;background:#fff6ee}
+.store-option[aria-pressed=true]:after{content:"✓"}
 #storeEditor .btn-o:disabled{background:#ccc;border-color:#ccc;cursor:not-allowed}
-#storeEditor .chip.half .box{background:#ff9a55}
 #storeEditor .perm-sub{margin-bottom:10px}
 </style>
 </head>
@@ -308,7 +314,7 @@ table.cart .col-op{width:70px;text-align:center}
       <div class="card">
         <div class="crumb">我的药师帮 &gt; 个人信息 &gt; <b>成员管理</b></div>
         <div class="mb-head">
-          <span class="store">当前门店：测试演示专用</span>
+          <span id="activeStore" class="store">当前门店：测试演示专用</span>
           <button class="btn-plain" data-act="switchStore">切换门店</button>
           <span id="roleChip"></span>
           <button class="btn-plain" id="certBtn" data-act="cert">店长认证</button>
@@ -478,7 +484,7 @@ function openApplyModal(){
     '<div class="perm-sub">无需店长审核或邀请：获得采购权限后即自动成为该药店成员，并按权限清单配置权限。</div>'+
     '<div class="mfoot"><button class="btn-g" onclick="closeModal()">取消</button><button class="btn-o" data-act="submitApply">获取权限并加入</button></div>');
 }
-function closeModal(){document.getElementById("mask").classList.remove("open");}
+function closeModal(){document.querySelector("#modal :popover-open")?.hidePopover();document.getElementById("mask").classList.remove("open");}
 
 function renderSidebar(){
   const s=document.getElementById("sidebar");
@@ -499,6 +505,7 @@ const demoBindings={
   '药师55218':[0,2,3],ys_chenjing:[0,3],'药师78120':[0],ys_liwei:[0,2],ys_sunli:[0,1,3]
 };
 for(const m of MEMBERS)m.stores=(demoBindings[m.nick]||[]).map(i=>STORES[i]);
+let currentStore=STORES[0];
 function comboInit(){
     document.querySelectorAll(".combo:not(.mcombo)").forEach(c=>{
     if(c.dataset.init) return; c.dataset.init="1";
@@ -583,8 +590,8 @@ function renderOrders(){
     if(state.cancelApplied.length&&!o.ops.some(x=>x.a==="取消订单"&&state.cancelApplied.includes(x.w))) return false;
     if(kw&&!(o.no.toLowerCase().includes(kw)||o.goods.toLowerCase().includes(kw))) return false;
     if(store&&!o.store.includes(store)) return false;
-    if(scope==="仅本店"&&o.store!=="测试演示专用") return false;
-    if(scope==="下属门店"&&o.store==="测试演示专用") return false;
+    if(scope==="仅本店"&&o.store!==currentStore) return false;
+    if(scope==="下属门店"&&o.store===currentStore) return false;
     if(type==="白条订单"&&!o.goods.includes("感冒灵")) return false;
     if(tm==="today"&&!o.time.startsWith("2026-12-09")) return false;
     if(tm==="7d"&&o.time<"2026-12-03") return false;
@@ -687,6 +694,74 @@ function renderCart(){
      '<button class="btn-checkout" data-act="checkout">去结算</button></div>';
   area.innerHTML=h;
 }
+function bindStoreMenu(triggerId,menuId,inputId,refresh){
+  const trigger=document.getElementById(triggerId),menu=document.getElementById(menuId),input=document.getElementById(inputId);
+  const modal=document.getElementById('modal');
+  function position(){
+    const r=trigger.getBoundingClientRect();
+    const below=innerHeight-r.bottom-12,above=r.top-12;
+    menu.style.width=r.width+'px';
+    menu.style.left=r.left+'px';
+    const up=below<Math.min(260,menu.scrollHeight+2)&&above>below;
+    menu.style.maxHeight=Math.max(100,up?above:below)+'px';
+    menu.style.top=up?'auto':r.bottom+4+'px';
+    menu.style.bottom=up?innerHeight-r.top+4+'px':'auto';
+  }
+  menu.addEventListener('beforetoggle',e=>{
+    if(e.newState==='open'){input.value='';refresh();}
+  });
+  menu.addEventListener('toggle',()=>{
+    const open=menu.matches(':popover-open');
+    trigger.setAttribute('aria-expanded',String(open));
+    if(open){
+      position();menu.scrollTop=0;
+      input.focus({preventScroll:true});
+      window.addEventListener('resize',position);
+      modal.addEventListener('scroll',position);
+    }else{
+      window.removeEventListener('resize',position);
+      modal.removeEventListener('scroll',position);
+    }
+  });
+}
+function openStoreSwitcher(){
+  let pending=currentStore;
+  openModal(`<h3>切换门店</h3>
+    <div class="form-row"><label>当前门店</label><span>${currentStore}</span></div>
+    <div class="form-row"><label>选择门店</label>
+      <button class="store-trigger" id="switchToggle" popovertarget="switchMenu" aria-expanded="false">${pending}</button>
+    </div>
+    <div class="store-menu" id="switchMenu" popover>
+      <label class="find-store"><input type="search" id="switchQuery" autocomplete="off" placeholder="搜索门店名称" aria-label="搜索门店名称"></label>
+      <div id="switchOptions"></div>
+    </div>
+    <div class="mfoot"><button class="btn-g" onclick="closeModal()">取消</button><button class="btn-o" id="confirmStore">确定</button></div>`);
+  const input=document.getElementById('switchQuery'),options=document.getElementById('switchOptions');
+  function refresh(){
+    const matches=STORES.filter(s=>s.toLowerCase().includes(input.value.trim().toLowerCase()));
+    options.replaceChildren();
+    if(!matches.length)options.innerHTML='<div class="scope-help">未找到匹配的门店</div>';
+    for(const name of matches){
+      const option=document.createElement('button');
+      option.className='store-option';option.textContent=name;
+      option.setAttribute('aria-pressed',String(name===pending));
+      option.onclick=()=>{
+        pending=name;
+        document.getElementById('switchToggle').textContent=name;
+        document.getElementById('switchMenu').hidePopover();
+      };
+      options.append(option);
+    }
+  }
+  bindStoreMenu('switchToggle','switchMenu','switchQuery',refresh);
+  input.oninput=refresh;
+  input.onkeydown=e=>{if(!e.isComposing&&e.key==='Enter')options.querySelector('button')?.click();};
+  document.getElementById('confirmStore').onclick=()=>{
+    currentStore=pending;
+    document.getElementById('activeStore').textContent='当前门店：'+currentStore;
+    closeModal();render();toast('已切换至'+currentStore);
+  };
+}
 function editMemberStores(member){
   const stores=member.stores||[];
   const selected=new Set(stores);
@@ -695,23 +770,25 @@ function editMemberStores(member){
   const defaults=PERMS.map(p=>p[2]!=='否');
   openModal(`<div id="storeEditor">
     <div class="perm-sub">修改权限 - <span id="scopeMember"></span></div>
-    <section class="store-scope">
-      <div class="scope-top"><div class="perm-title">选择药店</div>
-        <small id="scopeCount" aria-live="polite"></small>
-        <input type="search" placeholder="搜索药店名称" aria-label="搜索药店名称" id="scopeQuery" autocomplete="off">
-      </div>
-      <div class="scope-tools"><label><input type="checkbox" id="scopeAll">全选</label>
-        <button id="scopeOnly" hidden>仅选匹配药店</button>
-        <span class="scope-help" id="scopeHint"></span></div>
-      <div class="scope-options" id="scopeOptions"></div>
-    </section>
     ${permChips('member')}
+    <section class="perm-group store-scope">
+      <div class="perm-gname">选择药店</div>
+      <button id="scopeToggle" class="store-trigger" popovertarget="scopeMenu" aria-expanded="false" aria-live="polite"></button>
+      <div class="store-menu" id="scopeMenu" popover>
+        <label class="find-store"><input type="search" placeholder="搜索药店名称" aria-label="搜索药店名称" id="scopeQuery" autocomplete="off"></label>
+        <div class="scope-tools"><label><input type="checkbox" id="scopeAll">全选</label>
+          <button id="scopeOnly" hidden>仅选匹配药店</button>
+          <span id="scopeCount"></span></div>
+        <div id="scopeHint"></div>
+        <div class="scope-options" id="scopeOptions"></div>
+      </div>
+    </section>
     <div class="mfoot"><button class="btn-g" onclick="closeModal()">取消</button>
       <button class="btn-o" id="scopeSave">保存</button></div></div>`,true);
   const root=document.getElementById('storeEditor');
   const get=id=>root.querySelector('#'+id);
   get('scopeMember').textContent=member.name+'（'+member.phone+'）';
-  root.querySelector('.store-scope ~ .perm-sub').textContent='仅对选中的药店应用本次修改。「−」表示部分药店已开通，未修改的权限保持原状。';
+  root.querySelector('.perm-title + .perm-sub').textContent='仅对选中的药店应用本次修改。「−」表示部分药店已开通，未修改的权限保持原状。';
   const read=(name,i)=>changes.has(i)?changes.get(i):(saved.get(name)||defaults)[i];
   function permissions(){
     const active=[...selected];
@@ -736,7 +813,8 @@ function editMemberStores(member){
     const list=matches();
     const hidden=[...selected].filter(s=>!list.includes(s)).length;
     get('scopeCount').innerHTML=`已选 <strong>${selected.size}</strong> / ${stores.length} 家`;
-    get('scopeHint').textContent=!selected.size?'请至少选择一家药店':hidden?`已选药店中有 ${hidden} 家未在搜索结果中显示`:selected.size===stores.length?'已选择全部绑定药店':'仅修改勾选的药店';
+    get('scopeToggle').innerHTML=selected.size?`已选择 <strong>${selected.size}</strong> 家药店`:'请选择至少一家药店';
+    get('scopeHint').textContent=hidden?`另有 ${hidden} 家已选药店不在搜索结果中`:'';
     get('scopeAll').checked=stores.length>0&&selected.size===stores.length;
     get('scopeAll').indeterminate=selected.size>0&&selected.size<stores.length;
     get('scopeAll').disabled=!stores.length;
@@ -754,6 +832,7 @@ function editMemberStores(member){
     permissions();
   }
   get('scopeQuery').oninput=refresh;
+  bindStoreMenu('scopeToggle','scopeMenu','scopeQuery',refresh);
   get('scopeAll').onchange=e=>{selected.clear();if(e.target.checked)stores.forEach(s=>selected.add(s));refresh();};
   get('scopeOnly').onclick=()=>{selected.clear();matches().forEach(s=>selected.add(s));refresh();};
   root.addEventListener('click',e=>{
@@ -857,7 +936,7 @@ function drawMemberTable(){
   const box=document.getElementById("memberTable");if(!box)return;
   const nick=comboVal("fNick"), name=comboVal("fName"), phone=comboVal("fPhone");
   const st=document.getElementById("fStatus")?.value||"生效中";
-  const list=MEMBERS.filter(m=>(!nick||m.nick.includes(nick))&&(!name||m.name.includes(name))&&(!phone||m.phone.includes(phone))&&(st==="全部"||m.status===st));
+  const list=MEMBERS.filter(m=>(currentStore===STORES[0]||m.stores.includes(currentStore))&&(!nick||m.nick.includes(nick))&&(!name||m.name.includes(name))&&(!phone||m.phone.includes(phone))&&(st==="全部"||m.status===st));
   let h='<table class="grid"><thead><tr><th>账号昵称</th><th>姓名</th><th>手机号</th><th>状态</th><th>创建时间</th><th>操作</th></tr></thead><tbody>';
   list.forEach(m=>{
     const i=MEMBERS.indexOf(m);
@@ -1021,13 +1100,13 @@ document.addEventListener("click",e=>{
   }
   if(act==="tip"){toast("Demo 交互占位");return;}
   if(act==="switchStore"){
-    openModal('<h3>切换门店</h3><div class="form-row"><label>当前门店</label><span>测试演示专用</span></div><div class="form-row"><label>选择门店</label><select><option>测试演示专用</option><option>广州分店</option></select></div><div class="mfoot"><button class="btn-g" onclick="closeModal()">取消</button><button class="btn-o" onclick="closeModal();toast(\'已切换门店（Demo）\')">确定</button></div>');return;
+    openStoreSwitcher();return;
   }
   if(act==="cert"){
     if(state.role==="guest"){ openApplyModal(); return; }
     const has=state.shopHasLeader;
     const body=has
-      ? '<div style="line-height:2;color:#555">当前门店「测试演示专用」已有店长：<b style="color:#ff6a00">'+curLeaderName()+'</b>。一个门店仅能设置一名店长，您可联系现任店长'+curLeaderName()+'转移店长身份；转移完成前原店长继续有效。</div>'
+      ? '<div style="line-height:2;color:#555">当前门店「'+currentStore+'」已有店长：<b style="color:#ff6a00">'+curLeaderName()+'</b>。一个门店仅能设置一名店长，您可联系现任店长'+curLeaderName()+'转移店长身份；转移完成前原店长继续有效。</div>'
       : '<div style="line-height:2;color:#555">当前门店暂无店长。完成个人实名认证与药店认证后，申请者将<b style="color:#ff6a00">自动成为本店店长</b>，并直接获得店长默认权限。</div>';
     const foot=has
       ? '<button class="btn-o" data-act="sendLeadRequest">联系店长转移</button>'
@@ -1178,7 +1257,7 @@ document.addEventListener("click",e=>{
   if(act==="pcInbox"){openPcInbox();return;}
   if(act==="sendLeadRequest"){
     if(state.leadRequest&&state.leadRequest.status==="pending"){closeModal();toast("申请已发送，请等待店长确认（Demo）");return;}
-    state.leadRequest={applicant:applicantName(),to:curLeaderName(),shop:"测试演示专用",status:"pending",at:new Date().toLocaleString('zh-CN',{hour12:false})};
+    state.leadRequest={applicant:applicantName(),to:curLeaderName(),shop:currentStore,status:"pending",at:new Date().toLocaleString('zh-CN',{hour12:false})};
     closeModal();render();toast("已向店长发送店长身份申请（Demo）");return;
   }
   if(act==="leadReqAgree"){
@@ -1251,6 +1330,7 @@ document.addEventListener("click",e=>{
 mcomboInit();syncMComboUI();
 render();
 if(location.hash==='#permissions')editMemberStores(MEMBERS[0]);
+if(location.hash==='#switch-store')openStoreSwitcher();
 </script>
 </body>
 </html>
