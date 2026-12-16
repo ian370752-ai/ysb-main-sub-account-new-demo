@@ -1680,17 +1680,16 @@ a:focus-visible,button:focus-visible {outline:3px solid #718bff;outline-offset:3
 .flow-tools output{font-weight:700;min-width:42px;text-align:center}
 .flow-tools .view-tab-btn{background:white;border:1px solid #e2e8fa;min-height:28px}
 .flow-tools #dragMode[aria-pressed="true"]{background:#3455f5;color:white;border-color:#3455f5}
-.flowchart-svg .node-content{position:relative;cursor:pointer;outline:none}
-.flowchart-svg .node-content:focus-visible{outline:3px solid #3156f5;outline-offset:-4px}
-.flowchart-svg .node-content:hover{filter:brightness(.97)}
-.flowchart-svg .node-content::after{content:attr(data-node-icon);position:absolute;top:2px;right:3px;border-radius:50%;width:15px;height:15px;display:grid;place-items:center;background:#eef2ff;color:#243cc5;font:700 13px/1 system-ui;box-shadow:0 0 0 1px #e0e5fa;pointer-events:none}
-.flowchart-svg .node-content.node-leaf-closed{color:transparent!important}
-.flowchart-svg .node-content.node-leaf-closed *{visibility:hidden}
-.flowchart-svg .node-content.node-leaf-closed::before{content:"点击展开";position:absolute;inset:4px;display:grid;place-items:center;color:#425793;font-size:13px;text-align:center}
-.flowchart-svg .node-graph-hidden{visibility:hidden;pointer-events:none}
+
+
+
+
+
+
+
+
 #incrFlowSvg.is-pannable{cursor:grab;touch-action:none;user-select:none}
-#incrFlowSvg.is-pannable .node-content{cursor:grab}
-#incrFlowSvg.is-panning,#incrFlowSvg.is-panning .node-content{cursor:grabbing}
+#incrFlowSvg.is-panning{cursor:grabbing}
 body[data-draft="yes"] #draftEditor summary small{color:#3152d5}
 @media(max-width:860px){.page-header{min-height:auto;padding-block:23px}.hero-visual{opacity:.35}.edit-panel summary{flex-wrap:wrap;gap:6px}.edit-grid{grid-template-columns:1fr;gap:5px}}
 
@@ -1732,6 +1731,19 @@ body {line-height:1.54}
   .page-header {min-height:0;padding:16px 13px}
   .content-wrap {gap:10px}
   #sec-2 .flowchart-card {margin-inline:-12px;border-inline:0;border-radius:0}
+}
+</style>
+<style id="ysb-stock-fit">
+#sec-2-3 {scroll-margin-top:14px}
+#sec-2-3 .flowchart-scroll {overflow-x:auto}
+#sec-2-3 .flowchart-svg.fc-stock {
+  width:min(100%, max(640px, calc((100dvh - 148px) * 1.53439)));
+  min-width:0;
+  margin-inline:auto;
+}
+@media(max-width:860px){
+  #sec-2-3 {scroll-margin-top:70px}
+  #sec-2-3 .flowchart-svg.fc-stock {width:100%;min-width:680px}
 }
 </style>
 </head>
@@ -1836,6 +1848,11 @@ body {line-height:1.54}
               <path d="M7 17L17 7M7 7h10v10" />
             </svg>
           </span>
+        </a>
+        <a class="resource-link-card" id="sidebarFeishuLink" href="https://lcn8483olwqx.feishu.cn/wiki/I0OBwZrj8irwcVkCdoic4HFZnVh" target="_blank" rel="noopener noreferrer" aria-label="飞书文档（在新标签页打开）">
+          <span class="resource-icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 12h8m-8 5h8"/></svg></span>
+          <span class="resource-meta"><span class="resource-name">飞书文档</span><span class="resource-hint">店员店长身份管理</span></span>
+          <span class="resource-ext" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></span>
         </a>
       </div>
     </aside>
@@ -2183,11 +2200,7 @@ body {line-height:1.54}
                 </div>
               </div>
 
-              <div class="flow-tools">
-                  
-                  <button type="button" data-graph="stock" data-expand="yes" class="view-tab-btn">全部展开</button>
-                  <button type="button" data-graph="stock" data-expand="no" class="view-tab-btn">全部收拢</button>
-                </div><div class="flowchart-scroll">
+              <div class="flowchart-scroll">
                 <svg
                   class="flowchart-svg fc-stock"
                   id="stockFlowSvg"
@@ -2393,11 +2406,7 @@ body {line-height:1.54}
                 </div>
               </div>
 
-              <div class="flow-tools">
-                  
-                  <button type="button" data-graph="incr" data-expand="yes" class="view-tab-btn">全部展开</button>
-                  <button type="button" data-graph="incr" data-expand="no" class="view-tab-btn">全部收拢</button>
-                </div><div class="flow-tools zoom-tools" role="group" aria-label="增量流程缩放拖拽">
+              <div class="flow-tools zoom-tools" role="group" aria-label="增量流程缩放拖拽">
      <button type="button" data-zoom="out" class="view-tab-btn" aria-label="缩小">－</button>
      <output id="zoomValue" aria-live="polite">100%</output>
      <button type="button" data-zoom="in" class="view-tab-btn" aria-label="放大">＋</button>
@@ -2975,79 +2984,16 @@ body {line-height:1.54}
   $$('.scenario-prose p,.painpoint-callout,.summary-banner > span:last-child,.role-name,.role-line,.discussion-question')
     .forEach((el,i)=>register('paragraph-'+i,el,'汇报正文'));
   const stock=$('#stockFlowSvg'), incr=$('#incrFlowSvg');
-  const graphs={};
-  const keyOf=fo=>fo.getAttribute('x')+'_'+fo.getAttribute('y');
-  function graph(id,svg,specs,rootKeys) {
-    const g={svg,nodes:new Map(),edges:[],roots:rootKeys,shut:new Set()};
-    graphs[id]=g;
-    const valid = id==='stock' ? '.fc-box' : '.fc2-node,.mini-app-ui';
-    $$('foreignObject',svg).forEach(fo=>{
-      const el=$(valid,fo);
-      if(!el)return;
-      const k=keyOf(fo);
-      g.nodes.set(k,{fo,el,k,out:[]});
-      register(id+'-'+k,el,id==='stock'?'存量流程节点':'增量流程节点');
-    });
-    specs.forEach(([from,to,path,dependency=true])=>{
-      if(!g.nodes.has(from)||!g.nodes.has(to))throw new Error('节点关系与原图不一致: '+from+' → '+to);
-      const edge={from,to,path,dependency};
-      g.edges.push(edge);
-      if(dependency)g.nodes.get(from).out.push(edge);
-    });
-    function render() {
-      const seen=new Set();
-      function walk(k){ if(seen.has(k))return;seen.add(k);const n=g.nodes.get(k);if(!g.shut.has(k))n.out.forEach(e=>walk(e.to)); }
-      g.roots.forEach(walk);
-      g.nodes.forEach(({fo,el,out},k)=>{
-        const closed=g.shut.has(k), shown=seen.has(k);
-        fo.classList.toggle('node-graph-hidden',!shown);
-        fo.setAttribute('aria-hidden',String(!shown));
-        el.tabIndex=shown?0:-1;
-        el.classList.toggle('node-leaf-closed',closed&&!out.length);
-        el.dataset.nodeIcon=closed?'+':'−';
-        el.setAttribute('aria-expanded',String(!closed));
-        el.setAttribute('aria-label',((registry.get(id+'-'+k)?.el.textContent||'节点').trim())+'；'+(closed?'展开':'收拢'));
-      });
-      g.edges.forEach(e=>e.path?.classList.toggle('node-graph-hidden',!seen.has(e.from)||!seen.has(e.to)||(e.dependency&&g.shut.has(e.from))));
-    }
-    g.nodes.forEach(({el,k})=>{
-      el.classList.add('node-content');
-      el.setAttribute('role','button');
-      const toggle=()=>{
-        if(id==='incr' && dragMoved) return;
-        if(g.shut.has(k))g.shut.delete(k);else g.shut.add(k);
-        render();
-      };
-      el.addEventListener('click',toggle);
-      el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});
-    });
-    g.render=render;
-    render();
-  }
   let dragMoved=false;
-  const stockSpecs=[],stockRoots=[];
-  $$('.stock-row-group',stock).forEach(row=>{
-    const a=$$('foreignObject',row).map(keyOf), p=$$('path[marker-end]',row);
-    stockRoots.push(a[0]);
-    stockSpecs.push([a[0],a[1],p[0]],[a[1],a[2],p[1]],[a[2],row.dataset.target==='calm'?'820_126':'820_432',p[2]]);
+  [
+    ['stock',stock,'.fc-box','存量流程节点'],
+    ['incr',incr,'.fc2-node,.mini-app-ui','增量流程节点']
+  ].forEach(([id,svg,selector,area])=>{
+    $$('foreignObject',svg).forEach(fo=>{
+      const el=$(selector,fo);
+      if(el) register(id+'-'+fo.getAttribute('x')+'_'+fo.getAttribute('y'),el,area);
+    });
   });
-  graph('stock',stock,stockSpecs,stockRoots);
-  const incPaths=$$(':scope > path[marker-end]',incr);
-  const links=[
-    ['345_82','68_212'],['345_82','262_212'],['345_82','466_212'],['68_212','40_384'],['40_384','40_688'],
-    ['262_212','240_384'],['240_384','240_688'],['466_212','436_338'],['436_338','664_232'],['436_338','456_512'],['456_512','436_682'],
-    ['1166_76','950_204'],['1166_76','1286_204'],['950_204','894_76'],['950_204','942_308'],['942_308','948_532'],
-    ['948_532','948_626'],['948_626','938_720'],['938_720','948_812'],['1286_204','1290_354'],['1290_354','1546_190'],
-    ['1290_354','1244_526'],['1244_526','1244_626'],['1244_626','1244_720'],['1244_720','1244_812'],
-    ['948_626','1244_626'],['938_720','1244_720'],['948_812','1244_812'],['436_682','948_626']
-  ];
-  if(incPaths.length!==links.length)throw new Error('增量连接数不匹配');
-  graph('incr',incr,links.map((x,i)=>[...x,incPaths[i],i<25]).concat([['68_212','28_284',null]]),['345_82','1166_76']);
-  $$('[data-graph]').forEach(b=>b.addEventListener('click',()=>{
-    const g=graphs[b.dataset.graph];g.shut.clear();
-    if(b.dataset.expand==='no')g.roots.forEach(k=>g.shut.add(k));
-    g.render();
-  }));
   let home=incr.getAttribute('viewBox').split(/\s+/).map(Number), zoom=1, down=null;
   const box=()=>incr.getAttribute('viewBox').split(/\s+/).map(Number);
   const output=$('#zoomValue'), drag=$('#dragMode');
@@ -3105,7 +3051,6 @@ body {line-height:1.54}
   const show=()=>{
     const v=current();
     registry.forEach(({el,markup},k)=>{if(Object.hasOwn(v,k))el.textContent=v[k];else if(el.innerHTML!==markup)el.innerHTML=markup;});
-    for(const g of Object.values(graphs))g.render();
     document.body.dataset.draft=Object.keys(draft).length?'yes':'no';
   };
   const persist=()=>{try{localStorage.setItem(storeKey,JSON.stringify(draft));return true;}catch{return false;}};
