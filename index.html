@@ -253,6 +253,23 @@ table.cart .col-op{width:70px;text-align:center}
 .cart-foot .foot-total{margin-left:auto;color:#555;font-size:14px}
 .cart-foot .foot-total b{color:#ff6a00;font-size:19px}
 .cart-foot .btn-checkout{border:0;background:#ff6a00;color:#fff;border-radius:3px;padding:9px 26px;font-size:15px;font-weight:700}
+.store-scope{border-bottom:1px solid #eee;padding:0 0 18px;margin-bottom:16px}
+.scope-top,.scope-options,.scope-tools{display:flex;align-items:center;gap:12px}
+.scope-top .perm-title{margin:0}
+.scope-top small,.scope-help{font-size:13px;color:#777}
+.scope-top strong{color:#ef6100}
+.scope-top input{margin-left:auto;width:284px;border:1px solid #ddd;border-radius:4px;padding:8px 11px;font-size:14px;outline-color:#ff8c39}
+.scope-tools{margin:12px 0 9px;font-size:14px}
+.scope-tools button{border:0;background:none;color:#d95200;cursor:pointer;padding:0}
+.scope-tools .scope-help{margin-left:auto}
+.scope-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-height:155px;overflow:auto;gap:8px}
+.scope-options label{display:flex;align-items:center;gap:7px;padding:9px 10px;border:1px solid #ddd;border-radius:4px;font-size:14px;cursor:pointer;overflow-wrap:anywhere}
+.scope-options label:has(:checked){color:#cf5100;border-color:#ff9a55;background:#fff3e9}
+.store-scope input[type=checkbox]{accent-color:#ff6a00;vertical-align:middle;margin:0 4px 0 0;flex:none}
+.scope-options .scope-help{grid-column:1/-1;text-align:center;padding:14px;background:#fafafa}
+#storeEditor .btn-o:disabled{background:#ccc;border-color:#ccc;cursor:not-allowed}
+#storeEditor .chip.half .box{background:#ff9a55}
+#storeEditor .perm-sub{margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -476,6 +493,12 @@ function renderSidebar(){
   s.innerHTML=h;
 }
 const STORES=["测试演示专用","广州分店","深圳分店","东莞分店"];
+// 每个演示账号的绑定关系独立于列表顺序。
+const demoBindings={
+  '药师20637':[0,1,2,3],ys_zhang:[0,1,2],'药师30912':[0,1],
+  '药师55218':[0,2,3],ys_chenjing:[0,3],'药师78120':[0],ys_liwei:[0,2],ys_sunli:[0,1,3]
+};
+for(const m of MEMBERS)m.stores=(demoBindings[m.nick]||[]).map(i=>STORES[i]);
 function comboInit(){
     document.querySelectorAll(".combo:not(.mcombo)").forEach(c=>{
     if(c.dataset.init) return; c.dataset.init="1";
@@ -664,6 +687,100 @@ function renderCart(){
      '<button class="btn-checkout" data-act="checkout">去结算</button></div>';
   area.innerHTML=h;
 }
+function editMemberStores(member){
+  const stores=member.stores||[];
+  const selected=new Set(stores);
+  const changes=new Map();
+  const saved=member.storePermissions??=new Map();
+  const defaults=PERMS.map(p=>p[2]!=='否');
+  openModal(`<div id="storeEditor">
+    <div class="perm-sub">修改权限 - <span id="scopeMember"></span></div>
+    <section class="store-scope">
+      <div class="scope-top"><div class="perm-title">选择药店</div>
+        <small id="scopeCount" aria-live="polite"></small>
+        <input type="search" placeholder="搜索药店名称" aria-label="搜索药店名称" id="scopeQuery" autocomplete="off">
+      </div>
+      <div class="scope-tools"><label><input type="checkbox" id="scopeAll">全选</label>
+        <button id="scopeOnly" hidden>仅选匹配药店</button>
+        <span class="scope-help" id="scopeHint"></span></div>
+      <div class="scope-options" id="scopeOptions"></div>
+    </section>
+    ${permChips('member')}
+    <div class="mfoot"><button class="btn-g" onclick="closeModal()">取消</button>
+      <button class="btn-o" id="scopeSave">保存</button></div></div>`,true);
+  const root=document.getElementById('storeEditor');
+  const get=id=>root.querySelector('#'+id);
+  get('scopeMember').textContent=member.name+'（'+member.phone+'）';
+  root.querySelector('.store-scope ~ .perm-sub').textContent='仅对选中的药店应用本次修改。「−」表示部分药店已开通，未修改的权限保持原状。';
+  const read=(name,i)=>changes.has(i)?changes.get(i):(saved.get(name)||defaults)[i];
+  function permissions(){
+    const active=[...selected];
+    for(const chip of root.querySelectorAll('[data-perm]')){
+      const i=Number(chip.dataset.perm);
+      const count=active.filter(name=>read(name,i)).length;
+      const all=count>0&&count===active.length,half=count>0&&!all;
+      chip.classList.toggle('on',all);
+      chip.classList.toggle('half',half);
+      chip.querySelector('.box').textContent=all?'✓':half?'−':'';
+    }
+    for(const group of root.querySelectorAll('.perm-group')){
+      syncAllChip(group);
+      if(group.querySelector('[data-perm].half')){
+        const box=group.querySelector('[data-all]');
+        box.classList.add('half');box.querySelector('.box').textContent='−';
+      }
+    }
+  }
+  const matches=()=>stores.filter(s=>s.toLowerCase().includes(get('scopeQuery').value.trim().toLowerCase()));
+  function refresh(){
+    const list=matches();
+    const hidden=[...selected].filter(s=>!list.includes(s)).length;
+    get('scopeCount').innerHTML=`已选 <strong>${selected.size}</strong> / ${stores.length} 家`;
+    get('scopeHint').textContent=!selected.size?'请至少选择一家药店':hidden?`已选药店中有 ${hidden} 家未在搜索结果中显示`:selected.size===stores.length?'已选择全部绑定药店':'仅修改勾选的药店';
+    get('scopeAll').checked=stores.length>0&&selected.size===stores.length;
+    get('scopeAll').indeterminate=selected.size>0&&selected.size<stores.length;
+    get('scopeAll').disabled=!stores.length;
+    get('scopeOnly').hidden=!list.length||list.length===stores.length;
+    get('scopeSave').disabled=!selected.size;
+    const area=get('scopeOptions');
+    area.replaceChildren();
+    if(!list.length)area.innerHTML='<div class="scope-help">'+(stores.length?'未找到匹配的药店，请更换关键词':'该成员暂无绑定药店')+'</div>';
+    for(const name of list){
+      const label=document.createElement('label'),box=document.createElement('input');
+      box.type='checkbox';box.checked=selected.has(name);
+      box.onchange=()=>{if(box.checked)selected.add(name);else selected.delete(name);refresh();};
+      label.append(box,name);area.append(label);
+    }
+    permissions();
+  }
+  get('scopeQuery').oninput=refresh;
+  get('scopeAll').onchange=e=>{selected.clear();if(e.target.checked)stores.forEach(s=>selected.add(s));refresh();};
+  get('scopeOnly').onclick=()=>{selected.clear();matches().forEach(s=>selected.add(s));refresh();};
+  root.addEventListener('click',e=>{
+    const chip=e.target.closest('[data-perm],[data-all]');
+    if(!chip)return;
+    e.stopPropagation();
+    if(!selected.size)return;
+    const targets=chip.hasAttribute('data-all')?chip.closest('.perm-group').querySelectorAll('[data-perm]'):[chip];
+    const value=!chip.classList.contains('on');
+    for(const t of targets)changes.set(Number(t.dataset.perm),value);
+    if(value&&[...targets].some(t=>['2','3'].includes(t.dataset.perm)))changes.set(0,true);
+    if(changes.get(0)===false&&[...selected].some(s=>read(s,2)||read(s,3))){
+      changes.delete(0);toast('申请售后或下载发票需要查看门店所有订单');
+    }
+    permissions();
+  });
+  get('scopeSave').onclick=()=>{
+    if(!selected.size)return;
+    for(const s of selected){
+      const flags=PERMS.map((_,i)=>read(s,i));
+      if(flags[2]||flags[3])flags[0]=true;
+      saved.set(s,flags);
+    }
+    closeModal();toast(`已保存 ${selected.size} 家药店的权限（Demo）`);
+  };
+  refresh();
+}
 function permChips(role){
   const groups={};
   PERMS.forEach((p,i)=>{(groups[p[0]]=groups[p[0]]||[]).push(i);});
@@ -742,7 +859,8 @@ function drawMemberTable(){
   const st=document.getElementById("fStatus")?.value||"生效中";
   const list=MEMBERS.filter(m=>(!nick||m.nick.includes(nick))&&(!name||m.name.includes(name))&&(!phone||m.phone.includes(phone))&&(st==="全部"||m.status===st));
   let h='<table class="grid"><thead><tr><th>账号昵称</th><th>姓名</th><th>手机号</th><th>状态</th><th>创建时间</th><th>操作</th></tr></thead><tbody>';
-  list.forEach((m,i)=>{
+  list.forEach(m=>{
+    const i=MEMBERS.indexOf(m);
     const pending=state.transfer&&state.transfer.toIndex===i&&state.transfer.status==="pending";
     const isLeader=state.leaderIdx===i;
     let ops='<span style="color:#bbb">已移除</span>';
@@ -924,7 +1042,7 @@ document.addEventListener("click",e=>{
     const name=document.getElementById("applyName").value.trim()||"新用户";
     const phone=document.getElementById("applyPhone").value.trim()||"13800000000";
     const today=new Date().toISOString().slice(0,10);
-    MEMBERS.unshift({nick:"药师"+Math.floor(10000+Math.random()*89999),name:name,phone:phone,status:"生效中",time:today});
+    MEMBERS.unshift({stores:[store],nick:"药师"+Math.floor(10000+Math.random()*89999),name:name,phone:phone,status:"生效中",time:today});
     state.role="member";state.guestApply=null;
     document.querySelectorAll("#roleSeg button").forEach(b=>b.classList.toggle("on",b.dataset.role==="member"));
     closeModal();render();toast("已获得采购权限，自动加入「"+store+"」成为成员（Demo）");return;
@@ -945,11 +1063,15 @@ document.addEventListener("click",e=>{
     openModal(h,true);return;
   }
   if(act==="perm"){
-    const m=MEMBERS[+el.dataset.i];
-    let h='<div class="perm-sub" style="margin-bottom:10px">修改权限 - '+m.name+'（'+m.phone+'）　仅可配置权限清单中的权限项，不展示其他权限。</div>'+permChips("member")+
-      '<div class="mfoot"><button class="btn-g" onclick="closeModal()">取消</button><button class="btn-o" onclick="closeModal();toast(\'权限已保存（Demo）\')">保存</button></div>';
-    openModal(h,true);return;
+    const m=MEMBERS[Number(el.dataset.i)];
+    if(m?.status==='生效中'&&['admin','memberAdmin'].includes(state.role))editMemberStores(m);
+    return;
   }
+
+
+
+
+
   if(act==="searchOrders"){state.buyers=state.buyerDraft.slice();state.payerApplied=state.payerDraft.slice();state.cancelApplied=state.cancelDraft.slice();renderOrders();toast("已按筛选条件查询（Demo）");return;}
   if(act==="searchCart"){
     state.cartApplied=canViewAllCarts()?state.cartDraft.slice():[];
@@ -1128,6 +1250,7 @@ document.addEventListener("click",e=>{
 
 mcomboInit();syncMComboUI();
 render();
+if(location.hash==='#permissions')editMemberStores(MEMBERS[0]);
 </script>
 </body>
 </html>
