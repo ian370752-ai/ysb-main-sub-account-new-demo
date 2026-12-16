@@ -475,6 +475,16 @@ body:has(.bsheet.open) #demoFab{visibility:hidden}
 #pickedNames{color:#666;max-width:62%;overflow-wrap:anywhere}
 @media(max-width:380px){.historyRow{grid-template-columns:5em 1fr;gap:0}.historyRow time{grid-column:2}}
 #actorFilters .os-pick-opt-chip.hi{outline:1px solid #ff7900}
+#actorFilters .pickrow{display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-height:28px;margin:2px 0 5px;color:#333}
+#actorFilters .pickrow strong{margin-right:3px}
+#actorFilters .actor-toggle{background:#f5f6f7;border:1px solid #eee;border-radius:6px;color:#555;font:inherit;font-size:12px;font-weight:400;padding:4px 7px;min-height:27px;white-space:nowrap;cursor:pointer}
+#actorFilters .actor-toggle.on{background:#fff5eb;border-color:#ffb680;color:#b74900}
+#actorFilters .os-pick-input{margin:0;border-color:#eee;background:#f6f7f8}
+#actorFilters .os-pick-box:before{top:9px}
+#actorFilters .os-picksec:last-child{border-bottom:0;padding-bottom:4px}
+#actorFilters .actor-picked{margin-top:6px}
+#actorFilters .actor-picked:empty{display:none}
+
 .logProduct{font-size:13px;color:#666;margin-top:16px}
 #infoSheet .event{flex-wrap:wrap;gap:6px}
 #infoSheet .event time{font-size:11px}
@@ -912,7 +922,7 @@ const PERMS=[
   ['订单权限','查看门店全部用户购物车','仅本人购物车','全门店','可委派','勾选后，该用户可以查看该门店下所有用户的购物车信息，允许修改商品数量、删除商品，或替其他成员结算购物车'],
   ['售后权限','申请售后','仅本人订单','全门店','可委派','勾选后，该用户可以查看该门店下全部订单，并且可以对该门店下所有订单发起退款、投诉'],
   ['售后权限','下载发票','仅本人订单','全门店','可委派','勾选后，该用户可以查看该门店下全部订单，并且可以对该门店下所有订单下载发票'],
-  ['授权管理权限','修改用户权限','否','是','可委派','勾选后，该用户可以对该门店下全部用户修改权限']
+  ['授权管理权限','修改用户权限','否','是','可委派','勾选后，该用户可以修改店长以外用户权限']
 ];
 const OS_USERS=[
   {n:'梁颖愉',a:'liangyingyu'},{n:'张明',a:'zhangming'},{n:'陈艳',a:'chenyan'},
@@ -1123,8 +1133,10 @@ function showDetail(o){
   state.page='detail';render();screenEl.scrollTop=0;
 }
 state.cartRole=state.cartPending='';
-state.filters={};state.pending={};state.keyword='';
-state.ug.receiver={more:false,q:'',hi:-1,open:false,sel:''};
+state.filters={};state.keyword='';
+const actorGroups={buyer:['提交订单','提交'],payer:['支付订单','支付']};
+const blankActor=()=>({self:false,other:false,names:[],auto:'',q:'',hi:-1,more:false});
+state.ug={buyer:blankActor(),payer:blankActor()};
 function choice(action,value,label,current,kind=''){
   const on=current===value;
   return `<button class="choice ${value} ${on?'on':''}" aria-pressed="${on}" data-act="${action}" data-kind="${kind}" data-value="${value}">${label}</button>`;
@@ -1132,28 +1144,30 @@ function choice(action,value,label,current,kind=''){
 function matchOrder(o){
   if(![o.id,...o.items.map(i=>i.name),o.deliver].join(' ').toLowerCase().includes(state.keyword.toLowerCase()))return false;
   return Object.entries(state.filters).every(([k,f])=>orderEvents(o).some(x=>
-    x.a===actions[k][0]&&identity(x.w)===f.role&&(!f.name||x.w===f.name)));
+    x.a===actions[k][0]&&(x.w===me()?f.self:f.other&&(!f.names.length||f.names.includes(x.w)))));
 }
 function startSearch(){
-  state.pending={};
   byId('osQuery').value=state.keyword;
-  for(const k of Object.keys(actions)){
+  for(const k of Object.keys(actorGroups)){
     const f=state.filters[k];
-    state.pending[k]=f?.role||'';
-    Object.assign(state.ug[k],{sel:f?.name||'',q:'',hi:-1,open:false,more:false});
+    state.ug[k]={...blankActor(),self:!!f?.self,other:!!f?.other,names:[...(f?.names||[])]};
   }
 }
 function applyOrders(){
   state.keyword=byId('osQuery').value.trim();
   state.filters={};
-  if(canViewAllOrders())for(const [k,role] of Object.entries(state.pending)){
-    if(role&&state.ug[k].sel)state.filters[k]={role,name:state.ug[k].sel};
+  if(canViewAllOrders())for(const [k,c] of Object.entries(state.ug)){
+    const names=[...new Set([...c.names,...(c.auto?[c.auto]:[])])];
+    if(c.self||c.other)state.filters[k]={self:c.self,other:c.other,names};
   }
   state.page='orders';state.orderStatus='全部';render();screenEl.scrollTop=0;
 }
 function summarize(){
   document.querySelectorAll('#orderTabs a').forEach(x=>x.classList.toggle('cur',x.dataset.st===state.orderStatus));
-  const terms=Object.entries(state.filters).map(([k,f])=>(f.name||roles[f.role])+actions[k][1]);
+  const terms=Object.entries(state.filters).flatMap(([k,f])=>[
+    ...(f.self?['本人'+actorGroups[k][1]]:[]),
+    ...(f.other?[(f.names.length?f.names.join('、'):'他人')+actorGroups[k][1]]:[])
+  ]);
   if(state.keyword)terms.unshift(state.keyword);
   const box=byId('actorSummary');
   box.textContent=terms.join(' · ');
@@ -1164,16 +1178,15 @@ function renderPicks(){
   box.hidden=!canViewAllOrders();
   if(box.hidden){box.innerHTML='';return;}
   box.innerHTML=`<div class="between"><h4>按操作人筛选</h4><button class="linkbtn" data-act="resetActors">重置</button></div>`+
-    Object.entries(actions).map(([k,[event,label]])=>{
-
-
-      return `<div class="pickrow">${event==='完成支付'?'支付订单':event}</div>`+
-        `<div class="os-picksec" data-kind="${k}">
-          <div class="os-pick-box"><input class="os-pick-input" data-kind="${k}" placeholder="搜索人员姓名、拼音、账号"><div class="os-pick-list" id="ug-${k}-list"></div></div>
-          <div class="os-pick-opts" id="ug-${k}-opts"></div>
-          </div>`;
-    }).join('')+`<div class="subtle">可组合筛选，点击右上角「搜索」查看结果。</div>`;
-  Object.keys(actions).forEach(renderUg);
+    Object.entries(actorGroups).map(([k,[event,label]])=>`
+      <section class="os-picksec" data-kind="${k}" aria-label="${event}">
+        <div class="pickrow"><strong>${event}</strong>${['self','other'].map(v=>`
+          <button type="button" class="actor-toggle" aria-pressed="false" data-act="ugToggle" data-kind="${k}" data-value="${v}" data-label="${v==='self'?'本人':'他人'}${label}"></button>`).join('')}</div>
+        <div class="os-pick-box"><input class="os-pick-input" data-kind="${k}" aria-label="${event}操作人" placeholder="搜索人员姓名、拼音、账号" autocomplete="off"></div>
+        <div class="os-pick-opts actor-picked" id="ug-${k}-picked"></div>
+        <div class="os-pick-opts" id="ug-${k}-opts"></div>
+      </section>`).join('');
+  Object.keys(actorGroups).forEach(renderUg);
 }
 function visibleCart(role=state.cartRole,names=state.cartApplied){
   return CART.map(s=>({s:s,items:s.items.filter(i=>{
@@ -1383,18 +1396,39 @@ function candidates(participants,selected,query,staffOnly){
 function orderCandidates(kind){
   const c=state.ug[kind];
   const participants=new Set(ORDERS.flatMap(o=>o.ops.filter(x=>x.a===actions[kind][0]).map(x=>x.w)));
-  return candidates(participants,[c.sel],c.q,false);
+  return candidates(participants,c.names,c.q,false);
 }
-function ugMatch(kind){
-  return orderCandidates(kind).map(n=>({n}));
+function pickOrderActor(kind,name){
+  const c=state.ug[kind];
+  if(name===me())c.self=!c.self;
+  else if(c.names.includes(name)){
+    c.names=c.names.filter(n=>n!==name);
+    if(!c.names.length)c.other=false;
+  }else{
+    c.names.push(name);c.other=true;
+  }
+  c.q='';c.auto='';c.hi=-1;
+  const input=document.querySelector(`.os-pick-input[data-kind="${kind}"]`);
+  if(input)input.value='';
+  renderUg(kind);
 }
 function renderUg(kind){
   const c=state.ug[kind],opts=byId('ug-'+kind+'-opts');
   if(!opts||!canViewAllOrders())return;
-  const input=document.querySelector('.os-pick-input[data-kind="'+kind+'"]');
-  if(input&&input!==document.activeElement)input.value=c.q;
-  opts.innerHTML=personGrid(orderCandidates(kind),c.more,kind,(name,i)=>
-    `<button class="os-pick-opt-chip${c.sel===name?' on':c.hi===i?' hi':''}" aria-pressed="${c.sel===name}" data-act="ugPick" data-kind="${kind}" data-n="${name}">${name}${name===me()?' (我)':''}</button>`);
+  const section=opts.closest('.os-picksec'),input=section.querySelector('input');
+  if(input.value!==c.q)input.value=c.q;
+  section.querySelectorAll('.actor-toggle').forEach(b=>{
+    const on=c[b.dataset.value];
+    b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
+    b.innerHTML=b.dataset.label+(on?' <span aria-hidden="true">✓</span>':'');
+  });
+  const names=orderCandidates(kind);
+  const chip=(name,i)=>{
+    const on=name===me()?c.self:c.names.includes(name)||c.auto===name;
+    return `<button class="os-pick-opt-chip${on?' on':''}${c.hi===i?' hi':''}" aria-pressed="${on}" data-act="ugPick" data-kind="${kind}" data-n="${name}">${name}${name===me()?' (我)':''}</button>`;
+  };
+  byId('ug-'+kind+'-picked').innerHTML=c.names.filter(n=>!names.includes(n)).map(n=>chip(n,-2)).join('');
+  opts.innerHTML=personGrid(names,c.more,kind,chip);
 }
 
 function renderShopNames(){
@@ -1522,7 +1556,14 @@ document.addEventListener('input',e=>{
   const inp=e.target.closest('.os-combo-input');
   if(inp){const k=inp.dataset.kind,c=state.osCombo[k];if(!c)return;c.q=inp.value;c.hi=-1;c.open=!!c.q.trim();renderOsCombo(k);return;}
   const ugInp=e.target.closest('.os-pick-input');
-  if(ugInp){const k=ugInp.dataset.kind,c=state.ug[k];if(!c)return;c.more=false;c.q=ugInp.value;c.hi=-1;c.open=!!c.q.trim();renderUg(k);return;}
+  if(ugInp){
+    const k=ugInp.dataset.kind,c=state.ug[k];if(!c)return;
+    c.more=false;c.q=ugInp.value;c.hi=-1;
+    const query=c.q.trim(), matches=query?orderCandidates(k):[];
+    c.auto=matches.find(n=>n!==me()&&n===query)||'';
+    if(matches.some(n=>n!==me()))c.other=true;
+    renderUg(k);return;
+  }
 });
 document.addEventListener('keydown',e=>{
   const inp=e.target.closest('.os-combo-input');
@@ -1544,17 +1585,12 @@ document.addEventListener('keydown',e=>{
   }
   const ugInp=e.target.closest('.os-pick-input');
   if(ugInp){
-    const k=ugInp.dataset.kind,c=state.ug[k];if(!c||!c.open)return;
-    const matched=ugMatch(k);
+    const k=ugInp.dataset.kind,c=state.ug[k];if(!c||!c.q.trim())return;
+    const matched=orderCandidates(k);
     if(e.key==='ArrowDown'){e.preventDefault();if(matched.length)c.hi=(c.hi+1)%matched.length;if(c.hi>=7)c.more=true;renderUg(k);}
-    else if(e.key==='ArrowUp'){e.preventDefault();if(matched.length)c.hi=(c.hi-1+matched.length)%matched.length;if(c.hi>=7)c.more=true;renderUg(k);}
-    else if(e.key==='Enter'){
-      e.preventDefault();
-      if(matched.length){
-        c.sel=matched[c.hi>=0?c.hi:0].n;c.q='';c.hi=-1;c.open=false;ugInp.value='';state.pending[k]=identity(c.sel);renderPicks();
-      }
-    }
-    else if(e.key==='Escape'){c.open=false;renderUg(k);}
+    else if(e.key==='ArrowUp'){e.preventDefault();if(matched.length)c.hi=c.hi<0?matched.length-1:(c.hi-1+matched.length)%matched.length;if(c.hi>=7)c.more=true;renderUg(k);}
+    else if(e.key==='Enter'&&matched.length){e.preventDefault();pickOrderActor(k,c.auto||matched[c.hi>=0?c.hi:0]);}
+    else if(e.key==='Escape'){c.q='';c.auto='';c.hi=-1;renderUg(k);}
   }
 });
 function openAppInbox(){
@@ -1711,7 +1747,7 @@ document.addEventListener('click',e=>{
   }
 
   if(act==='resetActors'){
-    state.pending={};Object.values(state.ug).forEach(c=>Object.assign(c,{sel:'',q:'',open:false,more:false}));renderPicks();return;
+    state.ug={buyer:blankActor(),payer:blankActor()};renderPicks();return;
   }
   if(act==='clearOrders'){state.filters={};state.keyword='';renderOrders();return;}
 
@@ -1746,12 +1782,13 @@ document.addEventListener('click',e=>{
   if(act==='ugMore'){
     const k=el.dataset.kind,c=state.ug[k];c.more=!c.more;renderUg(k);return;
   }
-  if(act==='ugPick'){
-    const k=el.dataset.kind,u=el.dataset.n,c=state.ug[k];
-    c.sel=(c.sel===u?'':u);c.q='';c.hi=-1;c.open=false;
-    const input=document.querySelector('.os-picksec[data-kind="'+k+'"] .os-pick-input');if(input)input.value='';
-    state.pending[k]=c.sel?identity(c.sel):'';renderPicks();return;
+  if(act==='ugToggle'){
+    const k=el.dataset.kind,c=state.ug[k],v=el.dataset.value;
+    c[v]=!c[v];
+    if(v==='other'&&!c.other){c.names=[];c.auto='';}
+    renderUg(k);return;
   }
+  if(act==='ugPick'){pickOrderActor(el.dataset.kind,el.dataset.n);return;}
   if(act==='osApply'){
     state.osApplied=Object.fromEntries(Object.entries(state.osDraft).map(([k,v])=>[k,v.slice()]));
     document.getElementById('osMask').classList.remove('open');renderOrderSearch();
@@ -1848,3 +1885,4 @@ openDemoPage();
 </script>
 </body>
 </html>
+
