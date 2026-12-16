@@ -1695,6 +1695,45 @@ body[data-draft="yes"] #draftEditor summary small{color:#3152d5}
 @media(max-width:860px){.page-header{min-height:auto;padding-block:23px}.hero-visual{opacity:.35}.edit-panel summary{flex-wrap:wrap;gap:6px}.edit-grid{grid-template-columns:1fr;gap:5px}}
 
 </style>
+<style id="ysb-compact">
+/* Compact, full-width workspace. */
+.main-stage {padding:0 0 34px}
+.content-wrap {width:100%;max-width:none;margin:0;gap:13px}
+.page-header {min-height:190px;padding:20px 26px;gap:10px;border-radius:0 0 18px 18px}
+body {line-height:1.54}
+.page-lead {line-height:1.55;margin-top:8px}
+.doc-section {padding:20px 17px 22px;border-radius:0;border-inline:0}
+.edit-panel {padding-block:10px}
+.section-heading {padding-bottom:10px;margin-bottom:12px;line-height:1.25}
+.subsection-block {margin-top:21px}
+.subsection-heading {margin-bottom:9px;line-height:1.35}
+.scenario-prose,.roles-showcase,.role-lines,.discussion-list {gap:8px}
+.scenario-prose p,.role-line,.discussion-question {line-height:1.46}
+.scenario-prose p {margin-block:0}
+.role-line {padding-block:5px}
+.perm-table :is(th,td) {padding-block:6px;line-height:1.38}
+.edit-grid {gap:8px;margin-block:10px}
+.flow-tools {min-height:36px;padding-block:4px}
+.flowchart-toolbar {padding-block:7px}
+.flowchart-scroll {padding-bottom:4px}
+.fc-box {line-height:1.27}
+.fc2-node {line-height:1.27}
+.fc2-mat-list li {line-height:1.25}
+.sidebar-nav {padding-block:13px}
+.nav-list {gap:2px}
+.nav-link {padding-block:7px;line-height:1.38}
+.nav-link.sub-link {padding-block:6px}
+@media(min-width:861px) {
+  #sec-2 .flowchart-card {margin-inline:-17px;border-inline:0;border-radius:0}
+  .flowchart-svg.fc-incr-panorama,.flowchart-svg.fc-stock {min-width:0}
+}
+@media(max-width:860px) {
+  .doc-section {padding-inline:12px}
+  .page-header {min-height:0;padding:16px 13px}
+  .content-wrap {gap:10px}
+  #sec-2 .flowchart-card {margin-inline:-12px;border-inline:0;border-radius:0}
+}
+</style>
 </head>
 <body>
   <!-- Mobile Navigation Bar -->
@@ -2145,7 +2184,7 @@ body[data-draft="yes"] #draftEditor summary small{color:#3152d5}
               </div>
 
               <div class="flow-tools">
-                  <span>点击 + / − 展开或收拢节点</span>
+                  
                   <button type="button" data-graph="stock" data-expand="yes" class="view-tab-btn">全部展开</button>
                   <button type="button" data-graph="stock" data-expand="no" class="view-tab-btn">全部收拢</button>
                 </div><div class="flowchart-scroll">
@@ -2355,7 +2394,7 @@ body[data-draft="yes"] #draftEditor summary small{color:#3152d5}
               </div>
 
               <div class="flow-tools">
-                  <span>点击 + / − 展开或收拢节点</span>
+                  
                   <button type="button" data-graph="incr" data-expand="yes" class="view-tab-btn">全部展开</button>
                   <button type="button" data-graph="incr" data-expand="no" class="view-tab-btn">全部收拢</button>
                 </div><div class="flow-tools zoom-tools" role="group" aria-label="增量流程缩放拖拽">
