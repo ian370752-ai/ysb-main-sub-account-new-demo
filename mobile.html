@@ -378,7 +378,17 @@ button.ghost{border:1px solid #ddd;background:#fff;color:#666;border-radius:18px
 #actorFilters .os-picksec{padding:6px 0;margin:0}
 #actorFilters h4{font-size:14px;margin:0}
 #actorFilters .op-more-m{margin:6px auto}
-#actorSummary:not(:empty){background:white;padding:9px 14px;color:#555;font-size:12px;border-top:1px solid #eee}
+#actorSummary:not(:empty){background:white;padding:10px 14px;color:#555;font-size:12px;border-top:1px solid #eee}
+.order-results-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.order-results-top b{font-size:14px;color:#222}
+.order-results-actions{display:flex;gap:10px}
+.order-results-actions button{white-space:nowrap}
+.order-result-terms,.order-match-lines{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.order-result-terms span,.order-match-lines span{padding:3px 7px;border-radius:4px;background:#fff5eb;color:#974000;overflow-wrap:anywhere;max-width:100%}
+.order-match-lines{margin:7px 12px 0;font-size:12px}
+.order-search-hint{font-size:12px;color:#666;margin:6px 0 2px;line-height:1.5}
+.order-result-empty .linkbtn{margin-top:8px}
+
 #infoSheet{padding:12px 18px 28px;overscroll-behavior:contain}
 #infoSheet:before{content:'';display:block;width:34px;height:4px;background:#ddd;border-radius:4px;margin:0 auto 12px}
 #infoSheet h3{margin:0;font-size:17px}
@@ -587,7 +597,7 @@ body:has(.bsheet.open) #demoFab{visibility:hidden}
           <div class="tabs" id="orderTabs">
             <a class="cur" data-st="全部">全部</a><a data-st="待付款">待付款</a><a data-st="待发货">待发货</a><a data-st="待收货">待收货</a><a data-st="待评价">待评价</a><a data-st="退款/售后">退款/售后</a>
           </div>
-          <div id="actorSummary"></div>
+          <div id="actorSummary" aria-live="polite"></div>
           <div id="orderArea"></div>
         </div>
         <div class="mpage" id="page-detail"></div>
@@ -1141,10 +1151,23 @@ function choice(action,value,label,current,kind=''){
   const on=current===value;
   return `<button class="choice ${value} ${on?'on':''}" aria-pressed="${on}" data-act="${action}" data-kind="${kind}" data-value="${value}">${label}</button>`;
 }
+function matchingOrderActors(o,k,f){
+  return [...new Set(orderEvents(o)
+    .filter(x=>x.a===actions[k][0]&&(x.w===me()?f.self:f.other&&(!f.names.length||f.names.includes(x.w))))
+    .map(x=>x.w))];
+}
+function activeActorFilters(){
+  return canViewAllOrders()?Object.entries(state.filters):[];
+}
 function matchOrder(o){
   if(![o.id,...o.items.map(i=>i.name),o.deliver].join(' ').toLowerCase().includes(state.keyword.toLowerCase()))return false;
-  return Object.entries(state.filters).every(([k,f])=>orderEvents(o).some(x=>
-    x.a===actions[k][0]&&(x.w===me()?f.self:f.other&&(!f.names.length||f.names.includes(x.w)))));
+  return activeActorFilters().every(([k,f])=>matchingOrderActors(o,k,f).length>0);
+}
+function orderMatchLabels(o){
+  const groups=activeActorFilters();
+  if(!groups.length)return orderSummary(o);
+  return `<div class="order-match-lines" aria-label="筛选命中的操作人">${groups.flatMap(([k,f])=>
+    matchingOrderActors(o,k,f).map(n=>`<span>${n===me()?'本人':'他人'}${actorGroups[k][1]} · ${n}</span>`)).join('')}</div>`;
 }
 function startSearch(){
   byId('osQuery').value=state.keyword;
@@ -1162,22 +1185,31 @@ function applyOrders(){
   }
   state.page='orders';state.orderStatus='全部';render();screenEl.scrollTop=0;
 }
-function summarize(){
+function summarize(count){
   document.querySelectorAll('#orderTabs a').forEach(x=>x.classList.toggle('cur',x.dataset.st===state.orderStatus));
-  const terms=Object.entries(state.filters).flatMap(([k,f])=>[
+  const terms=activeActorFilters().flatMap(([k,f])=>[
     ...(f.self?['本人'+actorGroups[k][1]]:[]),
-    ...(f.other?[(f.names.length?f.names.join('、'):'他人')+actorGroups[k][1]]:[])
+    ...(f.other?['他人'+actorGroups[k][1]+(f.names.length?'：'+f.names.join('、'):'')]:[])
   ]);
-  if(state.keyword)terms.unshift(state.keyword);
+  if(state.keyword)terms.unshift('关键词：'+state.keyword);
   const box=byId('actorSummary');
-  box.textContent=terms.join(' · ');
-  if(terms.length)box.insertAdjacentHTML('beforeend','　<button class="linkbtn" data-act="clearOrders">清除筛选 ×</button>');
+  box.replaceChildren();
+  if(!terms.length)return false;
+  box.innerHTML=`<div class="order-results-top"><b>筛选结果 · ${count} 笔订单</b>
+    <div class="order-results-actions"><button class="linkbtn" data-act="openOrderSearch">修改筛选</button>
+    <button class="linkbtn" data-act="clearOrders">清除筛选</button></div></div>
+    <div class="order-result-terms"></div>`;
+  box.querySelector('.order-result-terms').append(...terms.map(t=>{
+    const el=document.createElement('span');el.textContent=t;return el;
+  }));
+  return true;
 }
 function renderPicks(){
   const box=byId('actorFilters');
   box.hidden=!canViewAllOrders();
   if(box.hidden){box.innerHTML='';return;}
-  box.innerHTML=`<div class="between"><h4>按操作人筛选</h4><button class="linkbtn" data-act="resetActors">重置</button></div>`+
+  box.innerHTML=`<div class="between"><h4>按操作人筛选</h4><button class="linkbtn" data-act="resetActors">重置</button></div>
+    <p class="order-search-hint">可多选，也可不指定姓名。点右上角「搜索」后查看符合条件的订单。</p>`+
     Object.entries(actorGroups).map(([k,[event,label]])=>`
       <section class="os-picksec" data-kind="${k}" aria-label="${event}">
         <div class="pickrow"><strong>${event}</strong>${['self','other'].map(v=>`
@@ -1245,7 +1277,6 @@ function renderCart(){
 
 }
 function renderOrders(){
-  summarize();
   const area=document.getElementById('orderArea');
   const rows=ORDERS.filter(o=>{
     if(state.role==='guest') return false;
@@ -1254,13 +1285,17 @@ function renderOrders(){
     else if(state.orderStatus!=='全部'&&o.status!==state.orderStatus)return false;
     return true;
   });
-  if(!rows.length){area.innerHTML='<div class="empty"><div class="ic">📋</div>'+(state.role==='guest'?'您尚未加入药店，暂无订单':'该状态下暂无订单')+'</div>';return;}
+  const filtered=summarize(rows.length);
+  if(!rows.length){
+    const message=state.role==='guest'?'您尚未加入药店，暂无订单':filtered?'没有符合筛选条件的订单':'该状态下暂无订单';
+    area.innerHTML='<div class="empty order-result-empty"><div class="ic">📋</div>'+message+'</div>';return;
+  }
   let h='';
   rows.forEach(o=>{
     const meta=orderMeta(o);
     h+='<div class="order" data-act="detail" data-id="'+o.id+'"><div class="order-top"><span>'+o.time+'</span><span class="st">'+o.st+'</span></div>'+
        '<div class="order-no">订单号:'+o.id+'<span>'+(o.status==='退款/售后'?'':meta.note)+'</span></div>'+orderProducts(o,meta)+
-       '<div class="deliver">配送商: '+o.deliver+'</div>'+orderSummary(o)+
+       '<div class="deliver">配送商: '+o.deliver+'</div>'+orderMatchLabels(o)+
        '<div class="order-btns">'+
        '<button data-act="tip">删除订单</button>'+orderServices(o)+'</div></div>';
   });
@@ -1749,7 +1784,7 @@ document.addEventListener('click',e=>{
   if(act==='resetActors'){
     state.ug={buyer:blankActor(),payer:blankActor()};renderPicks();return;
   }
-  if(act==='clearOrders'){state.filters={};state.keyword='';renderOrders();return;}
+  if(act==='clearOrders'){state.filters={};state.keyword='';startSearch();renderOrders();screenEl.scrollTop=0;return;}
 
   if(act==='back'){state.page=state.page==='orderSearch'?'orders':'home';render();return;}
   // 我的药师帮个人中心 → 子页
@@ -1885,4 +1920,5 @@ openDemoPage();
 </script>
 </body>
 </html>
+
 
