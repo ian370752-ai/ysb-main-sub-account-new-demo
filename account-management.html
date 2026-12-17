@@ -1746,6 +1746,24 @@ body {line-height:1.54}
   #sec-2-3 .flowchart-svg.fc-stock {width:100%;min-width:680px}
 }
 </style>
+<style id="order-isolation-styles">
+.fc-box.fc-box-confirm-lines{padding:5px 9px;line-height:1.25;gap:2px;font-size:13px}
+.fc-box-confirm-lines>span{display:block;width:100%}
+.order-isolation{margin:0;border:1px solid #dbeaf3;border-radius:18px;padding:clamp(12px,2vw,24px);background:#f8fbff}
+.order-isolation figcaption{margin:0 0 12px;text-align:center;font-size:1.3rem;font-weight:750;color:var(--ink-primary)}
+.order-isolation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,3vw,34px);max-width:920px;margin:auto}
+.order-isolation-domain{display:grid;grid-template-rows:auto 1fr;gap:7px;text-align:center;min-width:0}
+.order-isolation-domain h4{font-size:1rem;color:var(--ink-primary);margin:0}
+.order-isolation-outer{display:grid;place-items:center;padding:clamp(9px,2vw,20px);background:white;border:1.5px dashed #6694ad;border-radius:14px}
+.order-isolation-manager{width:100%;max-width:365px;padding:14px;background:#fff4d7;border:1.5px dashed #b57d2b;border-radius:11px;color:#4f3814;line-height:1.45}
+.order-isolation-manager p{margin:0}
+.order-isolation-manager .order-isolation-staff{margin:12px auto 0;width:fit-content;padding:8px 12px;background:#e2f7eb;border:1.5px dashed #478569;border-radius:9px;color:#184b37}
+.order-isolation-notes{margin:12px 0 0;padding:12px 16px;border:1px solid #dbeaf3;border-radius:12px;background:#fff;line-height:1.55}
+.order-isolation-notes p{margin:0 0 6px}
+.order-isolation-notes ul{padding-inline-start:22px;margin:0}
+.order-isolation-notes li+li{margin-top:3px}
+@media(max-width:600px){.order-isolation-grid{grid-template-columns:minmax(0,1fr)}}
+</style>
 </head>
 <body>
   <!-- Mobile Navigation Bar -->
@@ -1805,6 +1823,12 @@ body {line-height:1.54}
             <a class="nav-link sub-link" href="#sec-2-4">
               <span class="nav-num">2.4</span>
               <span>增量店长认证</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link sub-link" href="#sec-2-5">
+              <span class="nav-num">2.5</span>
+              <span>药师帮内外用户订单隔离</span>
             </a>
           </li>
           <li>
@@ -2105,7 +2129,7 @@ body {line-height:1.54}
               <div class="perm-header" id="permHeader">
                 <div class="perm-title-wrap">
                   <h4 class="perm-title">权限清单</h4>
-                  <span class="perm-count-tag">共 <span class="en-num">3</span> 大板块 · <span class="en-num">6</span> 项细分权限</span>
+                  <span class="perm-count-tag">共 <span class="en-num">3</span> 大板块 · <span class="en-num">9</span> 项细分权限</span>
                 </div>
                 <button
                   type="button"
@@ -2128,8 +2152,8 @@ body {line-height:1.54}
                       <th>板块</th>
                       <th>权限名称</th>
                       <th>具体描述</th>
-                      <th>店员默认</th>
-                      <th>店长默认</th>
+                      <th>未开启时店员默认权限</th>
+                      <th>店长默认权限</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -2147,28 +2171,46 @@ body {line-height:1.54}
                       <td><span class="scope-pill scope-all">全门店</span></td>
                     </tr>
                     <tr>
-                      <td class="module-cell" rowspan="2">售后权限</td>
-                      <td class="perm-name-cell">申请售后</td>
-                      <td>勾选后，该用户可以查看该门店下全部订单，并且可以对该门店下所有订单催发货、发起退款或者联系商家</td>
+                      <td class="module-cell" rowspan="4">售后权限</td>
+                      <td class="perm-name-cell">催发货</td>
+                      <td>勾选后，该用户可以对门店所有订单催发货，默认门店内全部订单</td>
                       <td><span class="scope-pill scope-self">仅本人订单</span></td>
                       <td><span class="scope-pill scope-all">全门店</span></td>
                     </tr>
                     <tr>
-                      <td class="perm-name-cell">下载发票</td>
-                      <td>勾选后，该用户可以查看该门店下全部订单，并且可以对该门店下所有订单下载发票</td>
+                      <td class="perm-name-cell">商品售后</td>
+                      <td>勾选后，该用户可以对门店下所有订单发起退货退款</td>
                       <td><span class="scope-pill scope-self">仅本人订单</span></td>
                       <td><span class="scope-pill scope-all">全门店</span></td>
                     </tr>
                     <tr>
-                      <td class="module-cell" rowspan="2">管理权限</td>
+                      <td class="perm-name-cell">资质售后</td>
+                      <td>勾选后，该用户可以对门店内所有订单的下载商家的首营资料</td>
+                      <td><span class="scope-pill scope-self">仅本人订单</span></td>
+                      <td><span class="scope-pill scope-all">全门店</span></td>
+                    </tr>
+                    <tr>
+                      <td class="perm-name-cell">发票售后</td>
+                      <td>勾选后，该用户可以对该门店下所有订单下载发票</td>
+                      <td><span class="scope-pill scope-self">仅本人订单</span></td>
+                      <td><span class="scope-pill scope-all">全门店</span></td>
+                    </tr>
+                    <tr>
+                      <td class="module-cell" rowspan="3">管理权限</td>
                       <td class="perm-name-cell">修改用户权限</td>
-                      <td>勾选后，该用户可以修改店长以外用户权限</td>
+                      <td>勾选后，该用户可下载门店内所有订单所对应商家的首营资料</td>
                       <td><span class="scope-pill scope-no">否</span></td>
                       <td><span class="scope-pill scope-yes">是</span></td>
                     </tr>
                     <tr>
-                      <td class="perm-name-cell">修改材料</td>
-                      <td>修改药店资质和开票信息</td>
+                      <td class="perm-name-cell">修改药店资质证件</td>
+                      <td>勾选后，该用户可以修改药店资质证件</td>
+                      <td><span class="scope-pill scope-yes">是</span></td>
+                      <td><span class="scope-pill scope-yes">是</span></td>
+                    </tr>
+                    <tr>
+                      <td class="perm-name-cell">修改药店开票信息</td>
+                      <td>勾选后，该用户可以修改药店开票信息</td>
                       <td><span class="scope-pill scope-yes">是</span></td>
                       <td><span class="scope-pill scope-yes">是</span></td>
                     </tr>
@@ -2341,8 +2383,8 @@ body {line-height:1.54}
                     <foreignObject x="314" y="436" width="122" height="68">
                       <div class="fc-box fc-box-num">62,275</div>
                     </foreignObject>
-                    <foreignObject x="478" y="436" width="244" height="68">
-                      <div class="fc-box fc-box-plat-confirm">无法准确判断，邀请用户自己确认，保留原用户的权限不变</div>
+                    <foreignObject x="478" y="430" width="244" height="80">
+                      <div class="fc-box fc-box-plat-confirm fc-box-confirm-lines"><span>1、站内通知用户确认</span><span>2、更新后首次进入PC端增加引导</span><span>3、保留原用户的权限不变</span></div>
                     </foreignObject>
                   </g>
 
@@ -2357,8 +2399,8 @@ body {line-height:1.54}
                     <foreignObject x="314" y="616" width="122" height="68">
                       <div class="fc-box fc-box-num">656</div>
                     </foreignObject>
-                    <foreignObject x="478" y="616" width="244" height="68">
-                      <div class="fc-box fc-box-plat-confirm">无法准确判断，邀请用户自己确认，保留原用户的权限不变</div>
+                    <foreignObject x="478" y="610" width="244" height="80">
+                      <div class="fc-box fc-box-plat-confirm fc-box-confirm-lines"><span>1、站内通知用户确认</span><span>2、更新后首次进入PC端增加引导</span><span>3、重置店长为店员身份，但是保留原用户的权限不变</span></div>
                     </foreignObject>
                   </g>
 
@@ -2690,6 +2732,45 @@ body {line-height:1.54}
               </div>
             </div>
           </div>
+
+          <!-- 2.5 药师帮内外用户订单隔离 -->
+          <div class="subsection-block" id="sec-2-5">
+            <h3 class="subsection-heading"><span class="en-num">2.5</span> 药师帮内外用户订单隔离</h3>
+            <figure class="order-isolation" aria-labelledby="order-isolation-caption">
+              <figcaption id="order-isolation-caption">订单隔离</figcaption>
+              <div class="order-isolation-grid">
+                <div class="order-isolation-domain">
+                  <h4>非药师帮用户</h4>
+                  <div class="order-isolation-outer">
+                    <div class="order-isolation-manager">
+                      <p><strong>店长可见订单范围：</strong><br>本人 AND 非药师帮店员</p>
+                      <p class="order-isolation-staff"><strong>店员可见订单范围：</strong><br>默认仅本人</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="order-isolation-domain">
+                  <h4>药师帮用户</h4>
+                  <div class="order-isolation-outer">
+                    <div class="order-isolation-manager">
+                      <p><strong>药师帮店长可见订单范围：</strong><br>本人 AND 药师帮店员</p>
+                      <p class="order-isolation-staff"><strong>药师帮店员可见订单范围：</strong><br>默认仅本人</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </figure>
+            <div class="order-isolation-notes">
+              <p>上文对“当前门店所有成员”明确定义：店长本人 AND 已有采购权限的店员 AND 非药师帮内部账号。</p>
+              <p>理由：做好订单隔离，可能存在药师帮账号拥有某个药店的采购权限，但是不允许该药店店长感知到药师帮账号的操作。</p>
+              <p><strong>可查看订单/购物车的数据范围：</strong></p>
+              <ul>
+                <li><strong>非药师帮店长：</strong>店长本人 AND 本门店已有采购权限的店员 AND 非药师帮内部账号</li>
+                <li><strong>非药师帮店员：</strong>自己 AND（如有开通全部订单权限）其他非药师帮店员和店长数据</li>
+                <li><strong>药师帮店长：</strong>药师帮店长 AND 药师帮店员的数据</li>
+                <li><strong>药师帮店员：</strong>药师帮店员自身 AND（如有开通全部订单权限）其他药师帮账号的数据</li>
+              </ul>
+            </div>
+          </div>
         </section>
 
         <!-- 3. 功能需求与界面交互 -->
@@ -2975,7 +3056,7 @@ body {line-height:1.54}
       if(n.lastChild?.nodeType===Node.TEXT_NODE) {
         const x=document.createElement('span'); n.lastChild.replaceWith(x);
         // This restores the exact source text, including its leading space.
-        const labels={'sec-2-1':' 一句话总结','sec-2-2':' 两类角色','sec-2-3':' 存量店长认证','sec-2-4':' 增量店长认证'};
+        const labels={'sec-2-1':' 一句话总结','sec-2-2':' 两类角色','sec-2-3':' 存量店长认证','sec-2-4':' 增量店长认证','sec-2-5':' 药师帮内外用户订单隔离'};
         x.textContent=labels[n.parentElement.id]||'';
         register(n.parentElement.id+'-heading',x,'章节标题');
       }
